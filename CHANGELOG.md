@@ -8,7 +8,7 @@ Numeração: `maior.menor.correção`
 - **menor**: entra coisa nova (nuvens, mar novo...)
 - **correção**: ajustes e consertos
 
-A versão atual também fica na constante `VERSAO`, no começo de `planeta/jogo.js`,
+A versão atual também fica na constante `VERSAO`, no começo de `namek/jogo.js`,
 e aparece embaixo do nome, no canto da tela (e no console do navegador).
 
 ## 2.2.3 — 14/11/2026
