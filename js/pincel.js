@@ -1,8 +1,7 @@
 /*
  * Traço de pincel: SVG atrás do conteúdo, sem filtrar o texto.
- * data-traco: pilula | caixa | base | topo | lados | u
- *   data-espessura (px), data-comprimento (altura fixa, ancorada embaixo),
- *   data-ferve (hover; só com sempre = false).
+ * data-traco: pilula | caixa | base | topo
+ *   data-espessura (px), data-ferve (hover; só com sempre = false).
  * data-tremer="px": só tremido, no próprio elemento. data-freq: ruído próprio.
  */
 (function () {
@@ -92,8 +91,6 @@
       }
       case 'base': return [amostrar([[0, h - i], [w, h - i]])];
       case 'topo': return [amostrar([[0, i], [w, i]])];
-      case 'lados': return [amostrar([[i, 0], [i, h]]), amostrar([[w - i, 0], [w - i, h]])];
-      case 'u': return [amostrar([[i, 0], [i, h - i], [w - i, h - i], [w - i, 0]])];
     }
     return [];
   }
@@ -192,7 +189,7 @@
     }
     var info = el._traco;
     var w = el.clientWidth;
-    var h = el.dataset.comprimento ? +el.dataset.comprimento : el.clientHeight;
+    var h = el.clientHeight;
     if (!w || !h) return;
     if (info.w === w && info.h === h) return;
     info.w = w; info.h = h;
@@ -200,7 +197,7 @@
     var e = el.dataset.espessura ? +el.dataset.espessura : AJUSTE.espessura;
     var sorteio = sorteador(info.semente);
     var svg = criar('svg', { 'aria-hidden': 'true', width: w, height: h, viewBox: '0 0 ' + w + ' ' + h });
-    svg.style.cssText = 'position:absolute;left:0;' + (el.dataset.comprimento ? 'bottom:0;' : 'top:0;') +
+    svg.style.cssText = 'position:absolute;left:0;top:0;' +
       'z-index:-1;overflow:visible;pointer-events:none';
     for (var v = 0; v < VERSOES; v++) svg.appendChild(filtro(info.id + '-' + v, info.semente + v * 31, w, h));
     var g = criar('g', { filter: 'url(#' + info.id + '-0)', fill: '#000' });

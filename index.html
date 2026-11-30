@@ -127,7 +127,7 @@
 
     .palco {
       position: relative;
-      margin-top: 190px; /* >= altura da .zona */
+      margin-top: 80px; /* >= altura da .zona */
     }
 
     .botao {
@@ -154,80 +154,35 @@
       position: absolute;
       left: 0; right: 0;
       bottom: 100%;
-      height: 160px;
+      height: 70px;
       overflow: hidden;
       pointer-events: none;
     }
 
-    /* Topo = centro do parafuso, 95 px acima do botão. */
-    .mastro {
-      position: absolute;
-      left: 32px; top: 65px;
-      width: 18px; height: 110px;
-      background: #fff;
-      transform: translateY(115px);
-    }
-
-    /* Começa escondida atrás do mastro (mais curta que ele); gira e estica. */
-    .haste {
-      position: absolute;
-      left: 0; top: 0;
-      width: 18px; height: 82px;
-      background: #fff;
-      overflow: hidden;
-      transform-origin: 50% 0;
-    }
-
-    .parafuso {
-      position: absolute;
-      left: 50%; top: 0;
-      width: 28px; height: 28px;
-      margin: -14px 0 0 -14px;
-      z-index: 3;
-    }
-    
-    /* top = 4: a borda de cima coincide com o traço de baixo da haste. */
+    /* Gaveta: sobe de dentro do botão; a parte de baixo continua escondida nele. */
     .tela {
       position: absolute;
-      left: 23px; top: 4px;
-      width: 128px; height: 50px;
+      left: 40px; bottom: -12px;
+      width: 96px; height: 48px;
+      padding-bottom: 12px;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--fonte-botao);
       font-weight: var(--peso-botao);
-      font-size: 20px;
+      font-size: 15px;
       letter-spacing: .04em;
-      clip-path: inset(0 0 100% 0);
+      transform: translateY(105%);
+      transition: transform .35s ease-in;
     }
-
-    .palco:hover .mastro, .palco:focus-within .mastro { animation: mastro 2.4s ease-in-out forwards; }
-    .palco:hover .haste,  .palco:focus-within .haste  { animation: haste 2.4s ease-in-out forwards; }
-    .palco:hover .tela,   .palco:focus-within .tela   { animation: tela 2.4s ease-in-out forwards; }
-
-    /* Mastro sobe, haste gira 90° e estica, tela desce. */
-    @keyframes mastro {
-      0%   { transform: translateY(115px); }
-      30%  { transform: translateY(0); }
-      100% { transform: translateY(0); }
-    }
-    @keyframes haste {
-      0%, 20% { transform: rotate(0);      height: 82px; }
-      45%     { transform: rotate(-90deg); height: 82px; }
-      60%     { transform: rotate(-90deg); height: 158px; }
-      100%    { transform: rotate(-90deg); height: 158px; }
-    }
-    @keyframes tela {
-      0%, 60% { clip-path: inset(0 0 100% 0); }
-      80%     { clip-path: inset(-4px -4px -4px -4px); }
-      100%    { clip-path: inset(-4px -4px -4px -4px); }
+    .palco:hover .tela, .palco:focus-within .tela {
+      transform: translateY(0);
+      transition: transform .4s ease-out;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .palco:hover .mastro, .palco:focus-within .mastro { animation: none; transform: none; }
-      .palco:hover .haste,  .palco:focus-within .haste  { animation: none; transform: rotate(-90deg); height: 158px; }
-      .palco:hover .tela,   .palco:focus-within .tela   { animation: none; clip-path: none; }
+      .tela, .palco:hover .tela, .palco:focus-within .tela { transition: none; }
     }
 
     footer {
@@ -250,15 +205,11 @@
   <main>
     <div class="palco">
       <div class="zona" aria-hidden="true">
-        <div class="mastro" data-traco="lados">
-          <!-- Acompanhar VERSAO em namek/jogo.js. -->
-          <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3 &alpha;</span></div>
-          <div class="haste" data-traco="u" data-comprimento="158"></div>
-          <svg class="parafuso" viewBox="0 0 22 22"><use href="#cabeca"/></svg>
-        </div>
+        <!-- Acompanhar VERSAO em jogos/namek/jogo.js. -->
+        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3 &alpha;</span></div>
       </div>
 
-      <a class="botao" data-traco="pilula" data-ferve href="namek/index.html"><span data-tremer="1">NAMEK SIMULATOR</span></a>
+      <a class="botao" data-traco="pilula" data-ferve href="jogos/namek/index.html"><span data-tremer="1">NAMEK SIMULATOR</span></a>
     </div>
 
     <div class="troll" aria-hidden="true" data-sono="15">
@@ -271,19 +222,11 @@
   </main>
 
   <footer data-traco="topo" data-espessura="4">
-    &copy; 2026 Jesiel Ternero.<span class="versao" data-traco="pilula" data-espessura="2.5">v1.0.0</span>
+    &copy; 2026 Jesiel Ternero.<span class="versao" data-traco="pilula" data-espessura="2.5">v1.0.1</span>
   </footer>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="cabeca" viewBox="0 0 22 22">
-      <circle cx="11" cy="11" r="8.6" fill="#fff" stroke="#000" stroke-width="3.6"/>
-      <path d="M11 6v10M6 11h10" stroke="#000" stroke-width="2.8" stroke-linecap="round"/>
-    </symbol>
-
-  </svg>
-
-  <script src="pincel.js?v=1.0.0"></script>
-  <script src="troll.js?v=1.0.0"></script>
-  <script src="contador.js?v=1.0.0" defer></script>
+  <script src="js/pincel.js?v=1.0.1"></script>
+  <script src="js/troll.js?v=1.0.1"></script>
+  <script src="js/contador.js?v=1.0.1" defer></script>
 </body>
 </html>
