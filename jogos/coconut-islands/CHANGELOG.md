@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.2-alpha
+## v1.0.0-alpha
 
 First build: open sea, jet ski, islands and vegetation.
 
