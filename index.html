@@ -125,6 +125,8 @@
     /* Filtro não se aplica a elemento em linha. */
     span[data-tremer] { display: inline-block; }
 
+    .jogos { display: flex; flex-direction: column; align-items: center; }
+
     .palco {
       position: relative;
       margin-top: 80px; /* >= altura da .zona */
@@ -163,7 +165,7 @@
     .tela {
       position: absolute;
       left: 40px; bottom: -12px;
-      width: 96px; height: 48px;
+      width: 124px; height: 48px;
       padding-bottom: 12px;
       background: #fff;
       display: flex;
@@ -203,13 +205,24 @@
   </header>
 
   <main>
+    <div class="jogos">
     <div class="palco">
       <div class="zona" aria-hidden="true">
         <!-- Acompanhar VERSAO em jogos/namek/jogo.js. -->
-        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3 &alpha;</span></div>
+        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3-alfa</span></div>
       </div>
 
       <a class="botao" data-traco="pilula" data-ferve href="jogos/namek/index.html"><span data-tremer="1">NAMEK SIMULATOR</span></a>
+    </div>
+
+    <div class="palco">
+      <div class="zona" aria-hidden="true">
+        <!-- Acompanhar VERSION em jogos/coconut-islands/game.js. -->
+        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v1.0.0-alfa</span></div>
+      </div>
+
+      <a class="botao" data-traco="pilula" data-ferve href="jogos/coconut-islands/index.html"><span data-tremer="1">COCONUT ISLANDS</span></a>
+    </div>
     </div>
 
     <div class="troll" aria-hidden="true" data-sono="15">
