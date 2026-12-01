@@ -4,9 +4,10 @@ const SOUND = {
   foam: 0.52,        // foam hiss volume
   engineIdle: 0.03,
   engineMax: 0.085,
-  engineHzIdle: 95,  // firing frequency of the two-stroke
-  engineHzMax: 330,
-  surf: 0.5,         // surf "schwaaa" on rocky shores at full level
+  engineHzIdle: 70,  // firing frequency of the two-stroke
+  engineHzMax: 240,
+  engineSub: 0.22,   // wide sub-octave layer (two detuned sines, panned apart)
+  surf: 0.25,         // surf "schwaaa" on rocky shores at full level
 };
 // Foam: volume follows spray power; a slow irregular swell (0.5 to 2 Hz) moves volume and
 // cutoff together. When foam starts, a short sweep turns the "chu" into "aaa".
@@ -96,7 +97,7 @@ function createAudio() {
   const engine = gain(0);
   const flutter = gain(1);
   const engineCut = filter('lowpass', 1200, 1.6);
-  const rumbleCut = filter('highpass', 70, 0.7);
+  const rumbleCut = filter('highpass', 40, 0.7);
   const exhaust = filter('bandpass', 900, 3);
   const exhaustGain = gain(0.6);
   rumbleCut.connect(engineCut).connect(flutter).connect(engine).connect(ctx.destination);
@@ -109,20 +110,32 @@ function createAudio() {
       o.start();
       return { o, ratio };
     });
+  // Sub-octave sines detuned and panned apart: a broad low end around the rider.
+  for (const [ratio, side] of [[0.5, -0.7], [0.504, 0.7]]) {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = side;
+    o.connect(gain(SOUND.engineSub)).connect(pan).connect(flutter);
+    o.start();
+    oscs.push({ o, ratio });
+  }
   const lfo = ctx.createOscillator();
   const lfoDepth = gain(0.3);
   lfo.connect(lfoDepth).connect(flutter.gain);
   lfo.start();
 
-  // Surf: pink and brown noise through a band-pass that opens as the wave hits.
+  // Surf: mostly brown noise through two low-passes in series (steep roll-off, no radio hiss);
+  // the cutoff opens a little as the wave hits.
   const surf = gain(0);
-  const surfBand = filter('bandpass', 700, 0.6);
-  surfBand.connect(surf).connect(ctx.destination);
-  for (const buf of [pink(3.3), brown(4.1)]) {
+  const surfBand = filter('lowpass', 400, 0.5);
+  const surfBand2 = filter('lowpass', 1100, 0.5);
+  surfBand.connect(surfBand2).connect(surf).connect(ctx.destination);
+  for (const [buf, level] of [[brown(4.1), 1], [pink(3.3), 0.25]]) {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
-    src.connect(surfBand);
+    src.connect(gain(level)).connect(surfBand);
     src.start();
   }
 
@@ -163,8 +176,8 @@ function updateEngine(t) {
   const hz = SOUND.engineHzIdle + (SOUND.engineHzMax - SOUND.engineHzIdle) * rev;
   for (const { o, ratio } of audio.oscs) o.frequency.setTargetAtTime(hz * ratio, t, 0.15);
   audio.lfo.frequency.setTargetAtTime(hz * 0.25, t, 0.15);
-  audio.exhaust.frequency.setTargetAtTime(hz * 5.5, t, 0.15);
-  audio.engineCut.frequency.setTargetAtTime(900 + 1800 * rev + 700 * load, t, 0.15);
+  audio.exhaust.frequency.setTargetAtTime(hz * 4, t, 0.15);
+  audio.engineCut.frequency.setTargetAtTime(600 + 1200 * rev + 400 * load, t, 0.15);
   audio.engine.gain.setTargetAtTime(SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev), t, 0.1);
 }
 
@@ -214,5 +227,5 @@ function updateSurfSound(t) {
   const p = jetski.group.position;
   const [level, bright] = surfLevel(p.x, p.z, oceanUniforms.time.value);
   audio.surf.gain.setTargetAtTime(level * SOUND.surf, t, 0.06);
-  audio.surfBand.frequency.setTargetAtTime(450 + 1600 * bright, t, 0.08);
+  audio.surfBand.frequency.setTargetAtTime(280 + 520 * bright, t, 0.08);
 }

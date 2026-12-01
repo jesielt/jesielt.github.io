@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0-alpha
+## v1.0.2-alpha
 
 First build: open sea, jet ski, islands and vegetation.
 
@@ -11,7 +11,7 @@ First build: open sea, jet ski, islands and vegetation.
 - Free mouse look; the view eases back to centre while moving.
 - Side spray, droplets and mist at speed, ported from the Namek simulator.
 - Foam trail behind the jet ski.
-- Synthesized two-stroke engine sound and foam sound (foam ported from the Namek simulator). M toggles sound.
+- Synthesized two-stroke engine sound with a wide sub-octave low end and foam sound (foam ported from the Namek simulator). M toggles sound.
 - Endless seeded archipelago: one island at most per 1.4 km cell, shrunk to fit so neighbours never overlap, built and dropped as the player moves. Random seed per session for now.
 - Large irregular islands, never flat: one to three hills each, sometimes a mountain, rarely several. Low-poly terrain with sand, dry grass, grass and rock.
 - Shore in runs of three kinds: beach (sand strip 7.5–42 m wide), cliff (0.5 m ledges, most common, to 22 m walls, lined with terraced, grooved rock masses in warm terracotta tones reaching below the waterline) and bush bank (earth slope with shrubs). A cliff or bush run never covers more than 30% of the island's perimeter; beach runs are free. Every island except islets has at least one beach.
@@ -19,7 +19,7 @@ First build: open sea, jet ski, islands and vegetation.
 - Giant islands (1.1–2.1 km radius) on a 9 km region grid, one always ahead of the spawn point: deep bays and peninsulas, mountain ranges whose peaks merge into ridges, lone mountains and many hills. Regular cells touching a giant stay empty.
 - Terrain rings halve their vertex count toward the centre; trees and rocks are drawn in tiles hidden beyond their range. `shoreIsBeach()` answers per shore point.
 - Turquoise shallows over light sand around islands, wider off beaches, with swash foam at the waterline.
-- Surf where the sea meets rocky shores: foam on the water from the rocks' waterline, and foam puffs with volume that swell and are thrown up the rock on each wave hit (every ~5.5 s, fading over ~2.5 s, out of step along the coast). A surf sound swells with each nearby hit.
+- Surf where the sea meets rocky shores: foam on the water spreading ~12 m out from the rocks' waterline and fading over ~3.5 s, and two layers of soft white mist thrown up on each wave hit: a spray burst at impact, mostly below ~2 m, then a thicker low foam that follows ~0.5–0.9 s later and lingers (every ~5.5 s, fading over ~2.5 s, out of step along the coast). A low, muffled surf sound swells with each nearby hit.
 - The jet ski also stops against rock masses that reach farther out than the shore apron.
 - Low-poly cumulus drifting east to west with the trade winds, from small puffs to large banks, often in groups.
 - The jet ski stops on contact with the shore, the seabed or the rocks off rocky shores.

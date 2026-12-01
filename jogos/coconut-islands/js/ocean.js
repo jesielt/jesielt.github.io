@@ -125,10 +125,11 @@ const ocean = new THREE.Mesh(
         col = mix( col, vec3( 0.97, 0.99, 1.0 ), foam * 0.8 );
 
         // Surf against rock: thin lace at the foot, plus a wave hitting every ~5.5 s (phase shifts along
-        // the coast): foam bursts out to ~6 m, then thins and fades over ~2.5 s.
+        // the coast): foam spreads out to ~12 m, then thins and fades over ~3.5 s (a second longer
+        // than the mist and the sound, which use surfHit).
         float ph = surfPhase( p, time );
-        float hit = surfHit( ph );
-        float reach = 1.5 + 4.5 * smoothstep( 0.0, 0.22, ph );
+        float hit = smoothstep( 0.0, 0.05, ph ) * ( 1.0 - smoothstep( 0.12, 0.63, ph ) );
+        float reach = 3.0 + 9.0 * smoothstep( 0.0, 0.35, ph );
         float n1 = noise( p * 1.3 + vec2( time * 0.3, -time * 0.2 ) );
         float n2 = noise( p * 3.1 - vec2( time * 0.5 ) );
         float lace = ( 1.0 - smoothstep( 0.5, 3.0, vSurf ) ) * smoothstep( 0.3, 0.65, n1 ) * 0.75;

@@ -335,7 +335,7 @@ function disposeIsland(isl) {
   scene.remove(isl.group);
   isl.group.traverse(o => {
     if (o.isInstancedMesh) o.dispose();
-    else if (o.isMesh) o.geometry.dispose();
+    else if (o.isMesh || o.isPoints) o.geometry.dispose();
   });
   isl.group = null;
   isl.tiles = [];
