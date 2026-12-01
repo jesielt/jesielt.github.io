@@ -15,14 +15,77 @@ const CONFIG = {
     dashAccel: 9,
     brake: 9,
     reverseMax: 3,
+    debugSpeed: 250,      // m/s (900 km/h), G toggles
+    debugAccel: 60,
     drag: 0.45,           // 1/s when coasting
     grip: 3.2,            // 1/s, velocity alignment with heading; lower = more drift
     turnRate: 1.5,        // rad/s at full lock
     leanMax: 0.09,        // rad
   },
+  islands: {
+    cell: 1400,           // m, world grid; at most one island per cell
+    chance: 0.8,          // probability of an island in a cell
+    jitter: 0.1,          // centre offset from the cell centre, fraction of a cell
+    radiusMin: 140,       // m, mean shore radius
+    radiusMax: 420,
+    shapeAmp: 0.32,       // max radial deviation of the shore, fraction of the radius
+    beachFracMin: 0.25,   // fraction of the shore that is beach
+    beachFracMax: 0.65,
+    beachWidthMin: 7.5,   // m
+    beachWidthMax: 42,
+    cliffMin: 0.5,        // m, cliff height; low ledges to walls
+    cliffMax: 22,
+    hillMin: 3,           // m, rolling ground
+    hillMax: 14,
+    hillPeakMin: 10,      // m, every island has 1–3 hills
+    hillPeakMax: 30,
+    mountainChance: 0.35,
+    extraMountainChance: 0.15, // each further mountain
+    miniChance: 0.1,      // islet: small, all rock, no beach
+    miniRadiusMin: 18,    // m
+    miniRadiusMax: 45,
+    mountainMin: 60,      // m
+    mountainMax: 190,
+    shelfBeach: 0.05,     // seabed slope off beaches; low = wide shallows
+    shelfCliff: 0.4,
+    loadDist: 2800,       // m from the player to the island's outer shore
+    unloadDist: 3600,
+    stopDepth: 0.2,       // m, the jet ski stops where the ground is shallower
+  },
+  giant: {
+    region: 9000,         // m, grid of regions holding at most one giant island
+    chance: 0.45,
+    jitter: 0.12,         // centre offset from the region centre, fraction of a region
+    radiusMin: 1100,      // m, mean shore radius
+    radiusMax: 2100,
+    shapeAmp: 0.45,       // bays and peninsulas
+    mountainMin: 120,     // m, ranges and lone mountains
+    mountainMax: 420,
+    hillsMin: 8,
+    hillsMax: 18,
+    spawnGap: 900,        // m from the spawn point to the forced giant's shore
+  },
+  trees: {
+    spacing: 220,         // m² of land per placement attempt
+    spacingGiant: 330,
+    maxAttempts: 4000,
+    maxAttemptsGiant: 30000,
+    tile: 250,            // m, culling tile
+    drawDist: 1400,       // m
+    treeline: 75,         // m
+  },
   colors: {
     seaDeep: '#075c9a',
     seaBody: '#17a9d2',
+    seaShallow: '#2fd8cc',
+    seaSand: '#b4f0de',
+    sand: '#efdcae',
+    sandWet: '#cdb689',
+    grass: '#6fae3f',
+    grass2: '#5e9d37',
+    grassDry: '#a7b45c',
+    rock: '#a27160',
+    rockDark: '#8a5e4e',
     skyTop: '#2a78cf',
     horizon: '#cfeaf6',   // also the fog colour
     hull: '#f4f1ea',

@@ -1,4 +1,6 @@
 // Flat plane following the player; ripples, whitecaps and sun glint are shaded per pixel in world space.
+// Island lagoons reuse this material with a per-vertex seabed depth (m) and distance seaward of the
+// rock line (m, for surf at rocky shores); the open plane reads as deep and far from rock.
 const OCEAN_SIZE = 30000;
 
 const oceanUniforms = {
@@ -6,20 +8,32 @@ const oceanUniforms = {
   time: { value: 0 },
   seaDeep: { value: srgb(CONFIG.colors.seaDeep) },
   seaBody: { value: srgb(CONFIG.colors.seaBody) },
+  seaShallow: { value: srgb(CONFIG.colors.seaShallow) },
+  seaSand: { value: srgb(CONFIG.colors.seaSand) },
   fogColor: { value: srgb(CONFIG.colors.horizon) },
   fogNear: { value: CONFIG.fogNear },
   fogFar: { value: CONFIG.fogFar },
 };
 
+const oceanGeo = new THREE.PlaneGeometry(OCEAN_SIZE, OCEAN_SIZE);
+oceanGeo.setAttribute('depth', new THREE.BufferAttribute(new Float32Array(4).fill(1000), 1));
+oceanGeo.setAttribute('surf', new THREE.BufferAttribute(new Float32Array(4).fill(1000), 1));
+
 const ocean = new THREE.Mesh(
-  new THREE.PlaneGeometry(OCEAN_SIZE, OCEAN_SIZE),
+  oceanGeo,
   new THREE.ShaderMaterial({
     uniforms: oceanUniforms,
     vertexShader: `
       #include <common>
       #include <logdepthbuf_pars_vertex>
+      attribute float depth;
+      attribute float surf;
       varying vec3 vWorld;
+      varying float vDepth;
+      varying float vSurf;
       void main() {
+        vDepth = depth;
+        vSurf = surf;
         vec4 w = modelMatrix * vec4( position, 1.0 );
         vWorld = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
@@ -31,10 +45,14 @@ const ocean = new THREE.Mesh(
       uniform float time;
       uniform vec3 seaDeep;
       uniform vec3 seaBody;
+      uniform vec3 seaShallow;
+      uniform vec3 seaSand;
       uniform vec3 fogColor;
       uniform float fogNear;
       uniform float fogFar;
       varying vec3 vWorld;
+      varying float vDepth;
+      varying float vSurf;
       float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
       float noise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p );
@@ -47,6 +65,11 @@ const ocean = new THREE.Mesh(
       }
       void main() {
         #include <logdepthbuf_fragment>
+        #ifdef USE_LOGDEPTHBUF
+          // Multisampled pixels on the far edge, a fraction of a pixel below the horizon, extrapolate
+          // w past the vanishing line (w < 0); the log depth would then occlude everything nearer.
+          if ( vFragDepth < 1.0 ) gl_FragDepth = 1.0;
+        #endif
         vec3 toCam = cameraPosition - vWorld;
         float dist = length( toCam );
         vec3 V = toCam / dist;
@@ -70,12 +93,29 @@ const ocean = new THREE.Mesh(
         vec3 body = mix( seaDeep, seaBody, smoothstep( 0.05, 0.9, ndv ) );
         float patches = noise( p * 0.02 + time * 0.01 ) * 0.6 + noise( p * 0.07 ) * 0.4;
         body *= 1.0 + 0.2 * ( patches - 0.5 ) * ( 1.0 - smoothstep( 300.0, 1200.0, dist ) );
-        vec3 col = mix( body, skyColor( R ), fres * 0.85 );
+        // Shallows: turquoise over light sand, fading out by ~15 m depth.
+        float shallow = exp( -vDepth / 4.5 );
+        vec3 lagoon = mix( seaShallow, seaSand, exp( -vDepth / 0.9 ) * 0.7 );
+        lagoon *= 1.0 + 0.12 * ( noise( p * 0.15 ) - 0.5 );
+        body = mix( body, lagoon, shallow );
+        vec3 col = mix( body, skyColor( R ), fres * ( 0.85 - 0.35 * shallow ) );
 
         // Sparse whitecaps: give a sense of speed on open sea.
         float caps = smoothstep( 0.72, 0.8, noise( p * 0.09 + vec2( time * 0.05, 0.0 ) ) )
                    * smoothstep( 0.45, 0.75, noise( p * 0.9 - time * 0.3 ) );
-        col = mix( col, vec3( 0.95, 0.98, 1.0 ), caps * 0.55 * ( 1.0 - smoothstep( 40.0, 250.0, dist ) ) );
+        col = mix( col, vec3( 0.95, 0.98, 1.0 ), caps * 0.55 * ( 1.0 - shallow ) * ( 1.0 - smoothstep( 40.0, 250.0, dist ) ) );
+
+        // Swash foam at the waterline.
+        float swash = 0.35 + 0.2 * sin( time * 0.9 + noise( p * 0.3 ) * 6.0 );
+        float foam = smoothstep( swash, swash * 0.4, vDepth ) * ( 0.6 + 0.4 * noise( p * 1.7 + time * 0.4 ) );
+        col = mix( col, vec3( 0.97, 0.99, 1.0 ), foam * 0.8 );
+
+        // Surf against rock: a broken white band whose reach pulses with the swell, edged by the surge line.
+        float reach = 2.8 + 1.3 * sin( time * 1.3 + noise( p * 0.15 ) * 6.0 );
+        float churn = noise( p * 1.1 + vec2( time * 0.35, -time * 0.2 ) );
+        float wash = ( 1.0 - smoothstep( reach * 0.45, reach, vSurf ) ) * ( 0.55 + 0.45 * churn );
+        float edge = smoothstep( 0.35, 0.0, abs( vSurf - reach ) ) * churn;
+        col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( wash * 0.9 + edge * 0.6, 0.0, 1.0 ) );
 
         float s = max( dot( R, sunDir ), 0.0 );
         col += vec3( 1.0, 0.97, 0.88 ) * ( pow( s, 700.0 ) * 1.6 + pow( s, 50.0 ) * 0.12 );

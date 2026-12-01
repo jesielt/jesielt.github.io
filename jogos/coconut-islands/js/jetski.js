@@ -10,6 +10,7 @@ const jetski = {
   lean: 0,
   pitch: 0,
   time: 0,
+  turbo: false,   // debug top speed, toggled by G (not listed in the help)
 };
 jetski.group.rotation.order = 'YXZ';
 
@@ -60,6 +61,11 @@ scene.add(jetski.group);
 const _forward = new THREE.Vector3();
 const _eye = new THREE.Vector3();
 
+keyActions.KeyG = () => {
+  jetski.turbo = !jetski.turbo;
+  document.querySelector('.speed').classList.toggle('debug', jetski.turbo);
+};
+
 function jetskiForward(out) {
   return out.set(-Math.sin(jetski.heading), 0, -Math.cos(jetski.heading));
 }
@@ -70,10 +76,11 @@ function updateJetski(dt) {
   s.time += dt;
   const throttle = held('forward');
   const dash = throttle && held('dash');
-  const top = dash ? j.speedDash : j.speedMax;
+  const top = s.turbo ? j.debugSpeed : dash ? j.speedDash : j.speedMax;
+  const accel = s.turbo ? j.debugAccel : dash ? j.dashAccel : j.accel;
 
   if (throttle) {
-    if (s.speed < top) s.speed = Math.min(top, s.speed + (dash ? j.dashAccel : j.accel) * dt);
+    if (s.speed < top) s.speed = Math.min(top, s.speed + accel * dt);
     else s.speed = smoothTo(s.speed, top, 0.8, dt);
   } else if (held('back')) {
     s.speed = Math.max(-j.reverseMax, s.speed - j.brake * dt);
@@ -90,8 +97,19 @@ function updateJetski(dt) {
   jetskiForward(_forward).multiplyScalar(s.speed);
   s.vel.x = smoothTo(s.vel.x, _forward.x, j.grip, dt);
   s.vel.z = smoothTo(s.vel.z, _forward.z, j.grip, dt);
-  s.group.position.x += s.vel.x * dt;
-  s.group.position.z += s.vel.z * dt;
+  // Stops dead where the shore or rocks are just ahead of the hull, along the travel direction.
+  const v = Math.hypot(s.vel.x, s.vel.z);
+  if (v > 1e-4) {
+    const p = s.group.position, reach = 1.7 / v;
+    const nx = p.x + s.vel.x * dt, nz = p.z + s.vel.z * dt;
+    if (shoreBlocked(nx + s.vel.x * reach, nz + s.vel.z * reach)) {
+      s.speed = 0;
+      s.vel.set(0, 0, 0);
+    } else {
+      p.x = nx;
+      p.z = nz;
+    }
+  }
 
   const fast = Math.min(1, Math.max(0, s.speed) / j.speedMax);
   s.lean = smoothTo(s.lean, s.steer * j.leanMax * fast, 5, dt);

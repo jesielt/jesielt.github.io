@@ -41,6 +41,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 .speed small { margin-left: 0.3em; font-size: 0.45em; opacity: 0.85; }
+.speed.debug { color: #ff3b30; }
 
 .help-button, .mute {
   position: fixed;

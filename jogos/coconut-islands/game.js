@@ -13,6 +13,13 @@ const PARTS = [
   'scene',  // renderer, scene, camera, lights
   'sky',    // sky dome, sun, shared sky GLSL
   'ocean',  // sea surface
+  'rng',    // WORLD_SEED, hashes, PRNG, value noise
+  'islands', // seeded islands and giants: shape, relief, shore, streaming
+  'terrain', // island terrain and shallows meshes
+  'chunks', // instanced props in culling tiles
+  'trees',  // coconut trees and palms
+  'rocks',  // rock masses on rocky shores
+  'clouds', // cumulus drifting east to west
   'input',  // keyboard, pointer lock, mouse look
   'jetski', // model, physics, rider camera
   'wake',   // foam trail on the water

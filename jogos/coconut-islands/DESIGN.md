@@ -44,8 +44,13 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Orla dividida em dois tipos:
   - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca e onde se finca bandeira.
   - **Falésia:** borda de pedra. Não dá para parar.
-- Toda ilha tem pelo menos uma praia.
-- Algumas ilhas têm montanha. O jogador anda por elas e sobe.
+- Toda ilha tem pelo menos uma praia (exceto as mini ilhas).
+- Nenhuma ilha é plana: toda ilha tem pelo menos um morro.
+- Algumas ilhas têm montanha, e uma ilha pode ter mais de uma (cada montanha a mais é mais rara). O jogador anda por elas e sobe.
+- Falésias de 0,5 m a paredões de ~20 m (as baixas são as mais comuns), com pedras e vincos que descem até debaixo do mar.
+- Mini ilhas (~10%): pequenas, só de pedra, sem praia; por enquanto não dá para desembarcar nelas.
+- Ilhas gigantes (~10 vezes uma ilha comum): terreno próprio, com baías, penínsulas, cordilheiras em que as montanhas se somam, montanhas isoladas e muitos morros. Sempre há uma logo à frente do início.
+- Pedra em tons terracota, harmônicos entre si: o jogo não precisa ser realista.
 
 ## Vegetação
 - Desenho próprio, sem reaproveitar as árvores do Namek.

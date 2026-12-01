@@ -6,8 +6,10 @@ function frame() {
   updateJetski(dt);
   jetski.group.updateMatrixWorld(true);
   const eye = eyePosition();
+  updateIslands(jetski.group.position);
   updateSky(eye);
   updateOcean(dt, eye);
+  updateClouds(dt, eye);
   updateWake(dt);
   updateSpray(dt);
   updateSound(dt);
@@ -15,4 +17,7 @@ function frame() {
   renderer.render(scene, camera);
 }
 
-if (!TOUCH) frame();
+if (!TOUCH) {
+  updateIslands(jetski.group.position, true);
+  frame();
+}

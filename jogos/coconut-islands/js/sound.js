@@ -2,10 +2,10 @@
 // Browsers only allow audio after the first click, key or touch.
 const SOUND = {
   foam: 0.52,        // foam hiss volume
-  engineIdle: 0.035,
-  engineMax: 0.11,
-  engineHzIdle: 48,  // fundamental
-  engineHzMax: 135,
+  engineIdle: 0.03,
+  engineMax: 0.085,
+  engineHzIdle: 95,  // firing frequency of the two-stroke
+  engineHzMax: 330,
 };
 // Foam: volume follows spray power; a slow irregular swell (0.5 to 2 Hz) moves volume and
 // cutoff together. When foam starts, a short sweep turns the "chu" into "aaa".
@@ -90,21 +90,31 @@ function createAudio() {
     }
   }
 
-  // Engine: two detuned saws through a low-pass; pitch and cutoff follow speed and throttle.
+  // Engine: buzzy two-stroke. Detuned saws and squares, a resonant exhaust band and a
+  // sub-harmonic flutter on the gain; pitch and cutoff follow speed and throttle.
   const engine = gain(0);
-  const engineCut = filter('lowpass', 400, 2);
-  engineCut.connect(engine).connect(ctx.destination);
-  const oscs = [1, 1.007, 2.01].map((ratio, i) => {
-    const o = ctx.createOscillator();
-    o.type = i === 2 ? 'square' : 'sawtooth';
-    const g = gain(i === 2 ? 0.25 : 0.5);
-    o.connect(g).connect(engineCut);
-    o.start();
-    return { o, ratio };
-  });
+  const flutter = gain(1);
+  const engineCut = filter('lowpass', 1200, 1.6);
+  const rumbleCut = filter('highpass', 70, 0.7);
+  const exhaust = filter('bandpass', 900, 3);
+  const exhaustGain = gain(0.6);
+  rumbleCut.connect(engineCut).connect(flutter).connect(engine).connect(ctx.destination);
+  rumbleCut.connect(exhaust).connect(exhaustGain).connect(flutter);
+  const oscs = [[1, 'sawtooth', 0.45], [1.012, 'square', 0.3], [2.005, 'sawtooth', 0.2], [0.5, 'square', 0.12]]
+    .map(([ratio, type, level]) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.connect(gain(level)).connect(rumbleCut);
+      o.start();
+      return { o, ratio };
+    });
+  const lfo = ctx.createOscillator();
+  const lfoDepth = gain(0.3);
+  lfo.connect(lfoDepth).connect(flutter.gain);
+  lfo.start();
 
   return {
-    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, oscs,
+    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, exhaust, lfo, oscs,
     f: { next: 0, swell: 0.5, before: 0, sweep: 0, lastSweep: -9, presence: 0 },
   };
 }
@@ -139,7 +149,9 @@ function updateEngine(t) {
   const rev = Math.min(1.2, Math.abs(jetski.speed) / j.speedMax * 0.8 + load * 0.25);
   const hz = SOUND.engineHzIdle + (SOUND.engineHzMax - SOUND.engineHzIdle) * rev;
   for (const { o, ratio } of audio.oscs) o.frequency.setTargetAtTime(hz * ratio, t, 0.15);
-  audio.engineCut.frequency.setTargetAtTime(300 + 900 * rev + 400 * load, t, 0.15);
+  audio.lfo.frequency.setTargetAtTime(hz * 0.25, t, 0.15);
+  audio.exhaust.frequency.setTargetAtTime(hz * 5.5, t, 0.15);
+  audio.engineCut.frequency.setTargetAtTime(900 + 1800 * rev + 700 * load, t, 0.15);
   audio.engine.gain.setTargetAtTime(SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev), t, 0.1);
 }
 

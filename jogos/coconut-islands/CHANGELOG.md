@@ -2,7 +2,7 @@
 
 ## v1.0.0-alpha
 
-First build: open sea and jet ski.
+First build: open sea, jet ski, islands and vegetation.
 
 - Caribbean open sea: deep blue at a distance, turquoise when looking down; ripples, whitecaps, sky reflection and sun glint.
 - Endless sea following the player; sky dome with sun.
@@ -11,6 +11,17 @@ First build: open sea and jet ski.
 - Free mouse look; the view eases back to centre while moving.
 - Side spray, droplets and mist at speed, ported from the Namek simulator.
 - Foam trail behind the jet ski.
-- Synthesized engine sound and foam sound (foam ported from the Namek simulator). M toggles sound.
+- Synthesized two-stroke engine sound and foam sound (foam ported from the Namek simulator). M toggles sound.
+- Endless seeded archipelago: one island at most per 1.4 km cell, shrunk to fit so neighbours never overlap, built and dropped as the player moves. Random seed per session for now.
+- Large irregular islands, never flat: one to three hills each, sometimes a mountain, rarely several. Low-poly terrain with sand, dry grass, grass and rock.
+- Shore split into beach (sand strip 7.5–42 m wide) and rock, from 0.5 m ledges (most common) to 22 m cliffs, lined with terraced, grooved rock masses in warm terracotta tones reaching below the waterline; every island has at least one beach.
+- Islets (~10%): small, all rock, no beach.
+- Giant islands (1.1–2.1 km radius) on a 9 km region grid, one always ahead of the spawn point: deep bays and peninsulas, mountain ranges whose peaks merge into ridges, lone mountains and many hills. Regular cells touching a giant stay empty.
+- Terrain rings halve their vertex count toward the centre; trees and rocks are drawn in tiles hidden beyond their range. `shoreIsBeach()` answers per shore point.
+- Turquoise shallows over light sand around islands, wider off beaches, with swash foam at the waterline.
+- Surf foam where the sea meets rocky shores, pulsing with the swell.
+- Low-poly cumulus drifting east to west with the trade winds.
+- The jet ski stops on contact with the shore, the seabed or the rocks off rocky shores.
+- Procedural coconut trees (curved, ringed trunk, arched pinnate fronds, coconut cluster; lean seaward near beaches) and palms (straighter smooth trunk, crownshaft, open crown), in three growth stages, as instanced meshes in seeded groves.
 - F shows the list of controls (pt/en, by browser language).
 - Touch devices see an "in development" notice.
