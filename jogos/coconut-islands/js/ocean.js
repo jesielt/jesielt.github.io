@@ -1,6 +1,6 @@
 // Flat plane following the player; ripples, whitecaps and sun glint are shaded per pixel in world space.
 // Island lagoons reuse this material with a per-vertex seabed depth (m) and distance seaward of the
-// rock line (m, for surf at rocky shores); the open plane reads as deep and far from rock.
+// rock line (m, for surf at rocky shores) with the surf strength; the open plane reads as deep, no surf.
 const OCEAN_SIZE = 30000;
 
 // Value noise and the surf cycle, shared with the rock material so foam on the water and on the
@@ -38,6 +38,7 @@ const oceanUniforms = {
 const oceanGeo = new THREE.PlaneGeometry(OCEAN_SIZE, OCEAN_SIZE);
 oceanGeo.setAttribute('depth', new THREE.BufferAttribute(new Float32Array(4).fill(1000), 1));
 oceanGeo.setAttribute('surf', new THREE.BufferAttribute(new Float32Array(4).fill(1000), 1));
+oceanGeo.setAttribute('surfMix', new THREE.BufferAttribute(new Float32Array(4), 1));
 
 const ocean = new THREE.Mesh(
   oceanGeo,
@@ -48,12 +49,15 @@ const ocean = new THREE.Mesh(
       #include <logdepthbuf_pars_vertex>
       attribute float depth;
       attribute float surf;
+      attribute float surfMix;
       varying vec3 vWorld;
       varying float vDepth;
       varying float vSurf;
+      varying float vSurfMix;
       void main() {
         vDepth = depth;
         vSurf = surf;
+        vSurfMix = surfMix;
         vec4 w = modelMatrix * vec4( position, 1.0 );
         vWorld = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
@@ -73,6 +77,7 @@ const ocean = new THREE.Mesh(
       varying vec3 vWorld;
       varying float vDepth;
       varying float vSurf;
+      varying float vSurfMix;
       ${NOISE_GLSL}
       vec2 wave( vec2 p, vec2 d, float k, float w, float a ) {
         return d * cos( dot( p, d ) * k + time * w ) * a;
@@ -136,7 +141,7 @@ const ocean = new THREE.Mesh(
         float burst = ( 1.0 - smoothstep( reach * 0.5, reach, vSurf ) ) * hit * 0.85
                     * smoothstep( 0.2, 0.6 - 0.3 * hit, n1 * 0.6 + n2 * 0.4 );
         float edge = smoothstep( 0.6, 0.0, abs( vSurf - reach ) ) * hit * n2;
-        col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( lace + burst + edge * 0.7, 0.0, 1.0 ) );
+        col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( lace + burst + edge * 0.7, 0.0, 1.0 ) * vSurfMix );
 
         float s = max( dot( R, sunDir ), 0.0 );
         col += vec3( 1.0, 0.97, 0.88 ) * ( pow( s, 700.0 ) * 1.6 + pow( s, 50.0 ) * 0.12 );

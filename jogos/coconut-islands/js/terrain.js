@@ -4,7 +4,7 @@
 const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 const _col = new THREE.Color();
 const ISLAND_COLORS = {};
-for (const k of ['sand', 'sandWet', 'grass', 'grass2', 'grassDry', 'rock', 'rockDark', 'dirt', 'dirtWet']) {
+for (const k of ['sand', 'sandWet', 'grass', 'grass2', 'grassHigh', 'grassSteep', 'grassDry', 'rock', 'rockDark', 'dirt', 'dirtWet']) {
   ISLAND_COLORS[k] = new THREE.Color(CONFIG.colors[k]);
 }
 
@@ -73,8 +73,14 @@ function buildTerrain(isl) {
     else if (b >= 0.5 && s < e + 1.2) base = C.sand;
     else if (h > peak * 0.72 && up < 0.85) base = C.rock;
     else if (s < e + 9) base = C.grassDry;
-    else base = noise2(px[i] / 60, pz[i] / 60, isl.salt + 11) > 0 ? C.grass : C.grass2;
-    _col.copy(base).multiplyScalar(0.93 + 0.14 * (hash3(t++, isl.ix, isl.iz) / 4294967296));
+    if (base) _col.copy(base);
+    else {
+      // Grass with volume: darker low, lighter up the slopes, darker again where steep.
+      _col.copy(noise2(px[i] / 60, pz[i] / 60, isl.salt + 11) > 0 ? C.grass : C.grass2);
+      _col.lerp(C.grassHigh, 0.75 * smooth01(4, 140, h));
+      _col.lerp(C.grassSteep, 0.7 * smooth01(0.92, 0.7, up));
+    }
+    _col.multiplyScalar(0.93 + 0.14 * (hash3(t++, isl.ix, isl.iz) / 4294967296));
     for (const v of [i, j, k]) {
       pos.push(px[v], py[v], pz[v]);
       col.push(_col.r, _col.g, _col.b);
@@ -108,6 +114,30 @@ function buildTerrain(isl) {
   return new THREE.Mesh(geo, terrainMat);
 }
 
+// NaN entries of a circular array replaced by the nearest valid value (all NaN stays NaN).
+function fillNearest(v) {
+  const n = v.length, out = Float32Array.from(v), dist = new Float32Array(n).fill(Infinity);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let step = 0; step < 2 * n; step++) {
+      const i = pass ? (2 * n - step) % n : step % n, j = pass ? (i + 1) % n : (i - 1 + n) % n;
+      if (!Number.isNaN(v[i])) { dist[i] = 0; continue; }
+      if (dist[j] + 1 < dist[i]) { dist[i] = dist[j] + 1; out[i] = out[j]; }
+    }
+  }
+  return out;
+}
+
+// Box blur of a circular array, half-width w.
+function circularBlur(v, w) {
+  const n = v.length, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let sum = 0;
+    for (let d = -w; d <= w; d++) sum += v[(i + d + n) % n];
+    out[i] = sum / (2 * w + 1);
+  }
+  return out;
+}
+
 // Shallow-water patch drawn just above the open sea with the ocean shader; per-vertex depth tints it.
 const LAGOON_RINGS = [-SHELF, -120, -85, -60, -42, -28, -18, -11, -8, -6, -4.5, -3, -2, -1.2, 0, 2.5];
 const LAGOON_Y = 0.004; // m above the open sea plane; enough with the log depth buffer
@@ -116,18 +146,31 @@ function buildLagoon(isl) {
   // Fine angular steps: the surf edge follows each rock mass.
   const A = Math.max(64, Math.min(2048, Math.round(TAU * isl.R / 5)));
   const K = LAGOON_RINGS.length;
-  const pos = new Float32Array(A * K * 3), depth = new Float32Array(A * K), surf = new Float32Array(A * K);
-  isl.surfEdges = new Float32Array(A); // NaN where the shore has no rock; read by surf.js
+  const pos = new Float32Array(A * K * 3), depth = new Float32Array(A * K);
+  const surf = new Float32Array(A * K), surfMix = new Float32Array(A * K);
+
+  // Rock waterline per angle (NaN where the shore has no rock; read by surf.js too).
+  const edges = isl.surfEdges = new Float32Array(A);
+  for (let a = 0; a < A; a++) {
+    const e = rockWaterEdge(isl, a / A * TAU);
+    edges[a] = e === null ? NaN : e;
+  }
+  // Gaps take the nearest rock's waterline, and the surf strength fades over ~10 m of shore at
+  // the ends of each rocky run: no hard cut along a triangle edge.
+  const filled = fillNearest(edges);
+  const mix = edges.map(e => (Number.isNaN(e) ? 0 : 1));
+  const span = Math.max(1, Math.round(10 / (TAU * isl.R / A)));
+  const blurred = circularBlur(circularBlur(mix, span), span);
+
   for (let a = 0; a < A; a++) {
     const th = a / A * TAU, c = Math.cos(th), sn = Math.sin(th), r = tabAt(isl.rTab, th);
-    const edge = rockWaterEdge(isl, th);
-    isl.surfEdges[a] = edge === null ? NaN : edge;
     for (let k = 0; k < K; k++) {
       const d = r - LAGOON_RINGS[k], i = a * K + k;
       const x = isl.cx + c * d, z = isl.cz + sn * d;
       pos[i * 3] = x; pos[i * 3 + 1] = LAGOON_Y; pos[i * 3 + 2] = z;
       depth[i] = k === 0 ? 40 : Math.min(40, Math.max(0, -islandHeight(isl, x, z)));
-      surf[i] = edge === null ? 1000 : -LAGOON_RINGS[k] - edge;
+      surf[i] = Number.isNaN(filled[a]) ? 1000 : -LAGOON_RINGS[k] - filled[a];
+      surfMix[i] = blurred[a];
     }
   }
   const idx = [];
@@ -142,6 +185,7 @@ function buildLagoon(isl) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('depth', new THREE.BufferAttribute(depth, 1));
   geo.setAttribute('surf', new THREE.BufferAttribute(surf, 1));
+  geo.setAttribute('surfMix', new THREE.BufferAttribute(surfMix, 1));
   geo.setIndex(idx);
   return new THREE.Mesh(geo, ocean.material);
 }

@@ -13,7 +13,7 @@ First build: open sea, jet ski, islands and vegetation.
 - Foam trail behind the jet ski.
 - Synthesized two-stroke engine sound with a wide sub-octave low end and foam sound (foam ported from the Namek simulator). M toggles sound.
 - Endless seeded archipelago: one island at most per 1.4 km cell, shrunk to fit so neighbours never overlap, built and dropped as the player moves. Random seed per session for now.
-- Large irregular islands, never flat: one to three hills each, sometimes a mountain, rarely several. Low-poly terrain with sand, dry grass, grass and rock.
+- Large irregular islands, never flat: one to three hills each, sometimes a mountain, rarely several. Low-poly terrain with sand, dry grass, grass and rock; grass in muted greens, darker low and on steep faces, lighter up the slopes.
 - Shore in runs of three kinds: beach (sand strip 7.5–42 m wide), cliff (0.5 m ledges, most common, to 22 m walls, lined with terraced, grooved rock masses in warm terracotta tones reaching below the waterline) and bush bank (earth slope with shrubs). A cliff or bush run never covers more than 30% of the island's perimeter; beach runs are free. Every island except islets has at least one beach.
 - Islets (~10%): small, all rock, no beach.
 - Giant islands (1.1–2.1 km radius) on a 9 km region grid, one always ahead of the spawn point: deep bays and peninsulas, mountain ranges whose peaks merge into ridges, lone mountains and many hills. Regular cells touching a giant stay empty.

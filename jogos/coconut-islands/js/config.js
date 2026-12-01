@@ -87,9 +87,11 @@ const CONFIG = {
     seaSand: '#b4f0de',
     sand: '#efdcae',
     sandWet: '#cdb689',
-    grass: '#6fae3f',
-    grass2: '#5e9d37',
-    grassDry: '#a7b45c',
+    grass: '#4f8a3e',     // low ground; tone shifts toward grassHigh with height
+    grass2: '#447d38',
+    grassHigh: '#6f9a4f', // upper slopes, lighter and a little warmer
+    grassSteep: '#3d6b35', // steep faces, darker
+    grassDry: '#8f9c58',
     rock: '#a27160',
     rockDark: '#8a5e4e',
     dirt: '#8b6b47',
