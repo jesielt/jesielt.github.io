@@ -2,14 +2,16 @@
 // wraps around the player in a square field; shading is baked per face from the sun direction.
 
 const CLOUDS = {
-  count: 70,
+  count: 90,
   field: 9000,       // m, side of the wrapping square around the player
-  altMin: 550,       // m
-  altMax: 950,
-  sizeMin: 70,       // m, cloud length
-  sizeMax: 260,
+  altMin: 500,       // m
+  altMax: 1100,
+  sizeMin: 30,       // m, cloud length; skewed toward small, a few large banks
+  sizeMax: 900,
+  sizeSkew: 2.4,
+  clump: 0.45,       // chance a cloud forms next to the previous one
   speed: 9,          // m/s westward
-  variants: 5,
+  variants: 8,
   lit: '#ffffff',
   shade: '#b9c9da',  // underside and faces turned from the sun
 };
@@ -20,15 +22,16 @@ const _cLit = new THREE.Color(CLOUDS.lit), _cShade = new THREE.Color(CLOUDS.shad
 // Unit cloud: overlapping flattened blobs along x, flat bottom at y = 0, about 1 unit long.
 function buildCloudProto(rng) {
   const pos = [];
-  const blobs = 4 + Math.floor(rng() * 4);
+  const blobs = 3 + Math.floor(rng() * 9);
+  const tall = rngRange(rng, 0.6, 1.5); // flat streaks to towering heaps
   for (let i = 0; i < blobs; i++) {
-    const t = blobs === 1 ? 0 : i / (blobs - 1) - 0.5;
-    const r = 0.16 + 0.14 * rng() * (1 - Math.abs(t));
+    const t = i / (blobs - 1) - 0.5;
+    const r = (0.1 + 0.2 * rng()) * (1 - 0.8 * Math.abs(t)) * (4 / Math.max(4, blobs)) ** 0.4;
     const g = new THREE.IcosahedronGeometry(1, 1);
     const a = g.attributes.position.array;
-    const ox = t * 0.75, oz = (rng() - 0.5) * 0.25, oy = r * 0.35;
+    const ox = t * 0.8 + (rng() - 0.5) * 0.1, oz = (rng() - 0.5) * 0.35, oy = r * 0.35 * tall;
     for (let k = 0; k < a.length; k += 3) {
-      pos.push(ox + a[k] * r * 1.3, Math.max(0, oy + a[k + 1] * r * 0.75), oz + a[k + 2] * r);
+      pos.push(ox + a[k] * r * 1.3, Math.max(0, oy + a[k + 1] * r * 0.75 * tall), oz + a[k + 2] * r);
     }
     g.dispose();
   }
@@ -57,14 +60,21 @@ const cloudMeshes = Array.from({ length: CLOUDS.variants }, () => {
   scene.add(m);
   return m;
 });
-const clouds = Array.from({ length: CLOUDS.count }, () => ({
-  mesh: cloudMeshes[Math.floor(cloudRng() * CLOUDS.variants)],
-  x: cloudRng() * CLOUDS.field,
-  z: cloudRng() * CLOUDS.field,
-  y: rngRange(cloudRng, CLOUDS.altMin, CLOUDS.altMax),
-  size: rngRange(cloudRng, CLOUDS.sizeMin, CLOUDS.sizeMax),
-  yaw: (cloudRng() - 0.5) * 0.5, // mostly aligned with the wind
-}));
+const clouds = [];
+for (let i = 0; i < CLOUDS.count; i++) {
+  const prev = clouds[i - 1], size = CLOUDS.sizeMin + (CLOUDS.sizeMax - CLOUDS.sizeMin) * cloudRng() ** CLOUDS.sizeSkew;
+  const near = prev && cloudRng() < CLOUDS.clump;
+  clouds.push({
+    mesh: cloudMeshes[Math.floor(cloudRng() * CLOUDS.variants)],
+    x: near ? prev.x + (cloudRng() - 0.3) * (prev.size + size) : cloudRng() * CLOUDS.field,
+    z: near ? prev.z + (cloudRng() - 0.5) * (prev.size + size) * 0.6 : cloudRng() * CLOUDS.field,
+    y: near ? prev.y + (cloudRng() - 0.5) * 80 : rngRange(cloudRng, CLOUDS.altMin, CLOUDS.altMax),
+    size,
+    wide: rngRange(cloudRng, 0.35, 0.9),  // width / length
+    high: rngRange(cloudRng, 0.3, 0.75),  // height / length
+    yaw: (cloudRng() - 0.5) * 0.6,        // mostly aligned with the wind
+  });
+}
 let cloudDrift = 0;
 const _cm = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cp = new THREE.Vector3(), _cs = new THREE.Vector3();
 const _cUp = new THREE.Vector3(0, 1, 0);
@@ -83,7 +93,7 @@ function updateClouds(dt, eye) {
     _cm.compose(
       _cp.set(wrapAround(c.x - cloudDrift, eye.x), c.y, wrapAround(c.z, eye.z)),
       _cq,
-      _cs.set(c.size, c.size * 0.55, c.size * 0.6),
+      _cs.set(c.size, c.size * c.high, c.size * c.wide),
     );
     c.mesh.setMatrixAt(c.mesh.count++, _cm);
   }

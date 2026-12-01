@@ -4,7 +4,7 @@
 const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 const _col = new THREE.Color();
 const ISLAND_COLORS = {};
-for (const k of ['sand', 'sandWet', 'grass', 'grass2', 'grassDry', 'rock', 'rockDark']) {
+for (const k of ['sand', 'sandWet', 'grass', 'grass2', 'grassDry', 'rock', 'rockDark', 'dirt', 'dirtWet']) {
   ISLAND_COLORS[k] = new THREE.Color(CONFIG.colors[k]);
 }
 
@@ -30,11 +30,11 @@ function buildTerrain(isl) {
   for (const c of counts) { start.push(total); total += c; }
   const ci = total++;
   const px = new Float32Array(total), py = new Float32Array(total), pz = new Float32Array(total);
-  const ps = new Float32Array(total), pb = new Float32Array(total), pe = new Float32Array(total);
+  const ps = new Float32Array(total), pb = new Float32Array(total), pu = new Float32Array(total), pe = new Float32Array(total);
   const put = (i, x, z) => {
     px[i] = x; pz[i] = z;
     py[i] = probeIsland(isl, x, z);
-    ps[i] = probe.s; pb[i] = probe.b; pe[i] = probe.e;
+    ps[i] = probe.s; pb[i] = probe.b; pu[i] = probe.u; pe[i] = probe.e;
   };
 
   for (let k = 0; k < K; k++) {
@@ -64,9 +64,11 @@ function buildTerrain(isl) {
     const up = ny / (Math.hypot(nx, ny, nz) || 1);
     const h = (py[i] + py[j] + py[k]) / 3, s = (ps[i] + ps[j] + ps[k]) / 3;
     const b = (pb[i] + pb[j] + pb[k]) / 3, e = (pe[i] + pe[j] + pe[k]) / 3;
+    const u = (pu[i] + pu[j] + pu[k]) / 3;
     let base;
-    if (h < 0.12) base = C.sandWet;
-    else if (b < 0.5 && s < 2.2) base = C.rockDark;
+    if (u >= 0.5 && s < 4) base = h < 0.15 ? C.dirtWet : C.dirt;
+    else if (h < 0.12) base = C.sandWet;
+    else if (b + u < 0.5 && s < 2.2) base = C.rockDark;
     else if (up < 0.6) base = up < 0.45 ? C.rockDark : C.rock;
     else if (b >= 0.5 && s < e + 1.2) base = C.sand;
     else if (h > peak * 0.72 && up < 0.85) base = C.rock;
@@ -111,18 +113,21 @@ const LAGOON_RINGS = [-SHELF, -120, -85, -60, -42, -28, -18, -11, -8, -6, -4.5, 
 const LAGOON_Y = 0.004; // m above the open sea plane; enough with the log depth buffer
 
 function buildLagoon(isl) {
-  const A = Math.max(64, Math.min(1024, Math.round(TAU * isl.R / 14)));
+  // Fine angular steps: the surf edge follows each rock mass.
+  const A = Math.max(64, Math.min(2048, Math.round(TAU * isl.R / 5)));
   const K = LAGOON_RINGS.length;
   const pos = new Float32Array(A * K * 3), depth = new Float32Array(A * K), surf = new Float32Array(A * K);
+  isl.surfEdges = new Float32Array(A); // NaN where the shore has no rock; read by surf.js
   for (let a = 0; a < A; a++) {
     const th = a / A * TAU, c = Math.cos(th), sn = Math.sin(th), r = tabAt(isl.rTab, th);
-    const apron = cliffApron(isl, th);
+    const edge = rockWaterEdge(isl, th);
+    isl.surfEdges[a] = edge === null ? NaN : edge;
     for (let k = 0; k < K; k++) {
       const d = r - LAGOON_RINGS[k], i = a * K + k;
       const x = isl.cx + c * d, z = isl.cz + sn * d;
       pos[i * 3] = x; pos[i * 3 + 1] = LAGOON_Y; pos[i * 3 + 2] = z;
       depth[i] = k === 0 ? 40 : Math.min(40, Math.max(0, -islandHeight(isl, x, z)));
-      surf[i] = apron ? -LAGOON_RINGS[k] - apron : 1000;
+      surf[i] = edge === null ? 1000 : -LAGOON_RINGS[k] - edge;
     }
   }
   const idx = [];

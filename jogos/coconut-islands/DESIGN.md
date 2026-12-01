@@ -41,9 +41,11 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Ilhas
 - Bem maiores que as do Namek: a exploração a pé precisa durar. Tamanhos, formatos e espaçamento próprios, sem reaproveitar os valores do Namek.
 - Formas, relevo e vegetação derivados da seed, com coerência de arquipélago caribenho.
-- Orla dividida em dois tipos:
-  - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca e onde se finca bandeira.
-  - **Falésia:** borda de pedra. Não dá para parar.
+- Orla dividida em três tipos, em trechos alternados:
+  - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca e onde se finca bandeira. Sem limite de tamanho.
+  - **Paredão (falésia):** borda de pedra, de 0,5 m a ~20 m. Não dá para parar. Espuma com volume e som de onda quando o mar bate.
+  - **Arbusto:** barranco de terra com arbustos. Não dá para parar.
+  - Um trecho contínuo de paredão ou de arbusto não passa de 30% do contorno da ilha, para não formar paredões infinitos.
 - Toda ilha tem pelo menos uma praia (exceto as mini ilhas).
 - Nenhuma ilha é plana: toda ilha tem pelo menos um morro.
 - Algumas ilhas têm montanha, e uma ilha pode ter mais de uma (cada montanha a mais é mais rara). O jogador anda por elas e sobe.

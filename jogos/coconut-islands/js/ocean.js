@@ -3,6 +3,26 @@
 // rock line (m, for surf at rocky shores); the open plane reads as deep and far from rock.
 const OCEAN_SIZE = 30000;
 
+// Value noise and the surf cycle, shared with the rock material so foam on the water and on the
+// rock rise together.
+const NOISE_GLSL = `
+  float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+  float noise( vec2 p ) {
+    vec2 i = floor( p ), f = fract( p );
+    f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( hash( i ), hash( i + vec2( 1.0, 0.0 ) ), f.x ),
+                mix( hash( i + vec2( 0.0, 1.0 ) ), hash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+  }
+  // Wave cycle at world xz p: 0 at impact, every 5.5 s, offset along the coast.
+  // Plain sines so surf.js computes the same phase on the CPU for the sound.
+  float surfPhase( vec2 p, float t ) {
+    float off = 0.5 + 0.25 * sin( p.x * 0.011 + 1.7 ) + 0.25 * sin( p.y * 0.013 + 0.4 );
+    return fract( ( t + off * 11.0 ) / 5.5 );
+  }
+  // Foam strength over the cycle: sharp rise, fade over ~2.5 s.
+  float surfHit( float ph ) { return smoothstep( 0.0, 0.05, ph ) * ( 1.0 - smoothstep( 0.12, 0.45, ph ) ); }
+`;
+
 const oceanUniforms = {
   ...SKY_UNIFORMS,
   time: { value: 0 },
@@ -53,13 +73,7 @@ const ocean = new THREE.Mesh(
       varying vec3 vWorld;
       varying float vDepth;
       varying float vSurf;
-      float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
-      float noise( vec2 p ) {
-        vec2 i = floor( p ), f = fract( p );
-        f = f * f * ( 3.0 - 2.0 * f );
-        return mix( mix( hash( i ), hash( i + vec2( 1.0, 0.0 ) ), f.x ),
-                    mix( hash( i + vec2( 0.0, 1.0 ) ), hash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
-      }
+      ${NOISE_GLSL}
       vec2 wave( vec2 p, vec2 d, float k, float w, float a ) {
         return d * cos( dot( p, d ) * k + time * w ) * a;
       }
@@ -110,12 +124,18 @@ const ocean = new THREE.Mesh(
         float foam = smoothstep( swash, swash * 0.4, vDepth ) * ( 0.6 + 0.4 * noise( p * 1.7 + time * 0.4 ) );
         col = mix( col, vec3( 0.97, 0.99, 1.0 ), foam * 0.8 );
 
-        // Surf against rock: a broken white band whose reach pulses with the swell, edged by the surge line.
-        float reach = 2.8 + 1.3 * sin( time * 1.3 + noise( p * 0.15 ) * 6.0 );
-        float churn = noise( p * 1.1 + vec2( time * 0.35, -time * 0.2 ) );
-        float wash = ( 1.0 - smoothstep( reach * 0.45, reach, vSurf ) ) * ( 0.55 + 0.45 * churn );
-        float edge = smoothstep( 0.35, 0.0, abs( vSurf - reach ) ) * churn;
-        col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( wash * 0.9 + edge * 0.6, 0.0, 1.0 ) );
+        // Surf against rock: thin lace at the foot, plus a wave hitting every ~5.5 s (phase shifts along
+        // the coast): foam bursts out to ~6 m, then thins and fades over ~2.5 s.
+        float ph = surfPhase( p, time );
+        float hit = surfHit( ph );
+        float reach = 1.5 + 4.5 * smoothstep( 0.0, 0.22, ph );
+        float n1 = noise( p * 1.3 + vec2( time * 0.3, -time * 0.2 ) );
+        float n2 = noise( p * 3.1 - vec2( time * 0.5 ) );
+        float lace = ( 1.0 - smoothstep( 0.5, 3.0, vSurf ) ) * smoothstep( 0.3, 0.65, n1 ) * 0.75;
+        float burst = ( 1.0 - smoothstep( reach * 0.5, reach, vSurf ) ) * hit * 0.85
+                    * smoothstep( 0.2, 0.6 - 0.3 * hit, n1 * 0.6 + n2 * 0.4 );
+        float edge = smoothstep( 0.6, 0.0, abs( vSurf - reach ) ) * hit * n2;
+        col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( lace + burst + edge * 0.7, 0.0, 1.0 ) );
 
         float s = max( dot( R, sunDir ), 0.0 );
         col += vec3( 1.0, 0.97, 0.88 ) * ( pow( s, 700.0 ) * 1.6 + pow( s, 50.0 ) * 0.12 );

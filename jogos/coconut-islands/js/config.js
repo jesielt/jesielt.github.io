@@ -29,8 +29,6 @@ const CONFIG = {
     radiusMin: 140,       // m, mean shore radius
     radiusMax: 420,
     shapeAmp: 0.32,       // max radial deviation of the shore, fraction of the radius
-    beachFracMin: 0.25,   // fraction of the shore that is beach
-    beachFracMax: 0.65,
     beachWidthMin: 7.5,   // m
     beachWidthMax: 42,
     cliffMin: 0.5,        // m, cliff height; low ledges to walls
@@ -51,6 +49,14 @@ const CONFIG = {
     loadDist: 2800,       // m from the player to the island's outer shore
     unloadDist: 3600,
     stopDepth: 0.2,       // m, the jet ski stops where the ground is shallower
+  },
+  shore: {
+    weights: [0.4, 0.35, 0.25],             // beach, cliff, bush
+    lengths: [[0.05, 0.35], [0.04, 0.3], [0.04, 0.3]], // run length, fraction of the perimeter (cliff and bush capped at 0.3)
+    giantScale: 0.5,      // shorter cliff and bush runs on giants
+    blend: 2,             // angle samples softened at each join
+    shelfBush: 0.15,      // seabed slope off bush banks
+    bushRise: 0.3,        // bank slope above the water
   },
   giant: {
     region: 9000,         // m, grid of regions holding at most one giant island
@@ -86,6 +92,10 @@ const CONFIG = {
     grassDry: '#a7b45c',
     rock: '#a27160',
     rockDark: '#8a5e4e',
+    dirt: '#8b6b47',
+    dirtWet: '#6c5236',
+    bush: '#3f7f2c',
+    bush2: '#55923a',
     skyTop: '#2a78cf',
     horizon: '#cfeaf6',   // also the fog colour
     hull: '#f4f1ea',

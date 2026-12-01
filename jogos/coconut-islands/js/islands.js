@@ -33,6 +33,60 @@ function smooth01(e0, e1, x) {
   return t * t * (3 - 2 * t);
 }
 
+// Shore split into runs of beach, cliff and bush (earth bank with shrubs). Runs are measured in arc
+// length: cliff and bush runs never exceed CONFIG.shore caps of the perimeter, beach runs are free.
+// Islets have no beach. Returns beach and bush factors per angle sample, softened at the joins.
+function shoreTypes(rng, rTab, kind) {
+  const S = CONFIG.shore, mini = kind === 'mini';
+  const arc = rTab.map(r => r * TAU / TAB);
+  let P = 0;
+  for (const a of arc) P += a;
+  const scale = kind === 'giant' ? S.giantScale : 1;
+  const type = new Uint8Array(TAB); // 0 beach, 1 cliff, 2 bush
+  const start = Math.floor(rng() * TAB), segs = [];
+  const at = i => (start + i) % TAB;
+  let i = 0, prev = -1;
+  while (i < TAB) {
+    let t;
+    do {
+      const w = rng() * (S.weights[0] * (mini ? 0 : 1) + S.weights[1] + S.weights[2]);
+      t = mini ? (w < S.weights[1] ? 1 : 2)
+        : w < S.weights[0] ? 0 : w < S.weights[0] + S.weights[1] ? 1 : 2;
+    } while (t === prev);
+    const [lo, hi] = S.lengths[t];
+    const target = rngRange(rng, lo, hi) * (t === 0 ? 1 : scale) * P;
+    const seg = { t, from: i, len: 0 };
+    while (i < TAB && seg.len < target) { type[at(i)] = t; seg.len += arc[at(i)]; i++; }
+    seg.to = i;
+    segs.push(seg);
+    prev = t;
+  }
+  // The last run meets the first: keep them from forming one longer run.
+  const last = segs[segs.length - 1];
+  if (segs.length > 1 && last.t === segs[0].t) {
+    const other = [0, 1, 2].find(t => t !== last.t && t !== segs[segs.length - 2].t && !(mini && t === 0));
+    last.t = other !== undefined ? other : segs[segs.length - 2].t;
+    for (let k = last.from; k < last.to; k++) type[at(k)] = last.t;
+  }
+  if (!mini && !segs.some(sg => sg.t === 0)) {
+    const longest = segs.reduce((a, b) => (b.len > a.len ? b : a));
+    for (let k = longest.from; k < longest.to; k++) type[at(k)] = 0;
+  }
+  const soften = v => {
+    const out = new Float32Array(TAB), w = S.blend;
+    for (let k = 0; k < TAB; k++) {
+      let sum = 0;
+      for (let d = -w; d <= w; d++) sum += v[(k + d + TAB) % TAB];
+      out[k] = sum / (2 * w + 1);
+    }
+    return out;
+  };
+  return {
+    bTab: soften(Array.from(type, t => (t === 0 ? 1 : 0))),
+    uTab: soften(Array.from(type, t => (t === 2 ? 1 : 0))),
+  };
+}
+
 // Shared island builder. kind: 'normal' | 'mini' | 'giant'. `room` caps the outer shore radius
 // plus shallows; `place(maxR)` returns the centre once the size is known.
 function makeIsland(rng, kind, ix, iz, place, room) {
@@ -55,13 +109,7 @@ function makeIsland(rng, kind, ix, iz, place, room) {
   }
   const [cx, cz] = place(maxR);
 
-  // Beach where a slow periodic curve is above the quantile giving the chosen beach fraction.
-  // Islets are all rock.
-  const curve = harmonics(rng, 1, giant ? 7 : 4);
-  const sorted = Array.from(curve).sort((a, b) => a - b);
-  const frac = rngRange(rng, C.beachFracMin, C.beachFracMax);
-  const thr = sorted[Math.floor((1 - frac) * (TAB - 1))];
-  const bTab = curve.map(v => mini ? 0 : smooth01(thr - 0.08, thr + 0.08, v));
+  const { bTab, uTab } = shoreTypes(rng, rTab, kind);
 
   const wCurve = harmonics(rng, 2, 6);
   const wTab = wCurve.map(v => C.beachWidthMin + (C.beachWidthMax - C.beachWidthMin) * (v * 0.5 + 0.5));
@@ -110,7 +158,7 @@ function makeIsland(rng, kind, ix, iz, place, room) {
   for (const p of peaks) if (p.h >= C.mountainMin * 0.6) mountainH = Math.min(mountainH, p.h);
 
   return {
-    kind, mini, giant, ix, iz, cx, cz, R, maxR, rTab, bTab, wTab, cTab, peaks, mountainH,
+    kind, mini, giant, ix, iz, cx, cz, R, maxR, rTab, bTab, uTab, wTab, cTab, peaks, mountainH,
     salt: hash3(ix, iz, giant ? 0x61a7 : 0x51a7),
     beachTop: rngRange(rng, 0.8, 1.4),
     hillAmp: mini ? rngRange(rng, 0.5, 2) : giant ? rngRange(rng, 10, 28) : rngRange(rng, C.hillMin, C.hillMax),
@@ -187,8 +235,8 @@ function islandDesc(ix, iz) {
 
 // ---- Height ----
 
-// Filled by probeIsland: height h, inland distance s, beach factor b, sand edge e (m inland).
-const probe = { h: 0, s: 0, b: 0, e: 0 };
+// Filled by probeIsland: height h, inland distance s, beach factor b, bush factor u, sand edge e (m inland).
+const probe = { h: 0, s: 0, b: 0, u: 0, e: 0 };
 
 function probeIsland(isl, x, z) {
   const C = CONFIG.islands;
@@ -197,14 +245,14 @@ function probeIsland(isl, x, z) {
   const th = Math.atan2(dz, dx);
   const r = tabAt(isl.rTab, th);
   const s = r - d;
-  const b = tabAt(isl.bTab, th);
+  const b = tabAt(isl.bTab, th), u = tabAt(isl.uTab, th), c = Math.max(0, 1 - b - u);
   const w = tabAt(isl.wTab, th);
   const e = 1.6 + (w - 1.6) * b;
-  probe.s = s; probe.b = b; probe.e = e;
+  probe.s = s; probe.b = b; probe.u = u; probe.e = e;
 
   let h;
   if (s < 0) {
-    h = Math.max(-40, s * (C.shelfCliff + (C.shelfBeach - C.shelfCliff) * b));
+    h = Math.max(-40, s * (C.shelfCliff * c + C.shelfBeach * b + CONFIG.shore.shelfBush * u));
   } else {
     // Inland ground: rolling noise plus hill and mountain peaks, kept above the beach.
     const core = 1 - d / r;
@@ -222,7 +270,10 @@ function probeIsland(isl, x, z) {
     const beach = s < w ? top * s / w : top + (land - top) * smooth01(0, 35, s - w);
     const cTop = tabAt(isl.cTab, th);
     const cliff = s < 1.6 ? cTop * s / 1.6 : cTop + (land - cTop) * smooth01(0, isl.cliffBlend, s - 1.6);
-    h = cliff + (beach - cliff) * b;
+    // Bush bank: earth rising steadily from the water into the hills.
+    const bankTop = 6 * CONFIG.shore.bushRise;
+    const bank = s < 6 ? CONFIG.shore.bushRise * s : bankTop + (land - bankTop) * smooth01(0, 40, s - 6);
+    h = cliff * c + beach * b + bank * u;
   }
   probe.h = h;
   return h;
@@ -255,12 +306,15 @@ function groundHeight(x, z) {
   return isl ? islandHeight(isl, x, z) : -40;
 }
 
-// True where the jet ski may not go: shallow ground, or the rock apron off rocky shores.
+// True where the jet ski may not go: shallow ground, the rock apron off rocky shores or the rocks.
 function shoreBlocked(x, z) {
   const isl = islandAt(x, z);
   if (!isl) return false;
   if (probeIsland(isl, x, z) > -CONFIG.islands.stopDepth) return true;
-  return probe.s > -cliffApron(isl, Math.atan2(z - isl.cz, x - isl.cx));
+  const th = Math.atan2(z - isl.cz, x - isl.cx), apron = cliffApron(isl, th);
+  if (!apron) return false;
+  if (probe.s > -apron) return true;
+  return !!isl.rocks && rockAboveWater(isl, x, z, rockBin(th), rockSpan(tabAt(isl.rTab, th)));
 }
 
 // ---- Streaming ----
@@ -268,7 +322,10 @@ function shoreBlocked(x, z) {
 function buildIsland(isl) {
   const g = new THREE.Group();
   isl.tiles = [];
-  g.add(buildTerrain(isl), buildLagoon(isl), buildIslandTrees(isl), buildIslandRocks(isl));
+  // Rocks before the lagoon: the surf starts where they meet the water.
+  const rocks = buildIslandRocks(isl);
+  const lagoon = buildLagoon(isl); // also samples the rock waterline for the surf
+  g.add(buildTerrain(isl), lagoon, buildIslandTrees(isl), buildIslandBushes(isl), rocks, buildSurfFoam(isl));
   isl.group = g;
   scene.add(g);
 }
@@ -282,6 +339,9 @@ function disposeIsland(isl) {
   });
   isl.group = null;
   isl.tiles = [];
+  isl.rocks = null;
+  isl.rockBins = null;
+  isl.surfEdges = null;
 }
 
 // Registers nearby cells and regions, builds the nearest pending island (all of them when `all`),

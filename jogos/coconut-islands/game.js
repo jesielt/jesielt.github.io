@@ -19,6 +19,8 @@ const PARTS = [
   'chunks', // instanced props in culling tiles
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores
+  'bushes', // shrubs on bush banks
+  'surf',   // surf foam puffs and the wave cycle for the sound
   'clouds', // cumulus drifting east to west
   'input',  // keyboard, pointer lock, mouse look
   'jetski', // model, physics, rider camera

@@ -1,4 +1,4 @@
-// Real-time synthesized audio (no files): engine and foam. Foam ported from Namek (som.js).
+// Real-time synthesized audio (no files): engine, foam and surf. Foam ported from Namek (som.js).
 // Browsers only allow audio after the first click, key or touch.
 const SOUND = {
   foam: 0.52,        // foam hiss volume
@@ -6,6 +6,7 @@ const SOUND = {
   engineMax: 0.085,
   engineHzIdle: 95,  // firing frequency of the two-stroke
   engineHzMax: 330,
+  surf: 0.5,         // surf "schwaaa" on rocky shores at full level
 };
 // Foam: volume follows spray power; a slow irregular swell (0.5 to 2 Hz) moves volume and
 // cutoff together. When foam starts, a short sweep turns the "chu" into "aaa".
@@ -113,8 +114,20 @@ function createAudio() {
   lfo.connect(lfoDepth).connect(flutter.gain);
   lfo.start();
 
+  // Surf: pink and brown noise through a band-pass that opens as the wave hits.
+  const surf = gain(0);
+  const surfBand = filter('bandpass', 700, 0.6);
+  surfBand.connect(surf).connect(ctx.destination);
+  for (const buf of [pink(3.3), brown(4.1)]) {
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(surfBand);
+    src.start();
+  }
+
   return {
-    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, exhaust, lfo, oscs,
+    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, exhaust, lfo, oscs, surf, surfBand,
     f: { next: 0, swell: 0.5, before: 0, sweep: 0, lastSweep: -9, presence: 0 },
   };
 }
@@ -194,4 +207,12 @@ function updateSound(dt) {
   const t = audio.ctx.currentTime;
   updateEngine(t);
   updateFoam(dt, t);
+  updateSurfSound(t);
+}
+
+function updateSurfSound(t) {
+  const p = jetski.group.position;
+  const [level, bright] = surfLevel(p.x, p.z, oceanUniforms.time.value);
+  audio.surf.gain.setTargetAtTime(level * SOUND.surf, t, 0.06);
+  audio.surfBand.frequency.setTargetAtTime(450 + 1600 * bright, t, 0.08);
 }

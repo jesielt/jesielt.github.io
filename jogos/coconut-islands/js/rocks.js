@@ -20,12 +20,24 @@ const ROCK = {
 };
 
 const rockMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-let rockProtos = null;
+let rockProtos = null; // [{ geo, map }] per variant
 
 // Seaward reach of the rock apron (m from the shore) at angle th; 0 on beaches.
+// Cliff share of the shore at th (the rest is beach or bush bank).
+function cliffShare(isl, th) {
+  return Math.max(0, 1 - tabAt(isl.bTab, th) - tabAt(isl.uTab, th));
+}
+
+// Covers the transitions too, where the terrain is still a (lower) wall.
 function cliffApron(isl, th) {
-  if (tabAt(isl.bTab, th) > 0.35) return 0;
-  return 1 + Math.min(2.5, tabAt(isl.cTab, th) * 0.2);
+  if (cliffShare(isl, th) < 0.4) return 0;
+  return 1 + Math.min(2.5, cliffHeight(isl, th) * 0.2);
+}
+
+// Height of the rocky shore at th, after blending toward the beach or the bank.
+function cliffHeight(isl, th) {
+  const b = tabAt(isl.bTab, th), u = tabAt(isl.uTab, th);
+  return tabAt(isl.cTab, th) * cliffShare(isl, th) + isl.beachTop * b + 6 * CONFIG.shore.bushRise * u;
 }
 
 // Unit heightmap over x, z in [-1, 1]: warped bell × noise, quantised into steep terraces.
@@ -58,6 +70,17 @@ function rockMap(salt) {
   return map;
 }
 
+// Unit height at (u, w) in [-1, 1], on the same triangles the mesh draws; -1 outside.
+function sampleRockMap(map, u, w) {
+  const G = ROCK.grid, L = G + 1;
+  if (u <= -1 || u >= 1 || w <= -1 || w >= 1) return -1;
+  const gu = (u + 1) / 2 * G, gv = (w + 1) / 2 * G;
+  const i = Math.min(G - 1, Math.floor(gu)), j = Math.min(G - 1, Math.floor(gv));
+  const fu = gu - i, fv = gv - j;
+  const a = map[i * L + j], b = map[(i + 1) * L + j], c = map[i * L + j + 1], d = map[(i + 1) * L + j + 1];
+  return fu + fv <= 1 ? a + (b - a) * fu + (c - a) * fv : d + (c - d) * (1 - fu) + (b - d) * (1 - fv);
+}
+
 function buildRockProto(v) {
   const G = ROCK.grid, L = G + 1, map = rockMap(0x70c + v * 37);
   const rng = makeRng(hash3(v, 0x70c, WORLD_SEED));
@@ -82,7 +105,37 @@ function buildRockProto(v) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeVertexNormals();
   g.computeBoundingSphere();
-  return g;
+  return { geo: g, map };
+}
+
+const ROCK_BINS = 512; // angular buckets of rock masses, for waterline queries
+const rockBin = th => ((Math.floor(th / TAU * ROCK_BINS) % ROCK_BINS) + ROCK_BINS) % ROCK_BINS;
+
+// True where some rock mass of the island stands above the water at (x, z).
+function rockAboveWater(isl, x, z, bin, span) {
+  for (let k = -span; k <= span; k++) {
+    for (const r of isl.rockBins[(bin + k + ROCK_BINS) % ROCK_BINS]) {
+      const dx = x - r.x, dz = z - r.z;
+      // World offset into the mass's local frame (x along the shore, z out to sea).
+      const lx = dx * r.cos - dz * r.sin, lz = dx * r.sin + dz * r.cos;
+      if (-ROCK.foot + sampleRockMap(r.map, lx / r.half, lz / r.depth) * r.height > 0) return true;
+    }
+  }
+  return false;
+}
+
+// Neighbouring bins that can hold a mass reaching angle th at shore radius r.
+const rockSpan = r => Math.ceil(30 / r / TAU * ROCK_BINS) + 1;
+
+// Distance from the shore (m, seaward) where the rocks meet the water at angle th; the surf starts there.
+function rockWaterEdge(isl, th) {
+  if (!isl.rocks || !cliffApron(isl, th)) return null;
+  const r = tabAt(isl.rTab, th), c = Math.cos(th), sn = Math.sin(th);
+  const bin = rockBin(th), span = rockSpan(r);
+  for (let t = 14; t >= -1; t -= 0.25) {
+    if (rockAboveWater(isl, isl.cx + c * (r + t), isl.cz + sn * (r + t), bin, span)) return t;
+  }
+  return 0;
 }
 
 const _rm = new THREE.Matrix4(), _rq = new THREE.Quaternion(), _re = new THREE.Euler();
@@ -95,25 +148,32 @@ function buildIslandRocks(isl) {
   if (!rockProtos) rockProtos = Array.from({ length: ROCK.variants }, (_, v) => buildRockProto(v));
   const rng = makeRng(hash3(isl.ix, isl.iz, 0x60c4 ^ WORLD_SEED));
   const items = [];
+  isl.rocks = [];
+  isl.rockBins = Array.from({ length: ROCK_BINS }, () => []);
   let th = rng() * TAU;
   const end = th + TAU;
   while (th < end) {
     const apron = cliffApron(isl, th);
     const r = tabAt(isl.rTab, th);
     if (!apron) { th += 3 / r; continue; }
-    const cTop = tabAt(isl.cTab, th);
+    const cTop = cliffHeight(isl, th);
     const half = (5 + cTop * 0.5) * rngRange(rng, 0.8, 1.25);   // m along the shore
-    const depth = apron + rngRange(rng, 2.5, 5);                 // m, half-depth across it
-    const height = ROCK.foot + cTop * rngRange(rng, 0.9, 1.1) + 0.3;
-    const d = r + apron - depth * 0.75;
+    const depth = apron + rngRange(rng, 3, 6);                   // m, half-depth across it
+    // Tops slightly above the cliff edge so the plain terrain wall never shows between masses.
+    const height = ROCK.foot + cTop * rngRange(rng, 1.0, 1.15) + 0.6;
+    const d = r + apron - depth * 0.95; // seaward foot near the apron line, where the surf starts
     const v = Math.floor(rng() * ROCK.variants);
-    _re.set(0, Math.atan2(Math.cos(th), Math.sin(th)) + (rng() - 0.5) * 0.3, 0);
+    const yaw = Math.atan2(Math.cos(th), Math.sin(th)) + (rng() - 0.5) * 0.3;
+    _re.set(0, yaw, 0);
     _rq.setFromEuler(_re);
     const x = isl.cx + Math.cos(th) * d, z = isl.cz + Math.sin(th) * d;
     _rm.compose(_rp.set(x, -ROCK.foot, z), _rq, _rs.set(half, height, depth));
     _rc.copy(ROCK_TONES[Math.floor(rng() * ROCK_TONES.length)]);
-    items.push({ geo: rockProtos[v], m: _rm.clone(), c: _rc.clone(), x, z });
-    th += half * rngRange(rng, 0.7, 1.0) / r;
+    items.push({ geo: rockProtos[v].geo, m: _rm.clone(), c: _rc.clone(), x, z });
+    const rock = { x, z, cos: Math.cos(yaw), sin: Math.sin(yaw), half, depth, height, map: rockProtos[v].map };
+    isl.rocks.push(rock);
+    isl.rockBins[rockBin(th)].push(rock);
+    th += half * rngRange(rng, 0.45, 0.7) / r;
   }
 
   return chunkedInstances(isl, items, ROCK.tile, ROCK.drawDist, rockMat);

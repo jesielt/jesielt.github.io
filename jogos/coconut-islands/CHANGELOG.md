@@ -14,13 +14,14 @@ First build: open sea, jet ski, islands and vegetation.
 - Synthesized two-stroke engine sound and foam sound (foam ported from the Namek simulator). M toggles sound.
 - Endless seeded archipelago: one island at most per 1.4 km cell, shrunk to fit so neighbours never overlap, built and dropped as the player moves. Random seed per session for now.
 - Large irregular islands, never flat: one to three hills each, sometimes a mountain, rarely several. Low-poly terrain with sand, dry grass, grass and rock.
-- Shore split into beach (sand strip 7.5–42 m wide) and rock, from 0.5 m ledges (most common) to 22 m cliffs, lined with terraced, grooved rock masses in warm terracotta tones reaching below the waterline; every island has at least one beach.
+- Shore in runs of three kinds: beach (sand strip 7.5–42 m wide), cliff (0.5 m ledges, most common, to 22 m walls, lined with terraced, grooved rock masses in warm terracotta tones reaching below the waterline) and bush bank (earth slope with shrubs). A cliff or bush run never covers more than 30% of the island's perimeter; beach runs are free. Every island except islets has at least one beach.
 - Islets (~10%): small, all rock, no beach.
 - Giant islands (1.1–2.1 km radius) on a 9 km region grid, one always ahead of the spawn point: deep bays and peninsulas, mountain ranges whose peaks merge into ridges, lone mountains and many hills. Regular cells touching a giant stay empty.
 - Terrain rings halve their vertex count toward the centre; trees and rocks are drawn in tiles hidden beyond their range. `shoreIsBeach()` answers per shore point.
 - Turquoise shallows over light sand around islands, wider off beaches, with swash foam at the waterline.
-- Surf foam where the sea meets rocky shores, pulsing with the swell.
-- Low-poly cumulus drifting east to west with the trade winds.
+- Surf where the sea meets rocky shores: foam on the water from the rocks' waterline, and foam puffs with volume that swell and are thrown up the rock on each wave hit (every ~5.5 s, fading over ~2.5 s, out of step along the coast). A surf sound swells with each nearby hit.
+- The jet ski also stops against rock masses that reach farther out than the shore apron.
+- Low-poly cumulus drifting east to west with the trade winds, from small puffs to large banks, often in groups.
 - The jet ski stops on contact with the shore, the seabed or the rocks off rocky shores.
 - Procedural coconut trees (curved, ringed trunk, arched pinnate fronds, coconut cluster; lean seaward near beaches) and palms (straighter smooth trunk, crownshaft, open crown), in three growth stages, as instanced meshes in seeded groves.
 - F shows the list of controls (pt/en, by browser language).
