@@ -1,0 +1,34 @@
+// Coconut Islands: first-person exploration of a procedural tropical archipelago.
+// Axes: y up, sea surface at y = 0. Units: metres, seconds, radians.
+
+// Bumped on every push; mirror it in index.html (game.js and style.css query strings). See CHANGELOG.md.
+const VERSION = '1.0.0-alpha';
+console.log(`Coconut Islands v${VERSION}`);
+
+// Plain scripts sharing globals, loaded in order: at load time a part may only use
+// earlier parts; inside functions it may use any.
+const PARTS = [
+  'config', // GAME_TITLE, tunable sizes, speeds and colours
+  'i18n',   // pt/en strings
+  'scene',  // renderer, scene, camera, lights
+  'sky',    // sky dome, sun, shared sky GLSL
+  'ocean',  // sea surface
+  'input',  // keyboard, pointer lock, mouse look
+  'jetski', // model, physics, rider camera
+  'wake',   // foam trail on the water
+  'spray',  // side spray, droplets and mist (ported from Namek)
+  'sound',  // engine and foam audio (foam ported from Namek)
+  'hud',    // help panel, prompts, speed, touch notice
+  'loop',   // main loop (always last)
+];
+
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(THREE => {
+  window.THREE = THREE;
+  for (const name of PARTS) {
+    const s = document.createElement('script');
+    s.src = `js/${name}.js?v=${VERSION}`;
+    s.async = false;
+    s.onerror = () => console.error(`Coconut Islands: failed to load js/${name}.js`);
+    document.body.appendChild(s);
+  }
+});

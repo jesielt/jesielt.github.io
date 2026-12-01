@@ -1,0 +1,185 @@
+// Real-time synthesized audio (no files): engine and foam. Foam ported from Namek (som.js).
+// Browsers only allow audio after the first click, key or touch.
+const SOUND = {
+  foam: 0.52,        // foam hiss volume
+  engineIdle: 0.035,
+  engineMax: 0.11,
+  engineHzIdle: 48,  // fundamental
+  engineHzMax: 135,
+};
+// Foam: volume follows spray power; a slow irregular swell (0.5 to 2 Hz) moves volume and
+// cutoff together. When foam starts, a short sweep turns the "chu" into "aaa".
+const FOAM = {
+  cutMin: 700,       // Hz, low-pass cutoff at the swell trough...
+  cutMax: 2600,      // ...and at the crest
+  sweepFrom: 5500,   // Hz
+  sweepTo: 900,
+  sweepDur: 0.4,     // s
+  swell: 2.8,        // hiss gain at the sweep peak (× normal)
+  hiss: 0.35,        // mid layer (muffled pink noise)
+  highHiss: 0.14,    // highs above 3.5 kHz
+  full: 0.2,         // spray power at which the foam is at full volume
+  attack: 30,
+  release: 15,
+};
+
+let audio = null;
+function createAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  const ctx = new Ctx();
+  const fade = (d, n) => { // seamless loop
+    const f = Math.floor(ctx.sampleRate * 0.05);
+    for (let i = 0; i < f; i++) { const t = i / f; d[n - f + i] = d[n - f + i] * (1 - t) + d[i] * t; }
+  };
+  // Pink noise (Paul Kellet filter).
+  function pink(sec) {
+    const n = Math.floor(ctx.sampleRate * sec);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
+    fade(d, n);
+    return buf;
+  }
+  function brown(sec) {
+    const n = Math.floor(ctx.sampleRate * sec);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    fade(d, n);
+    return buf;
+  }
+  const filter = (type, f, q) => {
+    const b = ctx.createBiquadFilter();
+    b.type = type; b.frequency.value = f; b.Q.value = q;
+    return b;
+  };
+  const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+
+  // Foam in three layers: brown-noise wash and pink-noise hiss, both low-passed, plus
+  // the highs of pink noise. Each side has its own noise (decorrelated stereo).
+  const foam = gain(0);
+  foam.connect(ctx.destination);
+  const lowPass = filter('lowpass', 500, 0.7);
+  const wash = gain(0.9);
+  lowPass.connect(wash).connect(foam);
+  const hissPass = filter('lowpass', 1500, 0.5);
+  const hiss = gain(FOAM.hiss);
+  hissPass.connect(hiss).connect(foam);
+  const highPass = filter('highpass', 3500, 0.5);
+  const highHiss = gain(FOAM.highHiss);
+  highPass.connect(highHiss).connect(foam);
+  for (const side of [-1, 1]) {
+    for (const [buf, dest] of [[brown(5 + side * 0.7), lowPass], [pink(4.6 + side * 0.3), hissPass], [pink(3.7 - side * 0.4), highPass]]) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = side * 0.6;
+      src.connect(pan).connect(dest);
+      src.start();
+    }
+  }
+
+  // Engine: two detuned saws through a low-pass; pitch and cutoff follow speed and throttle.
+  const engine = gain(0);
+  const engineCut = filter('lowpass', 400, 2);
+  engineCut.connect(engine).connect(ctx.destination);
+  const oscs = [1, 1.007, 2.01].map((ratio, i) => {
+    const o = ctx.createOscillator();
+    o.type = i === 2 ? 'square' : 'sawtooth';
+    const g = gain(i === 2 ? 0.25 : 0.5);
+    o.connect(g).connect(engineCut);
+    o.start();
+    return { o, ratio };
+  });
+
+  return {
+    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, oscs,
+    f: { next: 0, swell: 0.5, before: 0, sweep: 0, lastSweep: -9, presence: 0 },
+  };
+}
+
+let muted = false;
+try { muted = localStorage.getItem('coconut.muted') === '1'; } catch (e) { /* ignored */ }
+function applySound() {
+  if (!audio) return;
+  const play = !muted && !document.hidden && document.hasFocus();
+  if (play && audio.ctx.state !== 'running') audio.ctx.resume();
+  if (!play && audio.ctx.state === 'running') audio.ctx.suspend();
+}
+function startSound() {
+  if (!audio) audio = createAudio();
+  applySound();
+}
+function toggleMute() {
+  muted = !muted;
+  try { localStorage.setItem('coconut.muted', muted ? '1' : '0'); } catch (e) { /* ignored */ }
+  applySound();
+  if (typeof refreshMuteIcon === 'function') refreshMuteIcon();
+}
+keyActions.KeyM = toggleMute;
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, startSound, { passive: true }));
+window.addEventListener('blur', applySound);
+window.addEventListener('focus', applySound);
+document.addEventListener('visibilitychange', applySound);
+
+function updateEngine(t) {
+  const j = CONFIG.jetski;
+  const load = held('forward') ? 1 : 0;
+  const rev = Math.min(1.2, Math.abs(jetski.speed) / j.speedMax * 0.8 + load * 0.25);
+  const hz = SOUND.engineHzIdle + (SOUND.engineHzMax - SOUND.engineHzIdle) * rev;
+  for (const { o, ratio } of audio.oscs) o.frequency.setTargetAtTime(hz * ratio, t, 0.15);
+  audio.engineCut.frequency.setTargetAtTime(300 + 900 * rev + 400 * load, t, 0.15);
+  audio.engine.gain.setTargetAtTime(SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev), t, 0.1);
+}
+
+function updateFoam(dt, t) {
+  const e = audio.f, power = sprayPower;
+  const want = Math.min(1, sprayTarget / FOAM.full);
+  e.presence = smoothTo(e.presence, want, want > e.presence ? FOAM.attack : FOAM.release, dt);
+  const fast = Math.min(1, Math.max(0, jetski.speed / CONFIG.jetski.speedDash));
+  audio.foam.gain.setTargetAtTime(SOUND.foam * e.presence * (0.6 + 0.4 * fast), t, 0.015);
+  // Sweep when foam starts (at most once per second).
+  if (e.before < 0.03 && power >= 0.03 && t - e.lastSweep > 1) {
+    e.lastSweep = t;
+    e.sweep = FOAM.sweepDur + 0.05;
+    const cut = audio.hissPass.frequency, g = audio.hiss.gain;
+    cut.cancelScheduledValues(t); g.cancelScheduledValues(t);
+    cut.setValueAtTime(FOAM.sweepFrom, t);
+    cut.exponentialRampToValueAtTime(FOAM.sweepTo, t + FOAM.sweepDur);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(FOAM.hiss * FOAM.swell, t + FOAM.sweepDur * 0.4);
+    g.linearRampToValueAtTime(FOAM.hiss, t + FOAM.sweepDur);
+  }
+  e.before = power;
+  if (power < 0.01) return;
+  e.next -= dt;
+  if (e.next <= 0) {
+    e.next = 0.5 + Math.random() * 1.5;
+    e.swell = Math.random();
+  }
+  const w = e.swell;
+  audio.wash.gain.setTargetAtTime(0.9 * (0.7 + 0.5 * w), t, 0.35);
+  audio.highHiss.gain.setTargetAtTime(FOAM.highHiss * (0.6 + 0.6 * w) * (0.6 + 0.4 * fast), t, 0.2);
+  audio.lowPass.frequency.setTargetAtTime((300 + 300 * fast) * (0.8 + 0.4 * w), t, 0.35);
+  if (e.sweep > 0) { e.sweep -= dt; return; }
+  audio.hiss.gain.setTargetAtTime(FOAM.hiss * (0.55 + 0.6 * w), t, 0.35);
+  audio.hissPass.frequency.setTargetAtTime(FOAM.cutMin + (FOAM.cutMax - FOAM.cutMin) * (0.4 * fast + 0.6 * w), t, 0.35);
+}
+
+function updateSound(dt) {
+  if (!audio || audio.ctx.state !== 'running') return;
+  const t = audio.ctx.currentTime;
+  updateEngine(t);
+  updateFoam(dt, t);
+}

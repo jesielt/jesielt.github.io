@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coconut Islands</title>
+  <!-- Keep ?v= in sync with VERSION in game.js. -->
+  <link rel="stylesheet" href="style.css?v=1.0.0-alpha">
+</head>
+<body>
+  <canvas id="screen"></canvas>
+
+  <div class="start" id="start" hidden><span></span></div>
+
+  <div class="speed" aria-label="speed"><span id="speedNum">0</span><small>km/h</small></div>
+
+  <button class="help-button" id="helpButton" type="button" aria-label="help (F)">
+    <span class="q">?</span>
+    <kbd>F</kbd>
+  </button>
+
+  <button class="mute" id="muteIcon" type="button" aria-label="sound (M)">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path fill="currentColor" d="M2.2 6h2.4L8 3.2v9.6L4.6 10H2.2z" />
+      <path d="M10.2 5.6q1.4 2.4 0 4.8M11.9 4.3q2.4 3.7 0 7.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+      <path class="slash" d="M2 13.8 14 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <div class="help" id="help" role="dialog" aria-labelledby="helpTitle" hidden>
+    <h2 id="helpTitle"></h2>
+    <dl id="helpList"></dl>
+  </div>
+
+  <div class="touch-notice" aria-live="polite"><p>Coconut Islands</p><p id="touchText"></p></div>
+
+  <div class="credits"><a href="https://github.com/jesielt" target="_blank" rel="noopener">© Jesiel Ternero</a><span id="version"></span></div>
+
+  <script src="game.js?v=1.0.0-alpha"></script>
+  <script src="../../js/contador.js?v=1.0.0-alpha" defer></script>
+</body>
+</html>

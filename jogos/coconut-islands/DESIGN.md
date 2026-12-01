@@ -1,0 +1,129 @@
+# Coconut Islands — documento de projeto
+
+## Visão geral
+Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs humanos ou inimigos. O núcleo é navegar por um mar caribenho, descobrir ilhas e deixar marca nelas.
+
+- Primeira pessoa (por enquanto).
+- Mundo infinito, gerado conforme o jogador se move (mesmo princípio do Namek).
+- Bilíngue (pt/en), escolhido na tela inicial. Código em inglês.
+- Celular: tela de toque mostra apenas "em implementação" / "in development". A adaptação vem quando o jogo estiver mais avançado.
+
+## Tela inicial
+- Escolha de idioma.
+- Seed aleatória a cada novo jogo, exibida numa caixa discreta. O jogador pode editá-la ou colar a própria.
+
+## Mar
+- Azul caribenho: turquesa claro no raso, perto das ilhas, e azul profundo longe delas.
+- Do Namek vêm só a espuma/esguicho do jet ski (`namek/js/espirro.js`) e o som da espuma (`ESPUMA` em `namek/js/som.js`). O som de vento de voo fica de fora.
+- Som próprio: brisa leve quando o jogador está parado em terra.
+
+## Fundo do mar e mergulho
+- Base do fundo do mar do Namek (`fundoDoMar` em `namek/js/agua.js`, relevo em `namek/js/ilhas.js`), com mais plantas marinhas e cores caribenhas: areia clara no raso, tons mais fundos longe da costa.
+- Mergulho: fora do jet ski, segurar Shift (mesma tecla do dash do jet ski).
+- Do Namek (`namek/js/mergulho.js`): barra de ar, bolhas e efeitos de estar submerso, com tons azuis em vez de verdes.
+
+## Tempo, sono e vida
+- Ciclo de dia e noite. A contagem de dias começa no Dia 1.
+- Sol visível no céu. Olhar para o sol por mais de 2 s ofusca a vista por alguns instantes.
+- Ao anoitecer, o jogo recomenda armar a barraca e dormir.
+- Dormir na barraca passa a noite e avança um dia.
+- Sem dormir: os olhos começam a fechar, com telas pretas cada vez mais longas, cerca de 5 vezes, até apagar de vez. O jogador acorda numa ilha qualquer com metade da vida.
+- Barra de vida: por enquanto, só para o dano por falta de sono.
+
+## Jet ski
+- Pilotado em primeira pessoa.
+- Câmera presa à frente do jet ski: câmera e jet ski inclinam e viram juntos, sem a inclinação exagerada da câmera do voo do Namek.
+- Shift: dash.
+- Ao chegar a uma praia, para na areia e o jogador desce automaticamente.
+- Ao embarcar de novo, o jet ski já está virado para o mar. Não há mecânica de encalhe.
+- Só para em praia. Contra falésia, colide e não deixa descer.
+
+## Ilhas
+- Bem maiores que as do Namek: a exploração a pé precisa durar. Tamanhos, formatos e espaçamento próprios, sem reaproveitar os valores do Namek.
+- Formas, relevo e vegetação derivados da seed, com coerência de arquipélago caribenho.
+- Orla dividida em dois tipos:
+  - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca e onde se finca bandeira.
+  - **Falésia:** borda de pedra. Não dá para parar.
+- Toda ilha tem pelo menos uma praia.
+- Algumas ilhas têm montanha. O jogador anda por elas e sobe.
+
+## Vegetação
+- Desenho próprio, sem reaproveitar as árvores do Namek.
+- **Coqueiro:** tronco curvo e anelado, feito de segmentos; copa de folhas pinadas e arqueadas; cacho de cocos sob a copa. Perto da praia, tende a inclinar para o mar.
+- **Palmeira:** tronco mais reto e liso, copa mais aberta.
+- Fases de crescimento, sorteadas pela seed:
+  - muda/bebê: ~2 m;
+  - jovem: ~4–6 m;
+  - adulto: ~8–12 m.
+- Altura, inclinação, curvatura e número de folhas variam por indivíduo.
+
+## Cocos no chão
+- Alguns cocos soltos pela ilha, sobretudo sob coqueiros.
+- Forma oval, não esférica.
+- Rolam ao serem tocados e podem ser chutados (física das esferas do Namek, `namek/js/esferas.js`, adaptada ao formato oval).
+- Som surdo e abafado, em vez do som de vidro das esferas.
+
+## Bandeira
+- Fincada apenas na areia da praia.
+- Ao fincar: a câmera gira em volta da ilha e abre a caixa de nome.
+- Caixa de nome: "Nomeie sua ilha: Ilha [____]" / "Name your island: [____] Island". A palavra fixa vem do idioma e o campo aceita no máximo 20 caracteres.
+- O nome passa a ser o nome oficial da ilha.
+- Bandeira padrão até existir o editor de bandeira.
+
+## Barraca
+- Montar e desmontar barraca, como no Rising Conquest (`rising-conquest/js/camp.js`).
+- Função: dormir e passar a noite.
+
+## Mapa e minimapa
+- Ilha avistada aparece como "?". Depois da bandeira, aparece com o nome dado.
+- Minimapa na tela, e mapa completo ao abrir.
+- No mapa, clicar no nome abre a entrada da ilha no caderno.
+
+## Caderno de explorador
+- Escrito pelo jogador. O jogo só cria a entrada ao fincar a bandeira:
+  "Dia N — descoberta a Ilha [nome]. Notas sobre a ilha:" (N = dia contado no jogo)
+- Em inglês: "Day N — discovered [name] Island. Notes on the island:"
+- O jogador clica na entrada e escreve, até 500 caracteres.
+- O texto do cabeçalho segue o idioma atual. O nome e as notas ficam como foram escritos.
+
+## Save
+- localStorage: seed, dia e hora, vida, ilhas avistadas e nomeadas, posição das bandeiras, entradas do caderno, barraca, jet ski, idioma.
+
+## Ordem de implementação (um passo por vez)
+1. Mar caribenho + jet ski em primeira pessoa + espuma e som (do Namek).
+2. Ilhas por seed em mundo infinito: formato, relevo, praia e falésia.
+3. Coqueiros e palmeiras procedurais.
+4. Desembarque automático na praia, andar a pé, subir montanha, reembarcar.
+5. Brisa em terra + cocos que rolam.
+6. Fundo do mar + nado + mergulho (ar, bolhas).
+7. Ciclo de dia e noite + sol que ofusca.
+8. Bandeira na praia + giro de câmera + nome da ilha.
+9. Minimapa e mapa ("?" e nomes).
+10. Caderno.
+11. Barraca + sono + vida + desmaio.
+12. Tela inicial (idioma, seed) + save.
+
+## Regras de tempo e vida
+- Dia de ~20 min reais; noite mais curta que o dia.
+- Barraca: armada em qualquer parte da ilha.
+- A partir da meia-noite do jogo, uma piscada por minuto real; na quinta, desmaio.
+- Desmaio: acorda na ilha mais próxima, com metade da vida.
+- Vida a zero: morte. Novo jogo a partir do Dia 1.
+- Recuperação: água de coco +5% cada; noite dormida +10%.
+- Beber: com o cursor sobre um coco, aparece "Beba" e o botão do mouse correspondente.
+- Nado: fora do jet ski em mar aberto, o jogador nada na superfície; o jet ski fica parado e o reembarque usa a tecla de interação.
+- Noite no mar: farol no jet ski, lua e estrelas.
+
+## Ajuda
+- Botão fixo no canto: tecla F dentro de um círculo com "?" em cima. F abre a lista de todos os comandos.
+
+## Projetos futuros
+- Home: ilha escolhida como casa, com casinha construída nela.
+- Editor de bandeira (cores, faixas, símbolo).
+- Bichos aleatórios por ilha (espécie, quantidade, cor, comportamento) a partir de um catálogo fechado.
+- Fotos para o caderno.
+- Bandeira fora da praia (topo de montanha etc.).
+- Outros tipos de árvore.
+- Cocos caindo dos coqueiros.
+- Versão para celular.
+- Terceira pessoa.
