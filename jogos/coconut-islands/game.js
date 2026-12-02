@@ -17,6 +17,7 @@ const PARTS = [
   'islands', // seeded islands and giants: shape, relief, shore, streaming
   'terrain', // island terrain and shallows meshes
   'ground', // height of the drawn terrain, for feet and coconuts
+  'swash',  // waves running up and down the beaches
   'chunks', // instanced props in culling tiles
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores

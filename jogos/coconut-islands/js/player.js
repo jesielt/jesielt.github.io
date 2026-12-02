@@ -127,8 +127,9 @@ function updatePlayer(dt) {
   }
 
   const speed = Math.hypot(player.vel.x, player.vel.z);
-  player.step += speed * dt * 1.6;
-  const bob = 0.035 * Math.min(1, speed / W.speed) * Math.sin(player.step * Math.PI);
+  const grounded = player.vy === 0;
+  if (grounded) player.step += speed * dt * 1.6;
+  const bob = grounded ? 0.035 * Math.min(1, speed / W.speed) * Math.sin(player.step * Math.PI) : 0;
   player.head.position.set(p.x, p.y + W.eyeHeight + bob, p.z);
   player.head.rotation.set(0, look.yaw, 0);
   camera.rotation.set(look.pitch, 0, 0);

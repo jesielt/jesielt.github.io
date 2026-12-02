@@ -141,8 +141,8 @@ function buildTreeProto(kind, stage, variant) {
     band(m, lo, hi, tint('#7f9c55', rng, 0.05));
   }
 
-  // Crown.
-  const crown = pts[segs].clone().addScaledVector(tans[segs], coco ? 0.1 : 0.25);
+  // Crown: fronds start just inside the trunk top (palm: inside the crownshaft) so they meet the trunk.
+  const crown = pts[segs].clone().addScaledVector(tans[segs], coco ? -0.15 : 0.1);
   // Coconut: few long, narrow fronds hanging in a deep arch, yellow-green. Palm: more, shorter,
   // broader fronds held stiff and high, darker green.
   const count = coco ? [4, 7, 10][stage] + Math.floor(rng() * 3) : [6, 10, 14][stage] + Math.floor(rng() * 4);

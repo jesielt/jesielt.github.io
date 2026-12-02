@@ -26,14 +26,14 @@ const CONFIG = {
     eyeHeight: 1.65,      // m above the feet
     speed: 3.2,           // m/s
     run: 7.5,             // m/s, Shift
-    jump: 4.6,            // m/s upward (~1.1 m)
+    jump: 8.6,            // m/s upward (~1.7 m, ~0.75 s in the air)
     accel: 10,            // 1/s, velocity easing
     slowSlope: 0.6,       // rise per metre (~31°) where climbing starts to slow down
     maxSlope: 1.4,        // rise per metre (~54°); steeper ground blocks the step uphill
     steepSpeed: 0.35,     // speed fraction at maxSlope
     wadeMax: 0.9,         // m, deepest water the player may enter (no swimming yet)
     radius: 0.35,         // m, body radius against trunks and coconuts
-    gravity: 9.8,
+    gravity: 22,          // m/s², heavier than real for a snappy jump
     boardDist: 3.2,       // m from the jet ski for E to board
     beachStop: -0.04,     // m, ground height ahead of the nose where the jet ski beaches
     pitchMax: 1.45,
@@ -42,6 +42,7 @@ const CONFIG = {
     radius: 0.21,         // m, semi-axes of the ellipsoid: radius × radius × length (green nut ~42 × 54 cm)
     length: 0.27,
     perTree: [0.3, 0.3, 0.22, 0.18], // chance of 0..3 nuts under an adult coconut tree
+    gravity: 9.8,
     kick: 2.1,            // velocity gained per m/s of approach
     kickLift: 0.35,
     simDist: 30,          // m, coconuts tested against the player

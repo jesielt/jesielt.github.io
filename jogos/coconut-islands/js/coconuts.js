@@ -185,7 +185,7 @@ function stepNut(n, dt) {
     p.z += v.z * dt;
   } else {
     n.floating = false;
-    v.y -= CONFIG.walk.gravity * dt;
+    v.y -= C.gravity * dt;
     p.addScaledVector(v, dt);
     const gn = surfaceHeight(p.x, p.z), h = gn + nutSupport(_nl.y);
     if (p.y <= h) {
@@ -195,7 +195,7 @@ function stepNut(n, dt) {
       const e = 0.5;
       const gx = (surfaceHeight(p.x + e, p.z) - surfaceHeight(p.x - e, p.z)) / (2 * e);
       const gz = (surfaceHeight(p.x, p.z + e) - surfaceHeight(p.x, p.z - e)) / (2 * e);
-      const k = 0.7 * CONFIG.walk.gravity / (1 + gx * gx + gz * gz);
+      const k = 0.7 * C.gravity / (1 + gx * gx + gz * gz);
       v.x -= gx * k * dt;
       v.z -= gz * k * dt;
       const vh = Math.hypot(v.x, v.z);

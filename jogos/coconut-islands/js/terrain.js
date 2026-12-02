@@ -112,6 +112,7 @@ function buildTerrain(isl) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
   isl.terrainPos = pos; // triangle soup for surfaceHeight
+  isl.terrainA = A;     // ring vertex count near the shore, for the swash sheet
   isl.terrainGrid = null;
   return new THREE.Mesh(geo, terrainMat);
 }

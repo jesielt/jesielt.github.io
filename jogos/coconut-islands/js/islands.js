@@ -331,7 +331,7 @@ function buildIsland(isl) {
   // Rocks before the lagoon: the surf starts where they meet the water.
   const rocks = buildIslandRocks(isl);
   const lagoon = buildLagoon(isl); // also samples the rock waterline for the surf
-  g.add(buildTerrain(isl), lagoon, buildIslandTrees(isl), buildIslandBushes(isl), rocks, buildSurfFoam(isl),
+  g.add(buildTerrain(isl), buildSwash(isl), lagoon, buildIslandTrees(isl), buildIslandBushes(isl), rocks, buildSurfFoam(isl),
     buildIslandCoconuts(isl)); // after the trees: nuts fall under them
   isl.group = g;
   scene.add(g);
