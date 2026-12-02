@@ -26,7 +26,7 @@ const trailMat = new THREE.ShaderMaterial({
 });
 
 const nutTrails = new Map(); // nut -> { pts, mesh, timer }
-const _tc = new THREE.Vector3(), _td = new THREE.Vector3(), _tv = new THREE.Vector3(), _ts = new THREE.Vector3();
+const _trC = new THREE.Vector3(), _trD = new THREE.Vector3(), _trV = new THREE.Vector3(), _trS = new THREE.Vector3();
 
 function makeTrail(n) {
   const geo = new THREE.BufferGeometry();
@@ -59,15 +59,15 @@ function drawTrail(t, head) {
   if (head) L.push(head);
   for (let i = t.pts.length - 1; i >= 0; i--) L.push(t.pts[i]);
   const k = L.length, pos = t.mesh.geometry.attributes.position, al = t.mesh.geometry.attributes.alpha;
-  camera.getWorldPosition(_tc);
+  camera.getWorldPosition(_trC);
   for (let i = 0; i < TRAIL.max; i++) {
     if (i >= k) { pos.setXYZ(2 * i, 0, 0, 0); pos.setXYZ(2 * i + 1, 0, 0, 0); al.setX(2 * i, 0); al.setX(2 * i + 1, 0); continue; }
     const p = L[i];
-    if (i < k - 1) _td.subVectors(L[i + 1], p); else _td.subVectors(p, L[i - 1]);
-    _ts.crossVectors(_td, _tv.subVectors(_tc, p)).normalize();
+    if (i < k - 1) _trD.subVectors(L[i + 1], p); else _trD.subVectors(p, L[i - 1]);
+    _trS.crossVectors(_trD, _trV.subVectors(_trC, p)).normalize();
     const f = 1 - i / (k - 1), w = TRAIL.width * (0.2 + 0.8 * f) / 2;
-    pos.setXYZ(2 * i, p.x + _ts.x * w, p.y + _ts.y * w, p.z + _ts.z * w);
-    pos.setXYZ(2 * i + 1, p.x - _ts.x * w, p.y - _ts.y * w, p.z - _ts.z * w);
+    pos.setXYZ(2 * i, p.x + _trS.x * w, p.y + _trS.y * w, p.z + _trS.z * w);
+    pos.setXYZ(2 * i + 1, p.x - _trS.x * w, p.y - _trS.y * w, p.z - _trS.z * w);
     al.setX(2 * i, 0.85 * f);
     al.setX(2 * i + 1, 0.85 * f);
   }

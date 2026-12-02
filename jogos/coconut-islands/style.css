@@ -43,25 +43,30 @@ kbd {
 .speed small { margin-left: 0.3em; font-size: 0.45em; opacity: 0.85; }
 .speed.debug { color: #ff3b30; }
 
-.help-button, .mute {
+.help-button, .spice, .mute {
   position: fixed;
   border: 0; padding: 0;
   background: none; color: #fff;
   cursor: pointer;
   filter: drop-shadow(0 1px 3px rgba(0, 40, 70, 0.6));
 }
-.help-button {
-  top: 16px; right: 18px;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+.help-button, .spice {
+  top: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
+.help-button { right: 18px; }
+.spice { right: 58px; }
 .help-button .q {
   display: grid; place-items: center;
-  width: 30px; height: 30px;
-  border: 2px solid currentColor; border-radius: 50%;
-  font-weight: 700; font-size: 1.05rem;
+  width: 18px; height: 18px;
+  border: 1.5px solid currentColor; border-radius: 50%;
+  font-weight: 700; font-size: 0.7rem;
 }
+.spice .chili { height: 18px; font-size: 0.85rem; line-height: 18px; filter: grayscale(1) brightness(1.6); opacity: 0.85; }
+.spice.on .chili { filter: none; opacity: 1; }
+.spice.on kbd { background: #ff3b30; border-color: #ff8a80; }
 .help-button.on .q { background: #fff; color: #0b6a9e; }
-.mute { top: 18px; right: 66px; width: 28px; height: 28px; }
+.mute { top: 18px; right: 98px; width: 28px; height: 28px; }
 .mute svg { width: 100%; height: 100%; }
 .mute .slash { display: none; }
 .mute.muted .slash { display: inline; }
@@ -140,4 +145,4 @@ body.touch .touch-notice {
   text-align: center;
 }
 body.touch .touch-notice p:first-child { font-size: 1.8rem; font-weight: 700; margin: 0 0 8px; }
-body.touch .speed, body.touch .help-button, body.touch .mute { display: none; }
+body.touch .speed, body.touch .help-button, body.touch .spice, body.touch .mute { display: none; }

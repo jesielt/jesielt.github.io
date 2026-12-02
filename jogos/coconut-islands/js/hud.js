@@ -3,6 +3,7 @@ const hud = {
   help: document.getElementById('help'),
   helpList: document.getElementById('helpList'),
   helpButton: document.getElementById('helpButton'),
+  spice: document.getElementById('spiceButton'),
   speed: document.getElementById('speedNum'),
   mute: document.getElementById('muteIcon'),
   speedBox: document.querySelector('.speed'),
@@ -42,6 +43,7 @@ const HELP_ROWS = [
   [[t('click')], 'lockMouse'],
   [['Esc'], 'releaseMouse'],
   [['M'], 'sound'],
+  [['G'], 'spice'],
   [['F'], 'toggleHelp'],
 ];
 hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'
@@ -54,6 +56,11 @@ function toggleHelp() {
 }
 keyActions.KeyF = toggleHelp;
 hud.helpButton.addEventListener('click', toggleHelp);
+
+function refreshSpiceButton() {
+  hud.spice.classList.toggle('on', jetski.turbo);
+}
+hud.spice.addEventListener('click', toggleSpice);
 
 function refreshMuteIcon() {
   hud.mute.classList.toggle('muted', muted);

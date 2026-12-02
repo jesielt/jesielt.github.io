@@ -48,7 +48,8 @@ function updateSwim(dt) {
   const sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
   _pf.set(-sy * fwd + cy * side, 0, -cy * fwd - sy * side);
   if (_pf.lengthSq() > 1) _pf.normalize();
-  const top = under ? S.speedUnder : S.speed;
+  const spice = jetski.turbo ? 10 : 1;
+  const top = (under ? S.speedUnder : S.speed) * spice;
   player.vel.x = smoothTo(player.vel.x, _pf.x * top, S.accel, dt);
   player.vel.z = smoothTo(player.vel.z, _pf.z * top, S.accel, dt);
 
@@ -58,7 +59,7 @@ function updateSwim(dt) {
   if (player.air <= 0) player.outOfAir = true;
   else if (player.outOfAir && player.air >= S.air * S.airResume) player.outOfAir = false;
 
-  const vTarget = player.outOfAir || keysDown.has('Space') ? S.riseFast : held('dash') ? -S.dive : S.rise;
+  const vTarget = player.outOfAir || keysDown.has('Space') ? S.riseFast * spice : held('dash') ? -S.dive * spice : S.rise;
   player.vy = smoothTo(player.vy, vTarget, 2.5, dt);
   p.y = Math.min(S.eye, p.y + player.vy * dt);
   if (p.y >= S.eye && player.vy > 0) player.vy = 0;

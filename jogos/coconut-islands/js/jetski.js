@@ -10,7 +10,7 @@ const jetski = {
   lean: 0,
   pitch: 0,
   time: 0,
-  turbo: false,   // debug: jet ski top speed, run speed and jump height, toggled by G (not listed in the help)
+  turbo: false,   // "spice things up" (G): ×10 speeds and jump height, on the jet ski, on foot and swimming
   ridden: true,   // false while the player is on foot
 };
 jetski.group.rotation.order = 'YXZ';
@@ -62,10 +62,12 @@ scene.add(jetski.group);
 const _forward = new THREE.Vector3();
 const _eye = new THREE.Vector3();
 
-keyActions.KeyG = () => {
+function toggleSpice() {
   jetski.turbo = !jetski.turbo;
   document.querySelector('.speed').classList.toggle('debug', jetski.turbo);
-};
+  if (typeof refreshSpiceButton === 'function') refreshSpiceButton();
+}
+keyActions.KeyG = toggleSpice;
 
 function jetskiForward(out) {
   return out.set(-Math.sin(jetski.heading), 0, -Math.cos(jetski.heading));

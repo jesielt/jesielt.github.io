@@ -44,4 +44,6 @@ First build: open sea, jet ski, islands, vegetation and walking on land.
 - Seabed patch around the swimmer, based on the Namek sea floor: white sand in the shallows, greyer with depth, seagrass meadows, rock off cliffs and an open-sea floor around 38 m deep. Seeded seagrass, algae ribbons, sea fans and coral heads, denser on the reef off rocky shores.
 - Fish around the swimmer: schools of small silver fish (~20 cm), groups of yellow reef fish (~45 cm) and lone groupers (~1.3 m). Low-poly bodies with eyes and a beating tail; groups appear mostly ahead of the swimmer, anywhere between the seabed and the surface, wander as one, turn away from shallow water, drift back when more than 20 m away and flee at close range.
 - Leash: a white cord from the ankle to the jet ski's stern while swimming, sagging and floating on the surface. Not shown on land. No length limit yet.
+- "Spice things up" (G, or the chili button beside the help button, red while on): ×10 speeds and jump height on the jet ski, on foot and swimming; the speed readout turns red. Listed in the help.
+- Help button: smaller "?" above the F key.
 - A coconut kicked faster than 9 m/s leaves a white trail, tapering and fading toward the tail, that shrinks away once the nut slows down.
