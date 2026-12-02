@@ -28,6 +28,7 @@ const PARTS = [
   'input',  // keyboard, pointer lock, mouse look
   'jetski', // model, physics, rider camera
   'player', // walking, landing and boarding
+  'swim',   // swimming, diving and breath
   'coconuts', // loose nuts: oval rolling physics and thud
   'wake',   // foam trail on the water
   'spray',  // side spray, droplets and mist (ported from Namek)
@@ -35,6 +36,12 @@ const PARTS = [
   'breeze', // wind on land
   'shore',  // wave sound on beaches
   'seasound', // open-sea ambience at low speed
+  'seabed', // sea floor patch around the swimmer
+  'seaplants', // seagrass, algae, fans and coral
+  'fish',   // schools and lone fish around the swimmer
+  'leash',  // cord from the ankle to the jet ski
+  'bubbles', // bubbles under water (ported from Namek)
+  'underwater', // fog, muffled sound, screen tint and air bar
   'hud',    // help panel, prompts, speed, touch notice
   'loop',   // main loop (always last)
 ];

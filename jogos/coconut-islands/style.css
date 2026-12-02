@@ -93,6 +93,36 @@ kbd {
 }
 .prompt kbd { margin-right: 0.4em; }
 
+.underwater {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 15%, rgba(120, 210, 240, 0.16), rgba(8, 60, 120, 0.42));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.underwater.on { opacity: 1; }
+
+.air {
+  position: fixed; left: 50%; bottom: 22px;
+  width: min(36vw, 360px); height: 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 8px rgba(5, 40, 80, 0.3);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.air.shown { opacity: 1; }
+.air-level { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(#8fe3ff, #2f8fe0); }
+/* 20% or less: blinking red. */
+.air.low { border-color: rgba(255, 140, 130, 0.9); animation: airEdge 0.45s ease-in-out infinite alternate; }
+.air.low .air-level { background: linear-gradient(#ff7a6e, #d8261b); animation: airBlink 0.45s ease-in-out infinite alternate; }
+@keyframes airBlink { to { opacity: 0.3; } }
+@keyframes airEdge { to { box-shadow: 0 0 12px rgba(255, 60, 40, 0.85); } }
+
 .credits {
   position: fixed; left: 14px; bottom: 10px;
   font-size: 0.75rem; opacity: 0.8;

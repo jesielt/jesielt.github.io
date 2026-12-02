@@ -103,6 +103,11 @@ const ocean = new THREE.Mesh(
         float k = 0.12 * ( 1.0 - smoothstep( 10.0, 160.0, dist ) );
         vec3 N = normalize( vec3( -g.x * k, 1.0, -g.y * k ) );
 
+        // Underside: plain water blue, slightly lighter than the fog.
+        if ( cameraPosition.y < 0.0 ) {
+          gl_FragColor = vec4( mix( fogColor * 1.15, fogColor, smoothstep( fogNear, fogFar, dist ) ), 1.0 );
+          return;
+        }
         float ndv = max( dot( N, V ), 0.0 );
         float fres = 0.02 + 0.98 * pow( 1.0 - ndv, 5.0 );
         vec3 R = reflect( -V, N );
@@ -151,6 +156,7 @@ const ocean = new THREE.Mesh(
       }`,
   }),
 );
+ocean.material.side = THREE.DoubleSide; // seen from below while diving
 ocean.rotation.x = -Math.PI / 2;
 ocean.frustumCulled = false;
 ocean.renderOrder = -1;

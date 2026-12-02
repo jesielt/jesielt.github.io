@@ -22,12 +22,12 @@ function createShore(ctx) {
   const roarCut = filter('lowpass', 500, 0.7);
   const roar = ctx.createGain();
   roar.gain.value = 0;
-  src.connect(roarCut).connect(roar).connect(ctx.destination);
+  src.connect(roarCut).connect(roar).connect(audio.out);
   // Fizz: bubbles draining through the sand, high and soft.
   const fizzCut = filter('bandpass', 3200, 4.0);
   const fizz = ctx.createGain();
   fizz.gain.value = 0;
-  src.connect(fizzCut).connect(fizz).connect(ctx.destination);
+  src.connect(fizzCut).connect(fizz).connect(audio.out);
   src.start();
   return { roarCut, roar, fizz, level: 0 };
 }

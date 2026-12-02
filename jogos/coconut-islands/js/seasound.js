@@ -21,11 +21,11 @@ function createSea(ctx) {
   const washCut = filter('lowpass', 450, 0.6);
   const wash = ctx.createGain();
   wash.gain.value = 0;
-  src.connect(washCut).connect(wash).connect(ctx.destination);
+  src.connect(washCut).connect(wash).connect(audio.out);
   const slapBand = filter('lowpass', 380, 0.7);
   const slap = ctx.createGain();
   slap.gain.value = 0;
-  src.connect(slapBand).connect(slap).connect(ctx.destination);
+  src.connect(slapBand).connect(slap).connect(audio.out);
   src.start();
   return { washCut, wash, slapBand, slap, level: 0, next: 0 };
 }

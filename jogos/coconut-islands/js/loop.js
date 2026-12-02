@@ -6,6 +6,7 @@ function frame() {
   updateJetski(dt);
   updatePlayer(dt);
   jetski.group.updateMatrixWorld(true);
+  updateLeash();
   const eye = eyePosition();
   updateIslands(player.onFoot ? player.pos : jetski.group.position);
   updateGrass(eye);
@@ -19,6 +20,8 @@ function frame() {
   updateBreeze(dt);
   updateShoreSound(dt);
   updateSeaSound(dt);
+  updateUnderwater(dt, eye);
+  updateFish(dt, eye);
   updateHud();
   renderer.render(scene, camera);
 }

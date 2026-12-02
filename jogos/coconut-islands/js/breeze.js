@@ -40,7 +40,7 @@ function createBreeze(ctx) {
   body.gain.value = 5;
   const volume = ctx.createGain();
   volume.gain.value = 0;
-  cut1.connect(cut2).connect(resonance).connect(body).connect(volume).connect(ctx.destination);
+  cut1.connect(cut2).connect(resonance).connect(body).connect(volume).connect(audio.out);
   // One noise per side, of different lengths so the loops never line up.
   const sides = [-0.7, 0.7].map(side => {
     const src = ctx.createBufferSource();

@@ -24,12 +24,19 @@ const HELP_ROWS = [
   [['S', '↓'], 'brake'],
   [['A', 'D', '←', '→'], 'steer'],
   [['Shift'], 'dash'],
+  [['E'], 'jumpOff'],
   [[], 'landHint'],
   'onFoot',
   [['W', 'A', 'S', 'D'], 'walk'],
   [['Shift'], 'run'],
   [[t('space')], 'jump'],
   [['E'], 'board'],
+  'swimming',
+  [['W', 'A', 'S', 'D'], 'swim'],
+  [['Shift'], 'dive'],
+  [[t('space')], 'surface'],
+  [['E'], 'board'],
+  [[], 'airHint'],
   'general',
   [[t('mouse')], 'look'],
   [[t('click')], 'lockMouse'],
@@ -40,7 +47,6 @@ const HELP_ROWS = [
 hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'
   ? `<dt class="group">${t(row)}</dt>`
   : `<dt>${row[0].map(k => `<kbd>${k}</kbd>`).join('')}</dt><dd>${t(row[1])}</dd>`).join('');
-hud.prompt.innerHTML = `<kbd>E</kbd> ${t('boardPrompt')}`;
 
 function toggleHelp() {
   hud.help.hidden = !hud.help.hidden;
@@ -61,10 +67,13 @@ function refreshStartPrompt() {
 document.addEventListener('pointerlockchange', refreshStartPrompt);
 refreshStartPrompt();
 
-let shownSpeed = -1;
+let shownSpeed = -1, shownPrompt = null;
 function updateHud() {
   hud.speedBox.hidden = player.onFoot;
-  hud.prompt.hidden = !(player.onFoot && nearJetski());
+  const prompt = player.onFoot ? (nearJetski() ? 'boardPrompt' : null) : (canJumpOff() ? 'jumpOffPrompt' : null);
+  hud.prompt.hidden = !prompt;
+  if (prompt && prompt !== shownPrompt) hud.prompt.innerHTML = `<kbd>E</kbd> ${t(prompt)}`;
+  shownPrompt = prompt;
   const kmh = Math.round(Math.abs(jetski.speed) * 3.6);
   if (kmh !== shownSpeed) {
     shownSpeed = kmh;

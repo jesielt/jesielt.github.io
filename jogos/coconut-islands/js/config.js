@@ -13,7 +13,8 @@ const CONFIG = {
     speedDash: 25,        // m/s (~90 km/h)
     accel: 6,             // m/s²
     dashAccel: 9,
-    brake: 9,
+    brake: 24,            // m/s² while moving forward
+    reverseAccel: 4,      // m/s², from a stop into reverse
     reverseMax: 3,
     debugSpeed: 250,      // m/s (900 km/h), G toggles
     debugAccel: 60,
@@ -33,12 +34,40 @@ const CONFIG = {
     slowSlope: 0.6,       // rise per metre (~31°) where climbing starts to slow down
     maxSlope: 1.4,        // rise per metre (~54°); steeper ground blocks the step uphill
     steepSpeed: 0.35,     // speed fraction at maxSlope
-    wadeMax: 0.9,         // m, deepest water the player may enter (no swimming yet)
+    wadeMax: 0.9,         // m, deepest water to stand in; a swimmer stands up here
     radius: 0.35,         // m, body radius against trunks and coconuts
     gravity: 22,          // m/s², heavier than real for a snappy jump
     boardDist: 3.2,       // m from the jet ski for E to board
     beachStop: -0.04,     // m, ground height ahead of the nose where the jet ski beaches
     pitchMax: 1.45,
+  },
+  swim: {
+    enterDepth: 1.1,      // m of water where walking turns into swimming
+    speed: 1.6,           // m/s at the surface
+    speedUnder: 1.9,      // m/s submerged
+    accel: 3,             // 1/s, velocity easing
+    dive: 1.9,            // m/s down, Shift held
+    rise: 1.1,            // m/s up, buoyancy
+    riseFast: 2.6,        // m/s up, Space held or out of air
+    eye: 0.22,            // m, eye above the water at the surface
+    floorClear: 0.5,      // m, eye kept above the seabed
+    air: 40,              // s of breath
+    airRefill: 10,        // s of breath regained per s at the surface
+    airResume: 0.25,      // fraction of air needed to dive again after running out
+  },
+  seabed: {
+    radius: 100,          // m, half-size of the seabed patch around the swimmer
+    step: 2,              // m, grid spacing
+    rebuild: 10,          // m moved before the patch is laid out again
+    plantRadius: 80,      // m
+    plantCell: 1.6,       // m, at most one plant per cell
+  },
+  underwater: {
+    fogNear: 6,           // m
+    fogFar: 85,
+    fogTop: '#2a9ec8',    // fog colour just under the surface
+    fogDeep: '#0b3a6a',   // at fogDeepAt metres
+    fogDeepAt: 35,
   },
   grass: {
     radius: 45,           // m around the eye
@@ -136,6 +165,11 @@ const CONFIG = {
     dirtWet: '#6c5236',
     bush: '#5e9e36',
     bush2: '#76b043',
+    bedSand: '#f0e4c0',   // seabed: white sand in the shallows
+    bedSandDeep: '#c8c3a4',
+    bedDeep: '#8e9f9c',   // open-sea floor
+    bedGrass: '#7c9a4c',  // seagrass meadows
+    bedRock: '#8c7b70',
     skyTop: '#2a78cf',
     horizon: '#cfeaf6',   // also the fog colour
     hull: '#f4f1ea',

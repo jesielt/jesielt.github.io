@@ -327,7 +327,7 @@ function nutThud(n, strength) {
   const out = ctx.createGain();
   out.gain.setValueAtTime(vol, t);
   out.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-  out.connect(ctx.destination);
+  out.connect(audio.out);
   const o = ctx.createOscillator();
   o.type = 'sine';
   const f = (n.floating ? 140 : 190) * (0.9 + 0.2 * Math.random());

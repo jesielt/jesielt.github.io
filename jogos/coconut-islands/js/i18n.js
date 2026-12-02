@@ -24,6 +24,13 @@ const STRINGS = {
     board: 'Subir no jet ski (perto dele)',
     landHint: 'Pare numa praia para descer',
     boardPrompt: 'Subir no jet ski',
+    jumpOff: 'Pular na água (parado)',
+    jumpOffPrompt: 'Pular na água',
+    swimming: 'Nadando',
+    swim: 'Nadar',
+    dive: 'Mergulhar (segurar)',
+    surface: 'Subir à superfície (segurar)',
+    airHint: 'Sem ar, você volta à superfície',
   },
   en: {
     clickToStart: 'Click to start',
@@ -50,6 +57,13 @@ const STRINGS = {
     board: 'Board the jet ski (when close)',
     landHint: 'Stop on a beach to land',
     boardPrompt: 'Board the jet ski',
+    jumpOff: 'Jump into the water (stopped)',
+    jumpOffPrompt: 'Jump into the water',
+    swimming: 'Swimming',
+    swim: 'Swim',
+    dive: 'Dive (hold)',
+    surface: 'Swim up (hold)',
+    airHint: 'Out of air, you float back up',
   },
 };
 

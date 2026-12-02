@@ -44,6 +44,7 @@ function board() {
   jetski.vel.set(0, 0, 0);
   jetski.ridden = true;
   player.onFoot = false;
+  player.swimming = false;
   look.free = false;
   look.yaw = 0;
   look.pitch = 0;
@@ -52,20 +53,23 @@ function board() {
 
 function nearJetski() {
   const p = jetski.group.position;
+  if (player.swimming && player.pos.y < -0.6) return false;
   return Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < CONFIG.walk.boardDist;
 }
 
-keyActions.KeyE = () => { if (player.onFoot && nearJetski()) board(); };
+keyActions.KeyE = () => {
+  if (player.onFoot && nearJetski()) board();
+  else if (canJumpOff()) jumpOff();
+};
 // Jumps from the ground or shallow water; vy = 0 marks the feet on the ground.
 keyActions.Space = () => {
   const p = player.pos;
-  if (player.onFoot && player.vy === 0 && surfaceHeight(p.x, p.z) > -0.4) player.vy = CONFIG.walk.jump * (jetski.turbo ? CONFIG.walk.debugJump : 1);
+  if (player.onFoot && !player.swimming && player.vy === 0 && surfaceHeight(p.x, p.z) > -0.4) player.vy = CONFIG.walk.jump * (jetski.turbo ? CONFIG.walk.debugJump : 1);
 };
 
-// Ground the feet may move onto from height `from`, or null where the slope or the sea blocks.
+// Ground the feet may move onto from height `from`, or null where the slope blocks.
 function stepGround(x, z, from, dist) {
   const W = CONFIG.walk, g = surfaceHeight(x, z);
-  if (g < -W.wadeMax) return null;
   if (g - from > W.maxSlope * dist + 0.02) return null;
   return g;
 }
@@ -82,6 +86,7 @@ function pushOffTrunks(x, z, out) {
 
 function updatePlayer(dt) {
   if (!player.onFoot) return;
+  if (player.swimming) { updateSwim(dt); return; }
   const W = CONFIG.walk, p = player.pos;
   updateLook(dt, false);
 
@@ -125,6 +130,8 @@ function updatePlayer(dt) {
     p.y += player.vy * dt;
     if (p.y <= g) { p.y = g; player.vy = 0; }
   }
+  // Deep water: starts swimming once the feet reach it (walking in, or falling from a ledge).
+  if (g < -CONFIG.swim.enterDepth && p.y <= Math.max(g, 0)) { startSwim(); updateSwim(dt); return; }
 
   const speed = Math.hypot(player.vel.x, player.vel.z);
   const grounded = player.vy === 0;

@@ -30,6 +30,12 @@ function createAudio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   const ctx = new Ctx();
+  // Master output; underwater.js closes the filter to muffle everything.
+  const out = ctx.createBiquadFilter();
+  out.type = 'lowpass';
+  out.frequency.value = 20000;
+  const master = ctx.createGain();
+  out.connect(master).connect(ctx.destination);
   const fade = (d, n) => { // seamless loop
     const f = Math.floor(ctx.sampleRate * 0.05);
     for (let i = 0; i < f; i++) { const t = i / f; d[n - f + i] = d[n - f + i] * (1 - t) + d[i] * t; }
@@ -70,7 +76,7 @@ function createAudio() {
   // Foam in three layers: brown-noise wash and pink-noise hiss, both low-passed, plus
   // the highs of pink noise. Each side has its own noise (decorrelated stereo).
   const foam = gain(0);
-  foam.connect(ctx.destination);
+  foam.connect(out);
   const lowPass = filter('lowpass', 500, 0.7);
   const wash = gain(0.9);
   lowPass.connect(wash).connect(foam);
@@ -100,7 +106,7 @@ function createAudio() {
   const rumbleCut = filter('highpass', 40, 0.7);
   const exhaust = filter('bandpass', 900, 3);
   const exhaustGain = gain(0.6);
-  rumbleCut.connect(engineCut).connect(flutter).connect(engine).connect(ctx.destination);
+  rumbleCut.connect(engineCut).connect(flutter).connect(engine).connect(out);
   rumbleCut.connect(exhaust).connect(exhaustGain).connect(flutter);
   const oscs = [[1, 'sawtooth', 0.45], [1.012, 'square', 0.3], [2.005, 'sawtooth', 0.2], [0.5, 'square', 0.12]]
     .map(([ratio, type, level]) => {
@@ -130,7 +136,7 @@ function createAudio() {
   const surf = gain(0);
   const surfBand = filter('lowpass', 400, 0.5);
   const surfBand2 = filter('lowpass', 1100, 0.5);
-  surfBand.connect(surfBand2).connect(surf).connect(ctx.destination);
+  surfBand.connect(surfBand2).connect(surf).connect(out);
   for (const [buf, level] of [[brown(4.1), 1], [pink(3.3), 0.25]]) {
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -140,7 +146,7 @@ function createAudio() {
   }
 
   return {
-    ctx, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, exhaust, lfo, oscs, surf, surfBand,
+    ctx, out, master, foam, lowPass, wash, hissPass, hiss, highHiss, engine, engineCut, exhaust, lfo, oscs, surf, surfBand,
     f: { next: 0, swell: 0.5, before: 0, sweep: 0, lastSweep: -9, presence: 0 },
   };
 }
