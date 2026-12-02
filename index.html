@@ -187,6 +187,22 @@
       .tela, .palco:hover .tela, .palco:focus-within .tela { transition: none; }
     }
 
+    /* Jogo parado: carimbo torto no canto do botão. */
+    .carimbo {
+      position: absolute;
+      z-index: 2;
+      right: -40px; top: -20px;
+      padding: 3px 14px 1px;
+      border-radius: 999px;
+      background: #fff;
+      font-family: var(--fonte);
+      font-size: 30px;
+      line-height: 1.1;
+      white-space: nowrap;
+      transform: rotate(9deg);
+      pointer-events: none;
+    }
+
     footer {
       padding: 14px 16px 16px;
       font-size: 22px;
@@ -208,25 +224,26 @@
     <div class="jogos">
     <div class="palco">
       <div class="zona" aria-hidden="true">
-        <!-- Acompanhar VERSAO em jogos/namek/jogo.js. -->
-        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3-alfa</span></div>
-      </div>
-
-      <a class="botao" data-traco="pilula" data-ferve href="jogos/namek/index.html"><span data-tremer="1">NAMEK SIMULATOR</span></a>
-    </div>
-
-    <div class="palco">
-      <div class="zona" aria-hidden="true">
         <!-- Acompanhar VERSION em jogos/coconut-islands/game.js. -->
         <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v1.0.0-alfa</span></div>
       </div>
 
       <a class="botao" data-traco="pilula" data-ferve href="jogos/coconut-islands/index.html"><span data-tremer="1">COCONUT ISLANDS</span></a>
     </div>
+
+    <div class="palco">
+      <div class="zona" aria-hidden="true">
+        <!-- Acompanhar VERSAO em jogos/namek/jogo.js. -->
+        <div class="tela" data-traco="caixa" data-espessura="4.5"><span data-tremer="1">v2.2.3-alfa</span></div>
+      </div>
+
+      <a class="botao" data-traco="pilula" data-ferve href="jogos/namek/index.html"><span data-tremer="1">NAMEK SIMULATOR</span></a>
+      <span class="carimbo" data-traco="pilula" data-espessura="3"><span data-tremer="1">ON HIATUS</span></span>
+    </div>
     </div>
 
     <div class="troll" aria-hidden="true" data-sono="15">
-      <div data-tremer="1.5" data-freq="0.01">
+      <div data-tremer="1.2" data-freq="0.045">
         <img class="acordado-img" src="imagens/troll.png" alt="" width="420" height="422">
         <img class="dormindo-img" src="imagens/troll-dormindo.png" alt="" width="420" height="422">
       </div>
@@ -235,7 +252,7 @@
   </main>
 
   <footer data-traco="topo" data-espessura="4">
-    &copy; 2026 Jesiel Ternero.<span class="versao" data-traco="pilula" data-espessura="2.5">v1.0.2</span>
+    &copy; 2026 Jesiel Ternero.<span class="versao" data-traco="pilula" data-espessura="2.5">v1.0.3</span>
   </footer>
 
   <script src="js/pincel.js?v=1.0.2"></script>
