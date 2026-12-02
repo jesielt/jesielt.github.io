@@ -32,6 +32,7 @@ const HELP_ROWS = [
   [['Shift'], 'run'],
   [[t('space')], 'jump'],
   [['E'], 'board'],
+  [['B'], 'plantFlag'],
   'swimming',
   [['W', 'A', 'S', 'D'], 'swim'],
   [['Shift'], 'dive'],
@@ -42,6 +43,7 @@ const HELP_ROWS = [
   [[t('mouse')], 'look'],
   [[t('click')], 'lockMouse'],
   [['Esc'], 'releaseMouse'],
+  [['Tab'], 'openMap'],
   [['M'], 'sound'],
   [['G'], 'spice'],
   [['T'], 'fastTime'],
@@ -71,7 +73,7 @@ refreshMuteIcon();
 hud.mute.addEventListener('click', toggleMute);
 
 function refreshStartPrompt() {
-  hud.start.hidden = mouseLocked() || TOUCH;
+  hud.start.hidden = mouseLocked() || TOUCH || !!ui.modal;
 }
 document.addEventListener('pointerlockchange', refreshStartPrompt);
 refreshStartPrompt();
@@ -79,9 +81,11 @@ refreshStartPrompt();
 let shownSpeed = -1, shownPrompt = null;
 function updateHud() {
   hud.speedBox.hidden = player.onFoot;
-  const prompt = player.onFoot ? (nearJetski() ? 'boardPrompt' : null) : (canJumpOff() ? 'jumpOffPrompt' : null);
+  const prompt = ui.modal ? null
+    : player.onFoot ? (nearJetski() ? 'boardPrompt' : canPlantFlag() ? 'plantFlagPrompt' : null)
+    : (canJumpOff() ? 'jumpOffPrompt' : null);
   hud.prompt.hidden = !prompt;
-  if (prompt && prompt !== shownPrompt) hud.prompt.innerHTML = `<kbd>E</kbd> ${t(prompt)}`;
+  if (prompt && prompt !== shownPrompt) hud.prompt.innerHTML = `<kbd>${prompt === 'plantFlagPrompt' ? 'B' : 'E'}</kbd> ${t(prompt)}`;
   shownPrompt = prompt;
   const kmh = Math.round(Math.abs(jetski.speed) * 3.6);
   if (kmh !== shownSpeed) {

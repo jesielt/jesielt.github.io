@@ -8,12 +8,33 @@ const BINDINGS = {
 const keysDown = new Set();
 const keyActions = {}; // code -> handler, filled by later parts
 
+// Open modal (cutscene, naming box, map): no movement or look; `onKey` gets the key presses.
+const ui = { modal: null, onKey: null };
+
+function setModal(name, onKey = null) {
+  ui.modal = name;
+  ui.onKey = onKey;
+  keysDown.clear();
+  refreshStartPrompt();
+}
+
+function lockMouse() {
+  if (mouseLocked() || TOUCH) return;
+  const req = canvas.requestPointerLock();
+  if (req && req.catch) req.catch(() => {}); // refused without a user gesture: the start prompt stays
+}
+
 function held(action) {
-  return BINDINGS[action].some(code => keysDown.has(code));
+  return !ui.modal && BINDINGS[action].some(code => keysDown.has(code));
 }
 
 window.addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (e.code === 'Tab') e.preventDefault();
+  if (ui.modal) {
+    if (ui.onKey && !e.repeat) ui.onKey(e.code);
+    return;
+  }
   if (!e.repeat && keyActions[e.code]) keyActions[e.code]();
   keysDown.add(e.code);
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
@@ -28,10 +49,10 @@ function mouseLocked() {
   return document.pointerLockElement === canvas;
 }
 canvas.addEventListener('click', () => {
-  if (!mouseLocked() && !TOUCH) canvas.requestPointerLock();
+  if (!ui.modal) lockMouse();
 });
 document.addEventListener('mousemove', e => {
-  if (!mouseLocked()) return;
+  if (!mouseLocked() || ui.modal) return;
   look.yaw -= e.movementX * CONFIG.lookSensitivity;
   look.pitch -= e.movementY * CONFIG.lookSensitivity;
   const pitchMax = look.free ? CONFIG.walk.pitchMax : CONFIG.lookPitchMax;

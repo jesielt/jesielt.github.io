@@ -6,6 +6,7 @@ function frame() {
   updateClock(dt);
   updateJetski(dt);
   updatePlayer(dt);
+  updateNaming(dt);
   jetski.group.updateMatrixWorld(true);
   updateLeash();
   const eye = eyePosition();
@@ -26,9 +27,13 @@ function frame() {
   updateUnderwater(dt, eye);
   updateFish(dt, eye);
   updateHeadlight();
+  updateAtlas(dt, eye);
+  updateFlags(dt, eye);
   updateHud();
   updateTimeHud(dt);
   updateGlare(dt, eye);
+  updateMinimap(dt);
+  drawWorldMap();
   renderer.render(scene, camera);
 }
 

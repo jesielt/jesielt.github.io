@@ -10,6 +10,12 @@ const NOTICE_SECONDS = 9;
 
 keyActions.KeyN = () => advanceClock(1); // debug
 
+function showNotice(text) {
+  timeHud.noticeLeft = NOTICE_SECONDS;
+  timeHud.notice.textContent = text;
+  timeHud.notice.classList.add('shown');
+}
+
 function updateTimeHud(dt) {
   const h = Math.floor(gameTime.hour), m = Math.floor((gameTime.hour - h) * 60);
   const text = `${t('day')} ${gameTime.day} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -18,9 +24,7 @@ function updateTimeHud(dt) {
   const T = CONFIG.time;
   if (timeHud.noticeDay !== gameTime.day && gameTime.hour >= T.duskNotice && gameTime.hour < T.sunset + 1) {
     timeHud.noticeDay = gameTime.day;
-    timeHud.noticeLeft = NOTICE_SECONDS;
-    timeHud.notice.textContent = t('duskNotice');
-    timeHud.notice.classList.add('shown');
+    showNotice(t('duskNotice'));
   }
   if (timeHud.noticeLeft > 0) {
     timeHud.noticeLeft -= dt;

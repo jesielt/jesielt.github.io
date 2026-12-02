@@ -46,9 +46,16 @@ const PARTS = [
   'headlight', // jet ski lamp at night
   'bubbles', // bubbles under water (ported from Namek)
   'underwater', // fog, muffled sound, screen tint and air bar
+  'atlas',  // sighted islands, names and flags (save-ready state)
+  'flag',   // flag model and planting on beach sand
+  'naming', // orbit around the island and the name box
   'hud',    // help panel, prompts, speed, touch notice
   'timehud', // day and hour corner, dusk notice
   'glare',  // dazzle after staring at the sun
+  'relief', // shaded relief images of sighted islands
+  'chart',  // top-down drawing shared by the minimap and the map
+  'minimap', // corner minimap
+  'worldmap', // full map: pan, zoom, journal hook
   'loop',   // main loop (always last)
 ];
 
