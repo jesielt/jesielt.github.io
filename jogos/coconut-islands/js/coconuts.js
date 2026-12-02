@@ -299,7 +299,7 @@ function updateCoconuts(dt) {
   if (player.onFoot) {
     const p = player.pos;
     nutsNear(islandAt(p.x, p.z), p.x, p.z, _near);
-    kickNuts(_near, p.x, p.z, p.y, CONFIG.walk.radius, player.vel.x, player.vel.z);
+    kickNuts(_near, p.x, p.z, p.y, C.kickRadius, player.vel.x, player.vel.z);
   } else {
     const p = jetski.group.position;
     nutsNear(islandAt(p.x, p.z), p.x, p.z, _near);

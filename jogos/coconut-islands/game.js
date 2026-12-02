@@ -22,6 +22,7 @@ const PARTS = [
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores
   'bushes', // shrubs on bush banks
+  'grass',  // low grass tufts in patches around the player
   'surf',   // surf mist and the wave cycle for the sound
   'clouds', // cumulus drifting east to west
   'input',  // keyboard, pointer lock, mouse look

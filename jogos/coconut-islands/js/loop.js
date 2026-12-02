@@ -8,6 +8,7 @@ function frame() {
   jetski.group.updateMatrixWorld(true);
   const eye = eyePosition();
   updateIslands(player.onFoot ? player.pos : jetski.group.position);
+  updateGrass(eye);
   updateCoconuts(dt);
   updateSky(eye);
   updateOcean(dt, eye);

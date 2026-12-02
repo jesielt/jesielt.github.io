@@ -10,7 +10,7 @@ const jetski = {
   lean: 0,
   pitch: 0,
   time: 0,
-  turbo: false,   // debug top speed, toggled by G (not listed in the help)
+  turbo: false,   // debug: jet ski top speed, run speed and jump height, toggled by G (not listed in the help)
   ridden: true,   // false while the player is on foot
 };
 jetski.group.rotation.order = 'YXZ';

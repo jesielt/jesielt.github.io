@@ -27,6 +27,8 @@ const CONFIG = {
     speed: 3.2,           // m/s
     run: 7.5,             // m/s, Shift
     jump: 8.6,            // m/s upward (~1.7 m, ~0.75 s in the air)
+    debugRun: 10,         // run speed factor while G (debug) is on
+    debugJump: Math.sqrt(10), // jump speed factor while G is on: 10× the height
     accel: 10,            // 1/s, velocity easing
     slowSlope: 0.6,       // rise per metre (~31°) where climbing starts to slow down
     maxSlope: 1.4,        // rise per metre (~54°); steeper ground blocks the step uphill
@@ -38,11 +40,20 @@ const CONFIG = {
     beachStop: -0.04,     // m, ground height ahead of the nose where the jet ski beaches
     pitchMax: 1.45,
   },
+  grass: {
+    radius: 45,           // m around the eye
+    cell: 1.1,            // m, at most one tuft per cell
+    rebuildStep: 6,       // m moved before the field is laid out again
+    pocket: 22,           // m, scale of the dense patches
+    heightMin: 0.06,      // m
+    heightMax: 0.22,
+  },
   coconut: {
     radius: 0.21,         // m, semi-axes of the ellipsoid: radius × radius × length (green nut ~42 × 54 cm)
     length: 0.27,
     perTree: [0.3, 0.3, 0.22, 0.18], // chance of 0..3 nuts under an adult coconut tree
     gravity: 9.8,
+    kickRadius: 0.6,      // m, foot reach against nuts (wider than the body against trunks)
     kick: 2.1,            // velocity gained per m/s of approach
     kickLift: 0.35,
     simDist: 30,          // m, coconuts tested against the player
@@ -114,17 +125,17 @@ const CONFIG = {
     seaSand: '#b4f0de',
     sand: '#efdcae',
     sandWet: '#cdb689',
-    grass: '#4f8a3e',     // low ground; tone shifts toward grassHigh with height
-    grass2: '#447d38',
-    grassHigh: '#6f9a4f', // upper slopes, lighter and a little warmer
-    grassSteep: '#3d6b35', // steep faces, darker
-    grassDry: '#8f9c58',
+    grass: '#8cbf4a',     // low ground; tone shifts toward grassHigh with height
+    grass2: '#80b444',
+    grassHigh: '#a9c95c', // upper slopes, lighter and warmer
+    grassSteep: '#66a03f', // steep faces, darker
+    grassDry: '#bcc06c',
     rock: '#a27160',
     rockDark: '#8a5e4e',
     dirt: '#8b6b47',
     dirtWet: '#6c5236',
-    bush: '#3f7f2c',
-    bush2: '#55923a',
+    bush: '#5e9e36',
+    bush2: '#76b043',
     skyTop: '#2a78cf',
     horizon: '#cfeaf6',   // also the fog colour
     hull: '#f4f1ea',

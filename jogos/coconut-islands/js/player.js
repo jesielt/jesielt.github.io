@@ -59,7 +59,7 @@ keyActions.KeyE = () => { if (player.onFoot && nearJetski()) board(); };
 // Jumps from the ground or shallow water; vy = 0 marks the feet on the ground.
 keyActions.Space = () => {
   const p = player.pos;
-  if (player.onFoot && player.vy === 0 && surfaceHeight(p.x, p.z) > -0.4) player.vy = CONFIG.walk.jump;
+  if (player.onFoot && player.vy === 0 && surfaceHeight(p.x, p.z) > -0.4) player.vy = CONFIG.walk.jump * (jetski.turbo ? CONFIG.walk.debugJump : 1);
 };
 
 // Ground the feet may move onto from height `from`, or null where the slope or the sea blocks.
@@ -92,7 +92,7 @@ function updatePlayer(dt) {
   if (_pf.lengthSq() > 1) _pf.normalize();
   const ground = surfaceHeight(p.x, p.z);
   const wade = ground < 0 ? 1 - 0.55 * Math.min(1, -ground / W.wadeMax) : 1; // water slows the stride
-  const top = (held('dash') ? W.run : W.speed) * wade;
+  const top = (held('dash') ? W.run * (jetski.turbo ? W.debugRun : 1) : W.speed) * wade;
   player.vel.x = smoothTo(player.vel.x, _pf.x * top, W.accel, dt);
   player.vel.z = smoothTo(player.vel.z, _pf.z * top, W.accel, dt);
 
