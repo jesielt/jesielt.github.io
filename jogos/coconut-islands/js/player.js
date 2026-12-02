@@ -145,22 +145,30 @@ function updatePlayer(dt) {
 // Starts on foot on the beach of the spawn giant nearest the origin, the jet ski beached beside it.
 function spawnOnBeach() {
   const isl = giants.get(FORCED_GIANT.join(','));
-  if (!isl) return;
+  if (isl) landOnBeach(isl, 0, 0);
+}
+
+// Puts the player on the beach point of `isl` nearest (fromX, fromZ), the jet ski beached beside it.
+function landOnBeach(isl, fromX, fromZ) {
   let best = null, bestD = Infinity;
   for (let i = 0; i < 720; i++) {
     const th = (i / 720) * Math.PI * 2;
     if (tabAt(isl.bTab, th) < 0.9) continue;
     const r = tabAt(isl.rTab, th), x = isl.cx + Math.cos(th) * r, z = isl.cz + Math.sin(th) * r;
-    const d = Math.hypot(x, z);
+    const d = Math.hypot(x - fromX, z - fromZ);
     if (d < bestD) { bestD = d; best = th; }
   }
-  if (best === null) return;
+  if (best === null) return false;
   const c = Math.cos(best), s = Math.sin(best);
   let r = tabAt(isl.rTab, best);
   while (surfaceHeight(isl.cx + c * r, isl.cz + s * r) > -0.15 && r < isl.maxR + 200) r += 0.25;
   jetski.group.position.set(isl.cx + c * r, 0, isl.cz + s * r);
   jetski.heading = Math.atan2(c, s); // nose toward the island centre
+  jetski.speed = 0;
+  jetski.vel.set(0, 0, 0);
+  player.swimming = false;
+  look.yaw = 0;
   updateIslands(jetski.group.position, true);
   disembark(jetski.heading);
+  return true;
 }
-

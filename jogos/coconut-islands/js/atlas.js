@@ -48,5 +48,3 @@ function updateAtlas(dt, eye) {
   }
 }
 
-// Hook for the explorer's journal (later stage).
-function openJournalEntry(islandId) {}

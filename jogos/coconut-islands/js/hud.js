@@ -33,6 +33,9 @@ const HELP_ROWS = [
   [[t('space')], 'jump'],
   [['E'], 'board'],
   [['B'], 'plantFlag'],
+  [['C'], 'tent'],
+  [['Z'], 'sleep'],
+  [[t('click')], 'drink'],
   'swimming',
   [['W', 'A', 'S', 'D'], 'swim'],
   [['Shift'], 'dive'],
@@ -44,10 +47,13 @@ const HELP_ROWS = [
   [[t('click')], 'lockMouse'],
   [['Esc'], 'releaseMouse'],
   [['Tab'], 'openMap'],
+  [['J'], 'openJournal'],
   [['M'], 'sound'],
   [['G'], 'spice'],
   [['T'], 'fastTime'],
   [['N'], 'skipHour'],
+  [['K'], 'toMidnight'],
+  [[], 'healthHint'],
   [['F'], 'toggleHelp'],
 ];
 hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'
@@ -78,15 +84,29 @@ function refreshStartPrompt() {
 document.addEventListener('pointerlockchange', refreshStartPrompt);
 refreshStartPrompt();
 
+// Left button lit on a small mouse.
+const MOUSE_LEFT = '<svg class="mouse-icon" viewBox="0 0 12 16" aria-hidden="true"><rect x="0.75" y="0.75" width="10.5" height="14.5" rx="5.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 1.2A4.8 4.8 0 0 0 1.2 6V6.8H6z" fill="currentColor"/><path d="M6 1v5.8M1 6.8h10" stroke="currentColor" stroke-width="1"/></svg>';
+
+// [key, text key] of the action at hand, by priority.
+function currentPrompt() {
+  if (ui.modal) return null;
+  if (!player.onFoot) return canJumpOff() ? ['E', 'jumpOffPrompt'] : null;
+  if (nearJetski()) return ['E', 'boardPrompt'];
+  if (aimedNut()) return [MOUSE_LEFT, 'drinkPrompt'];
+  if (canSleep()) return ['Z', 'sleepPrompt'];
+  if (canPlantFlag()) return ['B', 'plantFlagPrompt'];
+  if (nearTent()) return ['C', 'packTentPrompt'];
+  if (!camp.tent && !isDaytime(gameTime.hour) && !player.swimming) return ['C', 'pitchTentPrompt'];
+  return null;
+}
+
 let shownSpeed = -1, shownPrompt = null;
 function updateHud() {
   hud.speedBox.hidden = player.onFoot;
-  const prompt = ui.modal ? null
-    : player.onFoot ? (nearJetski() ? 'boardPrompt' : canPlantFlag() ? 'plantFlagPrompt' : null)
-    : (canJumpOff() ? 'jumpOffPrompt' : null);
+  const prompt = currentPrompt(), id = prompt && prompt[1];
   hud.prompt.hidden = !prompt;
-  if (prompt && prompt !== shownPrompt) hud.prompt.innerHTML = `<kbd>${prompt === 'plantFlagPrompt' ? 'B' : 'E'}</kbd> ${t(prompt)}`;
-  shownPrompt = prompt;
+  if (prompt && id !== shownPrompt) hud.prompt.innerHTML = `<kbd>${prompt[0]}</kbd> ${t(id)}`;
+  shownPrompt = id;
   const kmh = Math.round(Math.abs(jetski.speed) * 3.6);
   if (kmh !== shownSpeed) {
     shownSpeed = kmh;

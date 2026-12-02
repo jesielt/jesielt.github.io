@@ -31,6 +31,8 @@ function frame() {
   updateFlags(dt, eye);
   updateHud();
   updateTimeHud(dt);
+  updateRest(dt);
+  updateHealthHud();
   updateGlare(dt, eye);
   updateMinimap(dt);
   drawWorldMap();

@@ -198,3 +198,50 @@ body.touch .clock { display: none; }
 .worldmap h2 { position: absolute; left: 18px; top: 8px; margin: 0; font-family: Caveat, cursive; font-size: 2rem; text-shadow: 0 1px 3px rgba(0, 40, 70, 0.6); pointer-events: none; }
 .worldmap p { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; font-family: Caveat, cursive; font-size: 1.25rem; opacity: 0.85; pointer-events: none; }
 body.touch .minimap { display: none; }
+.health {
+  position: fixed; left: 16px; top: 36px;
+  width: 90px; height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 40, 70, 0.4);
+  overflow: hidden; opacity: 0.85;
+}
+.health-level { height: 100%; width: 100%; background: #7ee07a; transition: width 0.6s; }
+.health.low .health-level { background: #ff6a5c; }
+body.touch .health { display: none; }
+.mouse-icon { width: 0.75em; height: 1em; vertical-align: -0.1em; }
+.journal {
+  position: fixed; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 92vw); max-height: 82vh;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 18px 22px;
+  border-radius: 10px;
+  background: #f6ecd2; color: #3b2a17;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+  font-family: Caveat, cursive; font-size: 1.3rem;
+  user-select: text;
+}
+.journal h2 { margin: 0; font-size: 2rem; }
+.journal-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.journal-list button {
+  display: grid; gap: 2px; text-align: left;
+  padding: 8px 10px; border: 0; border-bottom: 1px dashed rgba(59, 42, 23, 0.35);
+  background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.journal-list button:hover { background: rgba(59, 42, 23, 0.08); }
+.journal-list button span { opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.journal-empty { margin: 0; opacity: 0.7; }
+.journal-page { display: grid; gap: 6px; }
+.journal-page p { margin: 0; font-weight: 700; }
+.journal-back { justify-self: start; border: 0; padding: 0; background: none; color: #8a4b12; font: inherit; cursor: pointer; }
+.journal textarea {
+  height: 12em; resize: none; padding: 6px 8px;
+  border: 1px solid rgba(59, 42, 23, 0.3); border-radius: 6px;
+  background: rgba(255, 255, 255, 0.45); color: inherit; font: inherit;
+}
+.journal textarea:focus { outline: 2px solid #e8742c; }
+.journal small { justify-self: end; font-size: 1rem; opacity: 0.6; }
+.journal-hint { margin: 0; font-size: 1.05rem; opacity: 0.6; }
+.blackout { position: fixed; inset: 0; display: grid; place-items: center; background: #000; opacity: 0; pointer-events: none; }
+.blackout p { margin: 0; font-size: 1.3rem; opacity: 0.85; }

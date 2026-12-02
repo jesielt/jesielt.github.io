@@ -73,6 +73,7 @@ naming.input.addEventListener('keydown', e => {
   const name = naming.input.value.trim().slice(0, NAMING.maxLength);
   if (!name) return;
   naming.entry.name = name;
+  addJournalEntry(naming.entry.id);
   naming.box.hidden = true;
   setModal(null);
   naming.input.blur();

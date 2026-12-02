@@ -51,6 +51,11 @@ const PARTS = [
   'naming', // orbit around the island and the name box
   'hud',    // help panel, prompts, speed, touch notice
   'timehud', // day and hour corner, dusk notice
+  'vitals', // health, its bar, death
+  'journal', // explorer's journal
+  'tent',   // pitching and packing the tent
+  'drink',  // coconut water
+  'sleep',  // sleep, blinks after midnight, fainting
   'glare',  // dazzle after staring at the sun
   'relief', // shaded relief images of sighted islands
   'chart',  // top-down drawing shared by the minimap and the map

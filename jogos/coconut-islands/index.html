@@ -20,6 +20,8 @@
 
   <div class="clock" id="clock"></div>
 
+  <div class="health" id="health"><div class="health-level" id="healthLevel"></div></div>
+
   <div class="notice" id="notice" aria-live="polite"></div>
 
   <div class="start" id="start" hidden><span></span></div>
@@ -67,6 +69,20 @@
     <h2 id="helpTitle"></h2>
     <dl id="helpList"></dl>
   </div>
+
+  <div class="journal" id="journal" role="dialog" aria-labelledby="journalTitle" hidden>
+    <h2 id="journalTitle"></h2>
+    <div class="journal-list" id="journalList"></div>
+    <div class="journal-page" id="journalPage" hidden>
+      <button class="journal-back" id="journalBack" type="button"></button>
+      <p id="journalHeading"></p>
+      <textarea id="journalNotes" spellcheck="false"></textarea>
+      <small id="journalCount"></small>
+    </div>
+    <p class="journal-hint" id="journalHint"></p>
+  </div>
+
+  <div class="blackout" id="blackout" aria-hidden="true"><p id="blackoutText" hidden></p></div>
 
   <div class="touch-notice" aria-live="polite"><p>Coconut Islands</p><p id="touchText"></p></div>
 
