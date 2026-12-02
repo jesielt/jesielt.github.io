@@ -30,6 +30,7 @@ const PARTS = [
   'player', // walking, landing and boarding
   'swim',   // swimming, diving and breath
   'coconuts', // loose nuts: oval rolling physics and thud
+  'nuttrail', // white trail behind fast-kicked coconuts
   'wake',   // foam trail on the water
   'spray',  // side spray, droplets and mist (ported from Namek)
   'sound',  // engine, foam and surf audio (foam ported from Namek)

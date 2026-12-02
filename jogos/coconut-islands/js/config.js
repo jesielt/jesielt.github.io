@@ -13,9 +13,7 @@ const CONFIG = {
     speedDash: 25,        // m/s (~90 km/h)
     accel: 6,             // m/s²
     dashAccel: 9,
-    brake: 24,            // m/s² while moving forward
-    reverseAccel: 4,      // m/s², from a stop into reverse
-    reverseMax: 3,
+    brake: 24,            // m/s², S slows down to a stop (no reverse)
     debugSpeed: 250,      // m/s (900 km/h), G toggles
     debugAccel: 60,
     drag: 0.45,           // 1/s when coasting

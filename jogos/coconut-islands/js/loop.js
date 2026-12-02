@@ -11,6 +11,7 @@ function frame() {
   updateIslands(player.onFoot ? player.pos : jetski.group.position);
   updateGrass(eye);
   updateCoconuts(dt);
+  updateNutTrails(dt);
   updateSky(eye);
   updateOcean(dt, eye);
   updateClouds(dt, eye);

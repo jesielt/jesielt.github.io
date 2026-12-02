@@ -149,7 +149,8 @@ const ocean = new THREE.Mesh(
         col = mix( col, vec3( 0.97, 0.99, 1.0 ), clamp( lace + burst + edge * 0.7, 0.0, 1.0 ) * vSurfMix );
 
         float s = max( dot( R, sunDir ), 0.0 );
-        col += vec3( 1.0, 0.97, 0.88 ) * ( pow( s, 700.0 ) * 1.6 + pow( s, 50.0 ) * 0.12 );
+        // Glint fades out within a few metres: a swimmer's eye sits just above the water.
+        col += vec3( 1.0, 0.97, 0.88 ) * ( pow( s, 700.0 ) * 1.6 + pow( s, 50.0 ) * 0.12 ) * smoothstep( 1.5, 6.0, dist );
 
         col = mix( col, fogColor, smoothstep( fogNear, fogFar, dist ) );
         gl_FragColor = vec4( col, 1.0 );

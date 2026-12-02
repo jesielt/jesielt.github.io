@@ -29,12 +29,15 @@ function buildFishGeo(h, w) {
   tri([0, 0, 0.28], [0, fin / 2, 0.5], [0, -fin / 2, 0.5]);
   tri([0, 0, 0.28], [0, -fin / 2, 0.5], [0, fin / 2, 0.5]);
   tri([0, h / 2, -0.1], [0, h * 0.75, 0.05], [0, h * 0.3, 0.12]); // dorsal fin
-  // Eyes: dark diamonds just outside the body surface near the nose, both sides.
-  const ez = -0.34, ey = h * 0.12, er = Math.max(0.035, h * 0.09);
-  const ex = w / 2 * (0.5 + ez) / 0.38 + 0.004; // body half-width at ez
+  // Eyes: dark diamonds laid on the side faces near the nose (diamond cross-section: |x|/hw + |y|/hh = 1).
+  const ez = -0.34, f = (ez + 0.5) / 0.38, hh = h / 2 * f, ey = hh * 0.3, er = hh * 0.3;
+  const onBody = (sx, y, z) => {
+    const k = (z + 0.5) / 0.38;
+    return [sx * (w / 2 * k * (1 - Math.abs(y) / (h / 2 * k)) + 0.002), y, z];
+  };
   for (const sx of [1, -1]) {
-    const c = [sx * ex, ey, ez], up = [sx * ex, ey + er, ez], dn = [sx * ex, ey - er, ez];
-    const fw = [sx * ex, ey, ez - er], bk = [sx * ex, ey, ez + er];
+    const c = onBody(sx, ey, ez), up = onBody(sx, ey + er, ez), dn = onBody(sx, ey - er, ez);
+    const fw = onBody(sx, ey, ez - er), bk = onBody(sx, ey, ez + er);
     tri(c, up, fw, 0.05); tri(c, fw, dn, 0.05); tri(c, dn, bk, 0.05); tri(c, bk, up, 0.05);
   }
   const g = new THREE.BufferGeometry();

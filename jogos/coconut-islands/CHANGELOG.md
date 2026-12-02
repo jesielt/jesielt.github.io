@@ -7,7 +7,7 @@ First build: open sea, jet ski, islands, vegetation and walking on land.
 - Caribbean open sea: deep blue at a distance, turquoise when looking down; ripples, whitecaps, sky reflection and sun glint.
 - Endless sea following the player; sky dome with sun.
 - Low-poly jet ski in first person. The camera is fixed to the hull, so both lean and pitch together.
-- Throttle, strong brake (~0.7 s from top speed) and slow reverse, steering, drift in hard turns and Shift dash.
+- Throttle, strong brake (~0.7 s from top speed, down to a stop; no reverse), steering, drift in hard turns and Shift dash.
 - Free mouse look; the view eases back to centre while moving.
 - Side spray, droplets and mist at speed, ported from the Namek simulator.
 - Foam trail behind the jet ski.
@@ -37,9 +37,11 @@ First build: open sea, jet ski, islands, vegetation and walking on land.
 - G (debug, not in the help) also multiplies run speed and jump height by 10.
 - F shows the list of controls (pt/en, by browser language), grouped into jet ski, on foot and general.
 - Touch devices see an "in development" notice.
+- Sun glint on the water fades out within a few metres of the eye, so it no longer shows as a bright blob under a swimmer's face.
 - Swimming at the surface: walking into water deeper than ~1.1 m, falling from a ledge into the sea or pressing E on the jet ski while stopped (it stays where it is; E boards it again). WASD to swim, Shift to dive, Space to swim up; buoyancy brings the swimmer back up. A swimmer reaching shallow water near a low shore stands up.
 - Air bar under water (40 s): out of air, the swimmer is pushed back to the surface and may dive again once a quarter of the breath is back.
 - Under water: blue fog that darkens with depth, tinted screen, muffled sound, and bubbles around the swimmer plus a breath every few seconds; visibility ~85 m (bubbles ported from the Namek simulator).
 - Seabed patch around the swimmer, based on the Namek sea floor: white sand in the shallows, greyer with depth, seagrass meadows, rock off cliffs and an open-sea floor around 38 m deep. Seeded seagrass, algae ribbons, sea fans and coral heads, denser on the reef off rocky shores.
 - Fish around the swimmer: schools of small silver fish (~20 cm), groups of yellow reef fish (~45 cm) and lone groupers (~1.3 m). Low-poly bodies with eyes and a beating tail; groups appear mostly ahead of the swimmer, anywhere between the seabed and the surface, wander as one, turn away from shallow water, drift back when more than 20 m away and flee at close range.
-- Leash: a white cord from the ankle to the jet ski's stern while off it, sagging and lying on the ground or seabed. No length limit yet.
+- Leash: a white cord from the ankle to the jet ski's stern while swimming, sagging and floating on the surface. Not shown on land. No length limit yet.
+- A coconut kicked faster than 9 m/s leaves a white trail, tapering and fading toward the tail, that shrinks away once the nut slows down.

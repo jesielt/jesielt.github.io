@@ -4,7 +4,7 @@ const jetski = {
   group: new THREE.Group(),
   head: new THREE.Object3D(),
   heading: 0,
-  speed: 0,       // m/s along the heading (negative = reverse)
+  speed: 0,       // m/s along the heading
   vel: new THREE.Vector3(),
   steer: 0,
   lean: 0,
@@ -85,7 +85,7 @@ function updateJetski(dt) {
     if (s.speed < top) s.speed = Math.min(top, s.speed + accel * dt);
     else s.speed = smoothTo(s.speed, top, 0.8, dt);
   } else if (input('back')) {
-    s.speed = Math.max(-j.reverseMax, s.speed - (s.speed > 0 ? j.brake : j.reverseAccel) * dt);
+    s.speed = Math.max(0, s.speed - j.brake * dt);
   } else {
     s.speed = smoothTo(s.speed, 0, j.drag, dt);
   }
