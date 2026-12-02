@@ -10,6 +10,7 @@ console.log(`Coconut Islands v${VERSION}`);
 const PARTS = [
   'config', // GAME_TITLE, tunable sizes, speeds and colours
   'i18n',   // pt/en strings
+  'clock',  // game day and hour, sun path
   'scene',  // renderer, scene, camera, lights
   'sky',    // sky dome, sun, shared sky GLSL
   'ocean',  // sea surface
@@ -25,6 +26,7 @@ const PARTS = [
   'grass',  // low grass tufts in patches around the player
   'surf',   // surf mist and the wave cycle for the sound
   'clouds', // cumulus drifting east to west
+  'daylight', // sky, fog, sea and light colours by hour; moon light
   'input',  // keyboard, pointer lock, mouse look
   'jetski', // model, physics, rider camera
   'player', // walking, landing and boarding
@@ -41,9 +43,12 @@ const PARTS = [
   'seaplants', // seagrass, algae, fans and coral
   'fish',   // schools and lone fish around the swimmer
   'leash',  // cord from the ankle to the jet ski
+  'headlight', // jet ski lamp at night
   'bubbles', // bubbles under water (ported from Namek)
   'underwater', // fog, muffled sound, screen tint and air bar
   'hud',    // help panel, prompts, speed, touch notice
+  'timehud', // day and hour corner, dusk notice
+  'glare',  // dazzle after staring at the sun
   'loop',   // main loop (always last)
 ];
 

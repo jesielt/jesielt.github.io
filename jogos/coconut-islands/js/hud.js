@@ -44,6 +44,8 @@ const HELP_ROWS = [
   [['Esc'], 'releaseMouse'],
   [['M'], 'sound'],
   [['G'], 'spice'],
+  [['T'], 'fastTime'],
+  [['N'], 'skipHour'],
   [['F'], 'toggleHelp'],
 ];
 hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'

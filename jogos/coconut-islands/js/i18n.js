@@ -32,6 +32,10 @@ const STRINGS = {
     dive: 'Mergulhar (segurar)',
     surface: 'Subir à superfície (segurar)',
     airHint: 'Sem ar, você volta à superfície',
+    day: 'Dia',
+    duskNotice: 'Está anoitecendo. Arme a barraca e durma.',
+    fastTime: 'Adiantar a hora (segurar, debug)',
+    skipHour: 'Pular uma hora (debug)',
   },
   en: {
     clickToStart: 'Click to start',
@@ -66,6 +70,10 @@ const STRINGS = {
     dive: 'Dive (hold)',
     surface: 'Swim up (hold)',
     airHint: 'Out of air, you float back up',
+    day: 'Day',
+    duskNotice: 'Night is falling. Pitch the tent and sleep.',
+    fastTime: 'Fast-forward time (hold, debug)',
+    skipHour: 'Skip one hour (debug)',
   },
 };
 

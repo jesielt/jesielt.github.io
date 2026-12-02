@@ -16,7 +16,7 @@ const bubbleGeo = new THREE.BufferGeometry();
 bubbleGeo.setAttribute('position', new THREE.BufferAttribute(bubbles.pos, 3));
 bubbleGeo.setAttribute('size', new THREE.BufferAttribute(bubbles.size, 1));
 bubbleGeo.setAttribute('alpha', new THREE.BufferAttribute(bubbles.alpha, 1));
-const bubbleUniforms = { scale: { value: 1 } };
+const bubbleUniforms = { scale: { value: 1 }, lightTint: SKY_UNIFORMS.lightTint };
 const bubblePoints = new THREE.Points(bubbleGeo, new THREE.ShaderMaterial({
   uniforms: bubbleUniforms,
   transparent: true,
@@ -37,6 +37,7 @@ const bubblePoints = new THREE.Points(bubbleGeo, new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     #include <logdepthbuf_pars_fragment>
+    uniform vec3 lightTint;
     varying float vAlpha;
     void main() {
       #include <logdepthbuf_fragment>
@@ -46,7 +47,7 @@ const bubblePoints = new THREE.Points(bubbleGeo, new THREE.ShaderMaterial({
       // Bright rim, clear core and a small highlight.
       float rim = smoothstep( 0.55, 0.8, d ) * ( 1.0 - smoothstep( 0.85, 1.0, d ) );
       float glint = 1.0 - smoothstep( 0.0, 0.2, length( p - vec2( -0.17, -0.17 ) ) );
-      gl_FragColor = vec4( 0.9, 0.97, 1.0, ( rim * 0.85 + 0.1 + glint * 0.7 ) * vAlpha );
+      gl_FragColor = vec4( vec3( 0.9, 0.97, 1.0 ) * lightTint, ( rim * 0.85 + 0.1 + glint * 0.7 ) * vAlpha );
     }`,
 }));
 bubblePoints.frustumCulled = false;

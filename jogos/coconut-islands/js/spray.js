@@ -55,7 +55,7 @@ const jetsGeo = new THREE.BufferGeometry();
   jetsGeo.setAttribute('phase', new THREE.BufferAttribute(phase, 1));
   jetsGeo.setIndex(idx);
 }
-const jetsUniforms = { time: { value: 0 }, power: { value: 0 } };
+const jetsUniforms = { time: { value: 0 }, power: { value: 0 }, lightTint: SKY_UNIFORMS.lightTint };
 const jets = new THREE.Mesh(jetsGeo, new THREE.ShaderMaterial({
   uniforms: jetsUniforms,
   transparent: true,
@@ -77,6 +77,7 @@ const jets = new THREE.Mesh(jetsGeo, new THREE.ShaderMaterial({
     #include <logdepthbuf_pars_fragment>
     uniform float time;
     uniform float power;
+    uniform vec3 lightTint;
     varying vec2 vUv;
     varying float vPhase;
     float h( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
@@ -104,7 +105,7 @@ const jets = new THREE.Mesh(jetsGeo, new THREE.ShaderMaterial({
       // Sea tint in the middle, white foam at the base.
       vec3 col = mix( vec3( 0.72, 0.92, 0.97 ), vec3( 0.98, 1.0, 1.0 ),
                       clamp( smoothstep( 0.25, 0.75, n ) + foam * 0.7, 0.0, 1.0 ) );
-      gl_FragColor = vec4( col, a );
+      gl_FragColor = vec4( col * lightTint, a );
     }`,
 }));
 jets.frustumCulled = false;
@@ -163,7 +164,7 @@ function particleMesh(ps, sizeExpr, fragAlpha, order) {
   geo.setAttribute('size', new THREE.BufferAttribute(ps.size, 1));
   geo.setAttribute('alpha', new THREE.BufferAttribute(ps.alpha, 1));
   const pts = new THREE.Points(geo, new THREE.ShaderMaterial({
-    uniforms: { scale: pointScale },
+    uniforms: { scale: pointScale, lightTint: SKY_UNIFORMS.lightTint },
     transparent: true,
     depthWrite: false,
     vertexShader: `
@@ -182,13 +183,14 @@ function particleMesh(ps, sizeExpr, fragAlpha, order) {
       }`,
     fragmentShader: `
       #include <logdepthbuf_pars_fragment>
+      uniform vec3 lightTint;
       varying float vAlpha;
       void main() {
         #include <logdepthbuf_fragment>
         float d = length( gl_PointCoord - 0.5 ) * 2.0;
         float a = ${fragAlpha} * vAlpha;
         if ( a < 0.005 ) discard;
-        gl_FragColor = vec4( 0.97, 1.0, 1.0, a );
+        gl_FragColor = vec4( vec3( 0.97, 1.0, 1.0 ) * lightTint, a );
       }`,
   }));
   pts.frustumCulled = false;

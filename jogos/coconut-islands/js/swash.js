@@ -16,6 +16,7 @@ const swashMat = new THREE.ShaderMaterial({
     time: oceanUniforms.time,
     sandWet: { value: srgb(CONFIG.colors.sandWet) },
     fogColor: oceanUniforms.fogColor,
+    lightTint: SKY_UNIFORMS.lightTint,
     fogNear: oceanUniforms.fogNear,
     fogFar: oceanUniforms.fogFar,
   },
@@ -40,6 +41,7 @@ const swashMat = new THREE.ShaderMaterial({
     uniform float time;
     uniform vec3 sandWet;
     uniform vec3 fogColor;
+    uniform vec3 lightTint;
     uniform float fogNear;
     uniform float fogFar;
     varying vec3 vWorld;
@@ -81,6 +83,7 @@ const swashMat = new THREE.ShaderMaterial({
       float foam = clamp( max( edge * ( 0.85 + 0.15 * lace ), body ) * fade, 0.0, 1.0 ) * smoothstep( -0.15, -0.05, y );
       col = mix( col, vec3( 0.96, 0.98, 1.0 ), foam / max( a + foam * ( 1.0 - a ), 1e-3 ) );
       a = a + foam * ( 1.0 - a );
+      col *= lightTint;
 
       a *= smoothstep( 0.3, 0.7, vBeach );
       if ( a < 0.005 ) discard;

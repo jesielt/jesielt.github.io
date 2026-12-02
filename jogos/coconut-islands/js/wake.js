@@ -19,7 +19,7 @@ const wakeIndex = new Uint16Array((WAKE.points - 1) * 6);
 wakeGeo.setIndex(new THREE.BufferAttribute(wakeIndex, 1));
 
 const wake = new THREE.Mesh(wakeGeo, new THREE.ShaderMaterial({
-  uniforms: { time: oceanUniforms.time },
+  uniforms: { time: oceanUniforms.time, lightTint: SKY_UNIFORMS.lightTint },
   transparent: true,
   depthWrite: false,
   vertexShader: `
@@ -40,6 +40,7 @@ const wake = new THREE.Mesh(wakeGeo, new THREE.ShaderMaterial({
   fragmentShader: `
     #include <logdepthbuf_pars_fragment>
     uniform float time;
+    uniform vec3 lightTint;
     varying float vAlpha;
     varying float vSide;
     varying vec2 vWorld;
@@ -56,7 +57,7 @@ const wake = new THREE.Mesh(wakeGeo, new THREE.ShaderMaterial({
       float edge = 1.0 - smoothstep( 0.55, 1.0, abs( vSide ) + ( n - 0.5 ) * 0.5 );
       float a = vAlpha * edge * smoothstep( 0.25, 0.6, n + vAlpha * 0.3 );
       if ( a < 0.01 ) discard;
-      gl_FragColor = vec4( 0.94, 0.98, 1.0, a );
+      gl_FragColor = vec4( vec3( 0.94, 0.98, 1.0 ) * lightTint, a );
     }`,
 }));
 wake.frustumCulled = false;

@@ -43,7 +43,7 @@ const surfMats = [];
 function surfMistMaterial(L) {
   const f = v => v.toFixed(3);
   return new THREE.ShaderMaterial({
-    uniforms: { surfTime: oceanUniforms.time, scale: pointScale },
+    uniforms: { surfTime: oceanUniforms.time, scale: pointScale, lightTint: SKY_UNIFORMS.lightTint },
     transparent: true,
     depthWrite: false,
     vertexShader: `
@@ -70,13 +70,14 @@ function surfMistMaterial(L) {
       }`,
     fragmentShader: `
       #include <logdepthbuf_pars_fragment>
+      uniform vec3 lightTint;
       varying float vAlpha;
       void main() {
         #include <logdepthbuf_fragment>
         float d = length( gl_PointCoord - 0.5 ) * 2.0;
         float a = vAlpha * exp( -d * d * 2.2 ) * ( 1.0 - smoothstep( 0.8, 1.0, d ) );
         if ( a < 0.004 ) discard;
-        gl_FragColor = vec4( ${L.color}, a );
+        gl_FragColor = vec4( vec3( ${L.color} ) * lightTint, a );
       }`,
   });
 }

@@ -3,6 +3,7 @@
 const TRAIL = { speed: 9, keep: 1.2, max: 90, step: 0.25, width: 0.16, shrink: 0.025 };
 
 const trailMat = new THREE.ShaderMaterial({
+  uniforms: { lightTint: SKY_UNIFORMS.lightTint },
   transparent: true,
   depthWrite: false,
   side: THREE.DoubleSide,
@@ -18,10 +19,11 @@ const trailMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     #include <logdepthbuf_pars_fragment>
+    uniform vec3 lightTint;
     varying float vAlpha;
     void main() {
       #include <logdepthbuf_fragment>
-      gl_FragColor = vec4( 1.0, 1.0, 1.0, vAlpha );
+      gl_FragColor = vec4( lightTint, vAlpha );
     }`,
 });
 

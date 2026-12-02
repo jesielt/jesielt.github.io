@@ -3,6 +3,7 @@ const clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05); // caps the step after tab switches
+  updateClock(dt);
   updateJetski(dt);
   updatePlayer(dt);
   jetski.group.updateMatrixWorld(true);
@@ -12,6 +13,7 @@ function frame() {
   updateGrass(eye);
   updateCoconuts(dt);
   updateNutTrails(dt);
+  updateDaylight();
   updateSky(eye);
   updateOcean(dt, eye);
   updateClouds(dt, eye);
@@ -23,7 +25,10 @@ function frame() {
   updateSeaSound(dt);
   updateUnderwater(dt, eye);
   updateFish(dt, eye);
+  updateHeadlight();
   updateHud();
+  updateTimeHud(dt);
+  updateGlare(dt, eye);
   renderer.render(scene, camera);
 }
 

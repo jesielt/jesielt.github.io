@@ -7,8 +7,10 @@ const uw = {
   top: new THREE.Color(CONFIG.underwater.fogTop),
   deep: new THREE.Color(CONFIG.underwater.fogDeep),
   fog: new THREE.Color(),
-  airColor: new THREE.Color(CONFIG.colors.horizon),
+  dim: new THREE.Color(),
 };
+
+const _uwWhite = new THREE.Color(1, 1, 1);
 
 function setSubmerged(on) {
   uw.on = on;
@@ -21,9 +23,9 @@ function setSubmerged(on) {
   oceanUniforms.fogNear.value = scene.fog.near;
   oceanUniforms.fogFar.value = scene.fog.far;
   if (!on) {
-    scene.fog.color.copy(uw.airColor);
+    scene.fog.color.copy(daylight.fog);
     scene.background = null;
-    oceanUniforms.fogColor.value.copy(uw.airColor).convertLinearToSRGB();
+    oceanUniforms.fogColor.value.copy(daylight.fog).convertLinearToSRGB();
   }
   if (audio) {
     const t = audio.ctx.currentTime;
@@ -37,6 +39,7 @@ function updateUnderwater(dt, eye) {
   if (under !== uw.on) setSubmerged(under);
   if (under) {
     uw.fog.copy(uw.top).lerp(uw.deep, Math.min(1, -eye.y / CONFIG.underwater.fogDeepAt));
+    uw.fog.multiply(uw.dim.copy(daylight.tint).lerp(_uwWhite, 0.12)); // darker at dusk and night
     scene.fog.color.copy(uw.fog);
     scene.background = uw.fog;
     oceanUniforms.fogColor.value.copy(uw.fog).convertLinearToSRGB();

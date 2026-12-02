@@ -176,7 +176,16 @@ const CONFIG = {
   },
   fogNear: 400,
   fogFar: 3500,
-  sunDir: [0.35, 0.5, -0.8],
+  time: {
+    start: 8,             // h on a new game
+    sunrise: 6,           // h
+    sunset: 18,
+    dayMinutes: 14,       // real minutes from sunrise to sunset
+    nightMinutes: 6,      // real minutes from sunset to sunrise
+    duskNotice: 17.5,     // h, tent reminder
+    debugRate: 60,        // clock speed factor while T is held
+    sunPeak: 1.15,        // rad, noon sun elevation; the arc leans to -z
+  },
 };
 
 // Hex -> Color holding raw sRGB values, for shaders that write gl_FragColor directly.

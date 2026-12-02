@@ -19,8 +19,10 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const SUN_DIR = new THREE.Vector3(...CONFIG.sunDir).normalize();
-scene.add(new THREE.HemisphereLight(0xcfeaff, 0x1a6f9a, 1.4));
+// Updated each frame by daylight.js.
+const SUN_DIR = sunDirAt(gameTime.hour, new THREE.Vector3());
+const skyLight = new THREE.HemisphereLight(0xcfeaff, 0x1a6f9a, 1.4);
+scene.add(skyLight);
 const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
 sunLight.position.copy(SUN_DIR).multiplyScalar(100);
 scene.add(sunLight);
