@@ -16,6 +16,7 @@ const PARTS = [
   'rng',    // WORLD_SEED, hashes, PRNG, value noise
   'islands', // seeded islands and giants: shape, relief, shore, streaming
   'terrain', // island terrain and shallows meshes
+  'ground', // height of the drawn terrain, for feet and coconuts
   'chunks', // instanced props in culling tiles
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores

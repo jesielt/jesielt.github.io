@@ -18,8 +18,8 @@ function disembark(dir) {
   const W = CONFIG.walk, p = jetski.group.position;
   const fx = -Math.sin(dir), fz = -Math.cos(dir);
   let x = p.x + fx * 1.8, z = p.z + fz * 1.8;
-  for (let i = 0; i < 20 && groundHeight(x, z) < -W.wadeMax * 0.5; i++) { x += fx * 0.5; z += fz * 0.5; }
-  player.pos.set(x, groundHeight(x, z), z);
+  for (let i = 0; i < 20 && surfaceHeight(x, z) < -W.wadeMax * 0.5; i++) { x += fx * 0.5; z += fz * 0.5; }
+  player.pos.set(x, surfaceHeight(x, z), z);
   player.vel.set(0, 0, 0);
   player.vy = 0;
   player.onFoot = true;
@@ -36,7 +36,7 @@ function board() {
   let best = Infinity, dir = jetski.heading;
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2, x = p.x + Math.cos(a) * 12, z = p.z + Math.sin(a) * 12;
-    const g = groundHeight(x, z);
+    const g = surfaceHeight(x, z);
     if (g < best) { best = g; dir = Math.atan2(-Math.cos(a), -Math.sin(a)); }
   }
   jetski.heading = dir;
@@ -56,10 +56,15 @@ function nearJetski() {
 }
 
 keyActions.KeyE = () => { if (player.onFoot && nearJetski()) board(); };
+// Jumps from the ground or shallow water; vy = 0 marks the feet on the ground.
+keyActions.Space = () => {
+  const p = player.pos;
+  if (player.onFoot && player.vy === 0 && surfaceHeight(p.x, p.z) > -0.4) player.vy = CONFIG.walk.jump;
+};
 
 // Ground the feet may move onto from height `from`, or null where the slope or the sea blocks.
 function stepGround(x, z, from, dist) {
-  const W = CONFIG.walk, g = groundHeight(x, z);
+  const W = CONFIG.walk, g = surfaceHeight(x, z);
   if (g < -W.wadeMax) return null;
   if (g - from > W.maxSlope * dist + 0.02) return null;
   return g;
@@ -85,7 +90,7 @@ function updatePlayer(dt) {
   const sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
   _pf.set(-sy * fwd + cy * side, 0, -cy * fwd - sy * side);
   if (_pf.lengthSq() > 1) _pf.normalize();
-  const ground = groundHeight(p.x, p.z);
+  const ground = surfaceHeight(p.x, p.z);
   const wade = ground < 0 ? 1 - 0.55 * Math.min(1, -ground / W.wadeMax) : 1; // water slows the stride
   const top = (held('dash') ? W.run : W.speed) * wade;
   player.vel.x = smoothTo(player.vel.x, _pf.x * top, W.accel, dt);
@@ -112,7 +117,7 @@ function updatePlayer(dt) {
   }
 
   // Feet follow slopes up and down; a drop steeper than the slope limit falls under gravity.
-  const g = groundHeight(p.x, p.z);
+  const g = surfaceHeight(p.x, p.z);
   if (player.vy === 0 && p.y - g <= W.maxSlope * len + 0.05) {
     p.y = g;
   } else {
@@ -128,3 +133,26 @@ function updatePlayer(dt) {
   player.head.rotation.set(0, look.yaw, 0);
   camera.rotation.set(look.pitch, 0, 0);
 }
+
+// Starts on foot on the beach of the spawn giant nearest the origin, the jet ski beached beside it.
+function spawnOnBeach() {
+  const isl = giants.get(FORCED_GIANT.join(','));
+  if (!isl) return;
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < 720; i++) {
+    const th = (i / 720) * Math.PI * 2;
+    if (tabAt(isl.bTab, th) < 0.9) continue;
+    const r = tabAt(isl.rTab, th), x = isl.cx + Math.cos(th) * r, z = isl.cz + Math.sin(th) * r;
+    const d = Math.hypot(x, z);
+    if (d < bestD) { bestD = d; best = th; }
+  }
+  if (best === null) return;
+  const c = Math.cos(best), s = Math.sin(best);
+  let r = tabAt(isl.rTab, best);
+  while (surfaceHeight(isl.cx + c * r, isl.cz + s * r) > -0.15 && r < isl.maxR + 200) r += 0.25;
+  jetski.group.position.set(isl.cx + c * r, 0, isl.cz + s * r);
+  jetski.heading = Math.atan2(c, s); // nose toward the island centre
+  updateIslands(jetski.group.position, true);
+  disembark(jetski.heading);
+}
+

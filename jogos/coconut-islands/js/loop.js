@@ -22,5 +22,6 @@ function frame() {
 
 if (!TOUCH) {
   updateIslands(jetski.group.position, true);
+  spawnOnBeach();
   frame();
 }

@@ -28,6 +28,7 @@ const HELP_ROWS = [
   'onFoot',
   [['W', 'A', 'S', 'D'], 'walk'],
   [['Shift'], 'run'],
+  [[t('space')], 'jump'],
   [['E'], 'board'],
   'general',
   [[t('mouse')], 'look'],

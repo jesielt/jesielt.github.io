@@ -24,8 +24,9 @@ const CONFIG = {
   },
   walk: {
     eyeHeight: 1.65,      // m above the feet
-    speed: 1.9,           // m/s
-    run: 5.2,             // m/s, Shift
+    speed: 3.2,           // m/s
+    run: 7.5,             // m/s, Shift
+    jump: 4.6,            // m/s upward (~1.1 m)
     accel: 10,            // 1/s, velocity easing
     slowSlope: 0.6,       // rise per metre (~31°) where climbing starts to slow down
     maxSlope: 1.4,        // rise per metre (~54°); steeper ground blocks the step uphill
@@ -38,8 +39,8 @@ const CONFIG = {
     pitchMax: 1.45,
   },
   coconut: {
-    radius: 0.1,          // m, semi-axes of the ellipsoid: radius × radius × length
-    length: 0.135,
+    radius: 0.21,         // m, semi-axes of the ellipsoid: radius × radius × length (green nut ~42 × 54 cm)
+    length: 0.27,
     perTree: [0.3, 0.3, 0.22, 0.18], // chance of 0..3 nuts under an adult coconut tree
     kick: 2.1,            // velocity gained per m/s of approach
     kickLift: 0.35,

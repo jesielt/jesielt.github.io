@@ -5,6 +5,8 @@ const TREE_KINDS = ['coconut', 'palm'];
 const TREE_STAGES = ['sprout', 'young', 'adult']; // ~2 m, ~4–6 m, ~8–12 m
 const TREE_VARIANTS = 4; // coconut variants are sorted by bend: 0 straightest, 3 most bent
 
+// Dark band at the top of each trunk segment, readable from a distance: [height m, colour].
+const TRUNK_RING = { coconut: [0.14, '#4e3f2f'], palm: [0.12, '#5f574c'] };
 const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
 let treeProtos = null; // [kind][stage][variant] -> BufferGeometry
 
@@ -97,8 +99,8 @@ function buildTreeProto(kind, stage, variant) {
     : 0.03 * rng();
   const r0 = coco ? 0.13 + 0.012 * H : 0.15 + 0.016 * H;
 
-  // Trunk centreline bends toward +x; segments of ~0.6 m (coconut) or ~1.2 m (palm).
-  const segs = Math.max(2, Math.round(H / (coco ? 0.6 : 1.2)));
+  // Trunk centreline bends toward +x; segments of ~0.6 m (coconut) or ~0.55 m (palm).
+  const segs = Math.max(2, Math.round(H / (coco ? 0.6 : 0.55)));
   const pts = [], tans = [];
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
@@ -106,23 +108,29 @@ function buildTreeProto(kind, stage, variant) {
     tans.push(V(bend * 1.7 * Math.pow(Math.max(t, 0.01), 0.7), 1, 0).normalize());
   }
   const radius = t => r0 * (1 + 0.7 * Math.pow(1 - t, 8)) * (1 - 0.3 * t);
-  const sides = 6, barkA = coco ? '#8a7356' : '#b7ae9d', barkB = coco ? '#6f5c45' : '#a9a08f';
+  const sides = 6, barkA = coco ? '#9a8262' : '#b7ae9d', barkB = coco ? '#8a7356' : '#a39a8a';
   const shaft = coco ? 1 : 0.86; // palm crownshaft starts here
+  // Annulated: each segment narrows upward, leaving a step at the next leaf scar. Coconut rings
+  // are deep and rough; palm rings are fine lines on an otherwise smooth trunk.
+  const [flare, neck] = coco ? [1.08, 0.9] : [1.02, 0.975];
   for (let i = 0; i < segs; i++) {
     const t0 = i / segs, t1 = (i + 1) / segs;
-    if (coco) {
-      // Annulated: each segment narrows upward, leaving a step at the next leaf scar.
-      const lo = trunkRing(pts[i], tans[i], radius(t0) * 1.08, sides, 0);
-      const hi = trunkRing(pts[i + 1], tans[i + 1], radius(t1) * 0.9, sides, 0);
-      band(m, lo, hi, tint(i % 2 ? barkA : barkB, rng, 0.05));
-      if (i < segs - 1) {
-        const next = trunkRing(pts[i + 1], tans[i + 1], radius(t1) * 1.08, sides, 0);
-        band(m, hi, next, tint(barkB, rng, 0.05));
-      }
+    const green = t0 >= shaft;
+    const lo = trunkRing(pts[i], tans[i], radius(t0) * flare, sides, 0);
+    const hi = trunkRing(pts[i + 1], tans[i + 1], radius(t1) * neck, sides, 0);
+    if (!green && stage > 0) {
+      const [ringH, ringColor] = TRUNK_RING[coco ? 'coconut' : 'palm'];
+      const f = 1 - Math.min(0.4, ringH / (H / segs));
+      const pm = pts[i].clone().lerp(pts[i + 1], f), tm = tans[i].clone().lerp(tans[i + 1], f).normalize();
+      const mid = trunkRing(pm, tm, radius(t0 + (t1 - t0) * f) * (flare + (neck - flare) * f), sides, 0);
+      band(m, lo, mid, tint(coco && i % 2 ? barkB : barkA, rng, 0.03));
+      band(m, mid, hi, tint(ringColor, rng, 0.04));
     } else {
-      const lo = trunkRing(pts[i], tans[i], radius(t0), sides, 0);
-      const hi = trunkRing(pts[i + 1], tans[i + 1], radius(t1), sides, 0);
-      band(m, lo, hi, tint(t0 >= shaft ? '#7f9c55' : barkA, rng, 0.04));
+      band(m, lo, hi, tint(green ? '#7f9c55' : i % 2 ? barkA : barkB, rng, 0.05));
+    }
+    if (i < segs - 1) {
+      const next = trunkRing(pts[i + 1], tans[i + 1], radius(t1) * flare, sides, 0);
+      band(m, hi, next, tint(green ? '#6f8a4a' : barkB, rng, 0.05));
     }
   }
   if (!coco && stage > 0) {
@@ -135,15 +143,17 @@ function buildTreeProto(kind, stage, variant) {
 
   // Crown.
   const crown = pts[segs].clone().addScaledVector(tans[segs], coco ? 0.1 : 0.25);
-  const count = coco ? [4, 7, 10][stage] + Math.floor(rng() * 3) : [5, 9, 13][stage] + Math.floor(rng() * 4);
-  const len = (coco ? [1.5, 3, 4.6] : [1.4, 2.8, 4.2])[stage] * (0.9 + 0.2 * rng());
-  const green = coco ? '#4f8f2e' : '#5fa23a';
+  // Coconut: few long, narrow fronds hanging in a deep arch, yellow-green. Palm: more, shorter,
+  // broader fronds held stiff and high, darker green.
+  const count = coco ? [4, 7, 10][stage] + Math.floor(rng() * 3) : [6, 10, 14][stage] + Math.floor(rng() * 4);
+  const len = (coco ? [1.6, 3.4, 5.6] : [1.2, 2.3, 3.3])[stage] * (0.9 + 0.2 * rng());
+  const green = coco ? '#5e9b38' : '#3c7a33';
   const spin = rng() * Math.PI * 2;
   for (let j = 0; j < count; j++) {
     const az = spin + (j / count) * Math.PI * 2 + (rng() - 0.5) * 0.4;
-    const rise = (stage === 0 ? 1.15 : coco ? 0.65 : 0.45) + (rng() - 0.5) * 0.4;
-    const droop = (coco ? 2.1 : 1.3) * (0.8 + 0.4 * rng()) * (stage === 0 ? 0.7 : 1);
-    frond(m, crown, az, len, rise, droop, len * (coco ? 0.2 : 0.24), tint(green, rng, 0.12), rng);
+    const rise = (stage === 0 ? 1.15 : coco ? 0.55 : 0.8) + (rng() - 0.5) * 0.4;
+    const droop = (coco ? 2.4 : 1.0) * (0.8 + 0.4 * rng()) * (stage === 0 ? 0.7 : 1);
+    frond(m, crown, az, len, rise, droop, len * (coco ? 0.15 : 0.27), tint(green, rng, 0.12), rng);
   }
   if (coco && stage === 2 && rng() < 0.8) {
     // Dead frond hanging along the trunk.

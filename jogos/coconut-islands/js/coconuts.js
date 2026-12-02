@@ -3,21 +3,48 @@
 // end bumps and veers, and the nut drifts toward rolling on its side.
 // State lives on isl.coconuts and survives the island being unloaded while its cell stays registered.
 const NUT_AXIS = new THREE.Vector3(0, 0, 1); // long axis, local
-const nutMat = new THREE.MeshLambertMaterial({ flatShading: true });
+// Vertex colours: white takes the per-nut tint; faces marked `raw` keep their own colour (the stem scar).
+const nutMat = new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true });
+nutMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float raw;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz = mix(vColor.xyz, color.xyz, raw);');
+};
 let nutGeo = null;
 const awakeNuts = new Set();
 
 function ensureNutGeo() {
   if (nutGeo) return;
   const C = CONFIG.coconut;
-  const g = new THREE.IcosahedronGeometry(1, 1);
+  const g = new THREE.SphereGeometry(1, 10, 7);
+  g.rotateX(Math.PI / 2); // poles on the long axis (z); +z is the stem end
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const z = p.getZ(i), taper = z > 0 ? 1 - 0.22 * z * z : 1; // one end narrower
+    const z = p.getZ(i), taper = z > 0 ? 1 - 0.12 * z * z : 1; // stem end slightly narrower
     p.setXYZ(i, p.getX(i) * C.radius * taper, p.getY(i) * C.radius * taper, z * C.length);
   }
-  g.computeVertexNormals();
-  nutGeo = g;
+  // Stem end: a straw-coloured calyx of alternating light and dark sepals, ringed by a darker band.
+  const f = g.toNonIndexed(), fp = f.attributes.position, n = fp.count;
+  const col = new Float32Array(n * 3), raw = new Float32Array(n);
+  const straw = new THREE.Color('#cdb274'), husk = new THREE.Color('#7b5c30');
+  for (let t = 0; t < n; t += 3) {
+    let cx = 0, cy = 0, cz = 0;
+    for (let k = 0; k < 3; k++) { cx += fp.getX(t + k); cy += fp.getY(t + k); cz += fp.getZ(t + k); }
+    const h = cz / 3 / C.length, seg = Math.floor((Math.atan2(cy, cx) / (Math.PI * 2) + 1) * 10) % 2;
+    let c = null, r = 0, shade = 1;
+    if (h > 0.88) { c = seg ? straw : husk; r = 1; } // calyx
+    else if (h > 0.6) shade = 0.78; // band around it
+    for (let k = 0; k < 3; k++) {
+      const i = t + k;
+      if (c) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      else col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = shade;
+      raw[i] = r;
+    }
+  }
+  f.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  f.setAttribute('raw', new THREE.BufferAttribute(raw, 1));
+  f.computeVertexNormals();
+  nutGeo = f;
 }
 
 // Height of the centre above flat ground for a nut whose long axis has vertical component u.
@@ -28,7 +55,7 @@ function nutSupport(u) {
 
 const _nm = new THREE.Matrix4(), _nq = new THREE.Quaternion(), _ns = new THREE.Vector3(1, 1, 1);
 const _nl = new THREE.Vector3(), _na = new THREE.Vector3(), _nd = new THREE.Vector3();
-const NUT_COLORS = ['#7a5a33', '#6b4c2b', '#8d6a3c', '#6f8a2e', '#5f7a2a'];
+const NUT_COLORS = ['#6f9a2e', '#7da637', '#5f8c2a', '#86a83c', '#6f8a2e', '#8d6a3c', '#7a5a33']; // mostly green, some dry
 
 function seedCoconuts(isl) {
   const C = CONFIG.coconut;
@@ -48,7 +75,7 @@ function seedCoconuts(isl) {
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rng() * Math.PI * 2, 0));
       const c = new THREE.Color(NUT_COLORS[Math.floor(rng() * NUT_COLORS.length)]).multiplyScalar(0.9 + 0.2 * rng());
       isl.coconuts.push({
-        isl, pos: new THREE.Vector3(x, Math.max(0, groundHeight(x, z)) + C.radius, z), vel: new THREE.Vector3(),
+        isl, pos: new THREE.Vector3(x, Math.max(0, surfaceHeight(x, z)) + C.radius, z), vel: new THREE.Vector3(),
         q, c, mesh: null, idx: 0, key: '', heard: 0, floating: false,
       });
     }
@@ -97,7 +124,7 @@ function buildIslandCoconuts(isl) {
 function placeNut(n) {
   _nl.copy(NUT_AXIS).applyQuaternion(n.q);
   if (!n.floating) {
-    const g = groundHeight(n.pos.x, n.pos.z), h = g + nutSupport(_nl.y);
+    const g = surfaceHeight(n.pos.x, n.pos.z), h = g + nutSupport(_nl.y);
     if (n.pos.y < h) n.pos.y = h;
   }
   _nm.compose(n.pos, n.q, _ns);
@@ -144,7 +171,7 @@ function kickNuts(list, bx, bz, by, radius, vx, vz) {
 function stepNut(n, dt) {
   const C = CONFIG.coconut, p = n.pos, v = n.vel;
   _nl.copy(NUT_AXIS).applyQuaternion(n.q);
-  const g = groundHeight(p.x, p.z);
+  const g = surfaceHeight(p.x, p.z);
 
   if (g + nutSupport(_nl.y) < 0.02 && p.y < 0.1) {
     // Floats low in the water and drifts to a stop.
@@ -160,14 +187,14 @@ function stepNut(n, dt) {
     n.floating = false;
     v.y -= CONFIG.walk.gravity * dt;
     p.addScaledVector(v, dt);
-    const gn = groundHeight(p.x, p.z), h = gn + nutSupport(_nl.y);
+    const gn = surfaceHeight(p.x, p.z), h = gn + nutSupport(_nl.y);
     if (p.y <= h) {
       p.y = h;
       if (v.y < -2) { nutThud(n, -v.y * 0.5); v.y = -v.y * 0.25; } else v.y = Math.max(0, v.y);
       // Downhill pull and rolling loss; sand and grass both drag.
       const e = 0.5;
-      const gx = (groundHeight(p.x + e, p.z) - groundHeight(p.x - e, p.z)) / (2 * e);
-      const gz = (groundHeight(p.x, p.z + e) - groundHeight(p.x, p.z - e)) / (2 * e);
+      const gx = (surfaceHeight(p.x + e, p.z) - surfaceHeight(p.x - e, p.z)) / (2 * e);
+      const gz = (surfaceHeight(p.x, p.z + e) - surfaceHeight(p.x, p.z - e)) / (2 * e);
       const k = 0.7 * CONFIG.walk.gravity / (1 + gx * gx + gz * gz);
       v.x -= gx * k * dt;
       v.z -= gz * k * dt;
@@ -210,8 +237,8 @@ function stepNut(n, dt) {
   n.slow = vh < 0.2 && Math.abs(v.y) < 0.3 ? (n.slow || 0) + dt : 0;
   if (n.slow > 0) {
     const e = 0.5;
-    const slope = Math.hypot(groundHeight(p.x + e, p.z) - groundHeight(p.x - e, p.z),
-      groundHeight(p.x, p.z + e) - groundHeight(p.x, p.z - e)) / (2 * e);
+    const slope = Math.hypot(surfaceHeight(p.x + e, p.z) - surfaceHeight(p.x - e, p.z),
+      surfaceHeight(p.x, p.z + e) - surfaceHeight(p.x, p.z - e)) / (2 * e);
     if (n.slow > 2 || (vh < 0.06 && (n.floating || slope < 0.3))) {
       n.slow = 0;
       v.set(0, 0, 0);

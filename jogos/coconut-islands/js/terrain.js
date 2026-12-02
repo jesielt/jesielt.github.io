@@ -111,6 +111,8 @@ function buildTerrain(isl) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
+  isl.terrainPos = pos; // triangle soup for surfaceHeight
+  isl.terrainGrid = null;
   return new THREE.Mesh(geo, terrainMat);
 }
 

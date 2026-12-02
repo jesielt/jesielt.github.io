@@ -346,6 +346,8 @@ function disposeIsland(isl) {
   });
   isl.group = null;
   isl.tiles = [];
+  isl.terrainPos = null;
+  isl.terrainGrid = null;
   isl.rocks = null;
   isl.rockBins = null;
   isl.surfEdges = null;
