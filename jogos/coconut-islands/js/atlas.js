@@ -32,9 +32,9 @@ function sightIsland(isl) {
   };
 }
 
-// "?" until named; the fixed word follows the language, the name stays as typed.
+// "?" until named; the name shows as typed.
 function islandLabel(entry) {
-  return entry.name ? t('islandName').replace('{name}', () => entry.name) : '?';
+  return entry.name || '?';
 }
 
 function updateAtlas(dt, eye) {

@@ -56,9 +56,10 @@ const HELP_ROWS = [
   [[], 'healthHint'],
   [['F'], 'toggleHelp'],
 ];
+// One section per group, laid out in two columns.
 hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'
-  ? `<dt class="group">${t(row)}</dt>`
-  : `<dt>${row[0].map(k => `<kbd>${k}</kbd>`).join('')}</dt><dd>${t(row[1])}</dd>`).join('');
+  ? `</dl></section><section><h3>${t(row)}</h3><dl>`
+  : `<dt>${row[0].map(k => `<kbd>${k}</kbd>`).join('')}</dt><dd>${t(row[1])}</dd>`).join('').slice('</dl></section>'.length) + '</dl></section>';
 
 function toggleHelp() {
   hud.help.hidden = !hud.help.hidden;
@@ -94,7 +95,7 @@ function currentPrompt() {
   if (nearJetski()) return ['E', 'boardPrompt'];
   if (aimedNut()) return [MOUSE_LEFT, 'drinkPrompt'];
   if (canSleep()) return ['Z', 'sleepPrompt'];
-  if (canPlantFlag()) return ['B', 'plantFlagPrompt'];
+  if (flagPromptShown()) return ['B', 'plantFlagPrompt'];
   if (nearTent()) return ['C', 'packTentPrompt'];
   if (!camp.tent && !isDaytime(gameTime.hour) && !player.swimming) return ['C', 'pitchTentPrompt'];
   return null;

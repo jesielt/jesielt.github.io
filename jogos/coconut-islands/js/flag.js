@@ -1,10 +1,11 @@
-// Default flag planted on a beach (one per island); model, sand check and the B key.
+// Default flag planted on an island (one per island); model, ground check, prompt and the B key.
 const FLAG = {
   pole: 2.8,         // m above the sand
   sink: 0.3,         // m below it
   cloth: [1.1, 0.7], // m, width × height
   ahead: 0.9,        // m in front of the feet
   waveDist: 150,     // m; farther cloths stay still
+  hintTime: 4,       // s the prompt stays up
 };
 const flagMeshes = []; // { group, cloth, base: Float32Array, phase }
 
@@ -29,19 +30,33 @@ function addFlagMesh(x, y, z) {
   return entry;
 }
 
-// On foot and standing on the sand of a beach of a landable island.
-function onBeachSand() {
+// On foot, on the ground and out of the water on any island, islets included.
+function onIslandGround() {
   if (!player.onFoot || player.swimming || player.vy !== 0) return false;
-  const p = player.pos, isl = islandAt(p.x, p.z);
-  if (!isl || isl.mini) return false;
-  probeIsland(isl, p.x, p.z);
-  return probe.b > 0.5 && probe.s > -1 && probe.s < probe.e && surfaceHeight(p.x, p.z) > -0.1;
+  const p = player.pos;
+  return !!islandAt(p.x, p.z) && surfaceHeight(p.x, p.z) > -0.1;
 }
 
 function canPlantFlag() {
-  if (ui.modal || !onBeachSand()) return false;
+  if (ui.modal || !onIslandGround()) return false;
   const e = atlasEntry(islandAt(player.pos.x, player.pos.z));
   return !e || !e.flag;
+}
+
+// The prompt shows once per island, for a few seconds.
+const flagHint = { seen: new Set(), left: 0 };
+
+function flagPromptShown() {
+  return flagHint.left > 0 && canPlantFlag();
+}
+
+function updateFlagHint(dt) {
+  flagHint.left -= dt;
+  if (!canPlantFlag()) return;
+  const id = islandId(islandAt(player.pos.x, player.pos.z));
+  if (flagHint.seen.has(id)) return;
+  flagHint.seen.add(id);
+  flagHint.left = FLAG.hintTime;
 }
 
 function plantFlag() {
@@ -59,12 +74,13 @@ keyActions.KeyB = () => {
   if (canPlantFlag()) plantFlag();
   else if (player.onFoot && !player.swimming) {
     const isl = islandAt(player.pos.x, player.pos.z), e = isl && atlasEntry(isl);
-    showNotice(t(e && e.flag ? 'flagAlready' : 'flagOnlySand'));
+    showNotice(t(e && e.flag ? 'flagAlready' : 'flagOnlyLand'));
   }
 };
 
 // Cloth flutter: a travelling wave growing toward the free edge.
 function updateFlags(dt, eye) {
+  updateFlagHint(dt);
   const time = oceanUniforms.time.value;
   for (const f of flagMeshes) {
     if (f.group.position.distanceTo(eye) > FLAG.waveDist) continue;

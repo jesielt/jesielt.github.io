@@ -81,11 +81,12 @@ kbd {
   backdrop-filter: blur(4px);
 }
 .help h2 { margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.04em; }
+.help-cols { columns: 2; column-gap: 28px; }
+.help section { break-inside: avoid; margin-bottom: 12px; }
+.help h3 { margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
 .help dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; align-items: center; }
 .help dt { display: flex; gap: 4px; flex-wrap: wrap; }
 .help dd { margin: 0; font-size: 0.92rem; }
-.help dt.group { grid-column: 1 / -1; margin-top: 6px; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
-.help dt.group:first-child { margin-top: 0; }
 
 .prompt {
   position: fixed; left: 50%; bottom: 22%;

@@ -10,12 +10,7 @@ const naming = {
   isl: null, entry: null, t: 0,
 };
 naming.input.maxLength = NAMING.maxLength;
-{
-  const [pre, post] = t('islandName').split('{name}');
-  document.getElementById('namingTitle').textContent = t('nameYourIsland');
-  document.getElementById('namingPre').textContent = pre.trim();
-  document.getElementById('namingPost').textContent = post.trim();
-}
+document.getElementById('namingTitle').textContent = t('nameYourIsland');
 
 const _nEye = new THREE.Vector3(), _nLook = new THREE.Vector3(), _nOrb = new THREE.Vector3(), _nAt = new THREE.Vector3();
 

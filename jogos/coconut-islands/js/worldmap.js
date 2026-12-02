@@ -35,7 +35,7 @@ keyActions.Tab = openWorldMap;
 function drawWorldMap() {
   if (ui.modal !== 'map') return;
   const cv = worldmap.canvas, [w, h] = fitCanvas(cv);
-  worldmap.boxes = drawChart(cv.getContext('2d'), w, h, worldmap.view, 28);
+  worldmap.boxes = drawChart(cv.getContext('2d'), w, h, worldmap.view, 40);
 }
 
 const wmCanvas = worldmap.canvas;

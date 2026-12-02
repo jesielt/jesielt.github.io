@@ -42,7 +42,7 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Bem maiores que as do Namek: a exploração a pé precisa durar. Tamanhos, formatos e espaçamento próprios, sem reaproveitar os valores do Namek.
 - Formas, relevo e vegetação derivados da seed, com coerência de arquipélago caribenho.
 - Orla dividida em três tipos, em trechos alternados:
-  - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca e onde se finca bandeira. Sem limite de tamanho.
+  - **Praia:** trecho só de areia, com largura mínima de 2 m (variável). Único lugar onde se desembarca. Sem limite de tamanho.
   - **Paredão (falésia):** borda de pedra, de 0,5 m a ~20 m. Não dá para parar. Espuma com volume e som de onda quando o mar bate.
   - **Arbusto:** barranco de terra com arbustos. Não dá para parar.
   - Um trecho contínuo de paredão ou de arbusto não passa de 30% do contorno da ilha, para não formar paredões infinitos.
@@ -71,9 +71,10 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Som surdo e abafado, em vez do som de vidro das esferas.
 
 ## Bandeira
-- Fincada apenas na areia da praia.
+- Fincada em qualquer ponto de terra firme da ilha, mini ilhas incluídas.
+- O aviso para fincar aparece uma vez por ilha, por ~4 s.
 - Ao fincar: a câmera gira em volta da ilha e abre a caixa de nome.
-- Caixa de nome: "Nomeie sua ilha: Ilha [____]" / "Name your island: [____] Island". A palavra fixa vem do idioma e o campo aceita no máximo 20 caracteres.
+- Caixa de nome: "Nomeie sua ilha: [____]" / "Name your island: [____]". Sem palavra fixa ("Ilha"/"Island"): quem quiser escreve. O campo aceita no máximo 20 caracteres.
 - O nome passa a ser o nome oficial da ilha.
 - Bandeira padrão até existir o editor de bandeira.
 
@@ -88,8 +89,8 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 
 ## Caderno de explorador
 - Escrito pelo jogador. O jogo só cria a entrada ao fincar a bandeira:
-  "Dia N — descoberta a Ilha [nome]. Notas sobre a ilha:" (N = dia contado no jogo)
-- Em inglês: "Day N — discovered [name] Island. Notes on the island:"
+  "Dia N — descoberta: [nome]. Notas sobre a ilha:" (N = dia contado no jogo)
+- Em inglês: "Day N — discovered [name]. Notes on the island:"
 - O jogador clica na entrada e escreve, até 500 caracteres.
 - O texto do cabeçalho segue o idioma atual. O nome e as notas ficam como foram escritos.
 
