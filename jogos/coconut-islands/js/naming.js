@@ -69,6 +69,7 @@ naming.input.addEventListener('keydown', e => {
   if (!name) return;
   naming.entry.name = name;
   addJournalEntry(naming.entry.id);
+  saveSoon();
   naming.box.hidden = true;
   setModal(null);
   naming.input.blur();

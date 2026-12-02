@@ -16,6 +16,12 @@ function islandId(isl) {
   return isl.giant ? `g${isl.ix - 0x40000},${isl.iz - 0x40000}` : `i${isl.ix},${isl.iz}`;
 }
 
+// Inverse of islandId; null where the seed puts no island.
+function islandById(id) {
+  const [a, b] = id.slice(1).split(',').map(Number);
+  return id[0] === 'g' ? giantAt(a, b) : islandDesc(a, b);
+}
+
 function atlasEntry(isl) {
   return atlas.islands[islandId(isl)] || null;
 }

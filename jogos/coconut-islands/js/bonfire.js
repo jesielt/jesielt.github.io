@@ -1,7 +1,7 @@
 // Campfire lit beside the pitched tent; put out when the tent is packed, removed once the player is far.
 // `camp.fires` is plain data, ready for the save.
 const BONFIRE = {
-  side: [2.9, 1.4], // m from the tent centre: to its right, toward the door
+  side: [-1.2, 4.6], // m from the tent centre: 3 m out from the door (+z), a little to the left seen from outside
   forget: 150,      // m from the player at which a cold fire is removed
   light: 12,        // point light intensity at night, cd
   range: 16,        // m

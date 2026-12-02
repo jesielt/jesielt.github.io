@@ -53,7 +53,10 @@
   </button>
 
   <button class="spice" id="spiceButton" type="button" aria-label="spice things up (G)">
-    <span class="chili" aria-hidden="true">🌶️</span>
+    <svg class="flame" viewBox="0 0 48 64" aria-hidden="true">
+      <path fill="#ec6f59" d="M30 0C17 8 9 18 10 28C8 26 7 23 6.5 20C2 26 0 35 0 45C1 56 12 64 24 64C37 64 48 55 48 43C48 34 46 27 43.5 21.5C43 27 42 32 40 36C37 28 32 22 29.5 14C28.5 9 28.5 4 30 0Z"/>
+      <path fill="#f8cd5f" d="M22.5 27C17 31 15 40 17.5 48C15.5 46.5 14 44 13.5 42C11.5 45 11 48.5 11 52C11.5 58.5 17 63 24 63C31 63 37 58 37 51.5C37 49 36.5 47 35.5 45C35 48.5 34 51 32.5 53C32 44 23 39 22.5 27Z"/>
+    </svg>
     <kbd>G</kbd>
   </button>
 
@@ -68,6 +71,7 @@
   <div class="help" id="help" role="dialog" aria-labelledby="helpTitle" hidden>
     <h2 id="helpTitle"></h2>
     <div class="help-cols" id="helpList"></div>
+    <button class="help-exit" id="helpExit" type="button"></button>
   </div>
 
   <button class="journal-button" id="journalButton" type="button" aria-label="journal (J)">
@@ -93,6 +97,21 @@
   </div>
 
   <div class="blackout" id="blackout" aria-hidden="true"></div>
+
+  <div class="title" id="title" hidden>
+    <h1 id="titleName"></h1>
+    <p class="title-died" id="titleDied" hidden></p>
+    <div class="title-buttons">
+      <button id="titleContinue" type="button" hidden></button>
+      <button id="titleNew" type="button"></button>
+    </div>
+    <label class="title-seed"><span id="titleSeedLabel"></span><input id="titleSeed" type="text" autocomplete="off" spellcheck="false"></label>
+    <div class="title-lang" role="group" aria-label="language">
+      <button type="button" data-lang="pt">PT</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <p class="title-credit"><span id="titleDev"></span> <a href="https://github.com/jesielt" target="_blank" rel="noopener">Jesiel Ternero</a> · <span id="titleVersion"></span></p>
+  </div>
 
   <div class="touch-notice" aria-live="polite"><p>Coconut Islands</p><p id="touchText"></p></div>
 

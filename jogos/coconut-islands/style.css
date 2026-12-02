@@ -62,8 +62,8 @@ kbd {
   border: 1.5px solid currentColor; border-radius: 50%;
   font-weight: 700; font-size: 0.7rem;
 }
-.spice .chili { height: 18px; font-size: 0.85rem; line-height: 18px; filter: grayscale(1) brightness(1.6); opacity: 0.85; }
-.spice.on .chili { filter: none; opacity: 1; }
+.spice .flame { width: 14px; height: 18px; opacity: 0.8; }
+.spice.on .flame { opacity: 1; filter: drop-shadow(0 0 4px #ff8a3c); }
 .spice.on kbd { background: #ff3b30; border-color: #ff8a80; }
 .help-button.on .q { background: #fff; color: #0b6a9e; }
 .mute { top: 18px; right: 98px; width: 28px; height: 28px; }
@@ -299,3 +299,44 @@ body.touch .journal-button, body[data-modal="map"] .journal-button { display: no
 .journal-nav button:disabled { opacity: 0.35; cursor: default; }
 .blackout { position: fixed; inset: 0; display: grid; place-items: center; background: #000; opacity: 0; pointer-events: none; }
 .blackout p { margin: 0; font-size: 1.3rem; opacity: 0.85; }
+
+/* Title screen, over everything until the world is loaded. */
+.title {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  padding-bottom: 5vh;
+  /* Backdrop: seed 12345, beach of the spawn giant at 16:48 (img/title.jpg, 1920×1080). */
+  background: linear-gradient(rgba(10, 60, 110, 0.35), rgba(10, 60, 110, 0.05) 45%, rgba(10, 60, 110, 0.35)), url(img/title.jpg) center 55% / cover, #4a8fd6;
+  text-align: center;
+}
+.title[hidden] { display: none; }
+.title.live { background: linear-gradient(rgba(10, 60, 110, 0.35), rgba(10, 60, 110, 0.05) 45%, rgba(10, 60, 110, 0.35)); }
+body.backdrop > :not(#screen):not(.title):not(.mute) { display: none; }
+body.backdrop .mute { z-index: 60; }
+.title-credit { margin: 6px 0 0; font-size: 0.78rem; opacity: 0.8; }
+.title-credit a { color: inherit; font-weight: 600; }
+.title h1 { margin: 0 0 auto; padding-top: 10vh; font-family: Caveat, cursive; font-size: clamp(3rem, 9vw, 6rem); text-shadow: 0 3px 10px rgba(0, 40, 70, 0.45); }
+.title-died { margin: 0; padding: 0.4em 1em; border-radius: 8px; background: rgba(120, 20, 10, 0.45); }
+.title-buttons { display: flex; flex-direction: column; gap: 10px; min-width: 260px; }
+.title-buttons button, .title-lang button, .help-exit {
+  font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px;
+  background: rgba(6, 60, 100, 0.55);
+}
+.title-buttons button { padding: 0.7em 1.6em; font-size: 1.1rem; font-weight: 600; }
+.title-buttons button:hover, .title-lang button:hover, .help-exit:hover { background: rgba(6, 60, 100, 0.85); }
+.title-seed { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; opacity: 0.6; }
+.title-seed:focus-within, .title-seed:hover { opacity: 1; }
+.title-seed input {
+  width: 9.5em; padding: 2px 6px;
+  font: inherit; color: inherit; text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: rgba(0, 30, 60, 0.3);
+}
+.title-lang { display: flex; gap: 6px; }
+.title-lang button { padding: 0.2em 0.8em; font-size: 0.8rem; opacity: 0.6; }
+.title-lang button.on { opacity: 1; background: #fff; color: #0b6a9e; }
+.title.loading button, .title.loading input { pointer-events: none; }
+.title.loading .title-seed, .title.loading .title-lang { visibility: hidden; }
+body.touch .title { display: none; }
+
+.help-exit { display: block; margin: 4px auto 0; padding: 0.35em 1.2em; font-size: 0.85rem; }

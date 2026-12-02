@@ -5,6 +5,7 @@ const TENT = {
   ahead: 3.2,     // m from the feet to the tent centre
   maxStep: 0.45,  // m, height spread allowed under the floor
   near: 4,        // m from the centre (about 3 m from the walls) to sleep or pack it
+  leave: 250,     // m from the centre at which a forgotten tent packs itself
 };
 const camp = { tent: null }; // { x, y, z, yaw, low }
 let tentMesh = null;
@@ -59,6 +60,7 @@ function toggleTent() {
     camp.tent = null;
     placeTentMesh();
     putOutFire();
+    saveSoon();
     return showNotice(t('tentPacked'));
   }
   const spot = tentSpot();
@@ -67,7 +69,20 @@ function toggleTent() {
   camp.tent = spot;
   placeTentMesh();
   lightFireBy(spot);
+  saveSoon();
   showNotice(t('tentPitched'));
 }
 
 keyActions.KeyC = toggleTent;
+
+// Packs a tent left behind, so it is never stranded on a distant island.
+function updateTent() {
+  const c = camp.tent;
+  if (!c || rest.phase) return;
+  const p = player.onFoot ? player.pos : jetski.group.position;
+  if (Math.hypot(p.x - c.x, p.z - c.z) < TENT.leave) return;
+  camp.tent = null;
+  placeTentMesh();
+  putOutFire();
+  showNotice(t('tentBack'));
+}

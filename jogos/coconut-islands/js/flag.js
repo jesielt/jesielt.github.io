@@ -67,6 +67,7 @@ function plantFlag() {
   entry.flag = { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2) };
   entry.day = gameTime.day;
   addFlagMesh(x, y, z);
+  saveSoon();
   startNaming(isl, entry);
 }
 

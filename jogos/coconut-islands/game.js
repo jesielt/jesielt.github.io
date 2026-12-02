@@ -6,10 +6,12 @@ const VERSION = '1.0.0-alpha';
 console.log(`Coconut Islands v${VERSION}`);
 
 // Plain scripts sharing globals, loaded in order: at load time a part may only use
-// earlier parts; inside functions it may use any.
+// earlier parts; inside functions it may use any. Parts after 'title' wait for its choice.
 const PARTS = [
   'config', // GAME_TITLE, tunable sizes, speeds and colours
   'i18n',   // pt/en strings
+  'savefile', // localStorage slot, versioned format
+  'title',  // title screen: language, Continue / New game, seed
   'clock',  // game day and hour, sun path
   'scene',  // renderer, scene, camera, lights
   'sky',    // sky dome, sun, shared sky GLSL
@@ -63,16 +65,30 @@ const PARTS = [
   'chart',  // top-down drawing shared by the minimap and the map
   'minimap', // corner minimap
   'worldmap', // full map: pan, zoom, journal hook
+  'save',   // collect / restore, autosave, death, back to the title
   'loop',   // main loop (always last)
 ];
 
-import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(THREE => {
-  window.THREE = THREE;
-  for (const name of PARTS) {
+// Resolves once the last of `names` has run.
+function loadParts(names) {
+  return new Promise(done => names.forEach((name, i) => {
     const s = document.createElement('script');
     s.src = `js/${name}.js?v=${VERSION}`;
     s.async = false;
-    s.onerror = () => console.error(`Coconut Islands: failed to load js/${name}.js`);
+    const last = i === names.length - 1;
+    s.onerror = () => {
+      console.error(`Coconut Islands: failed to load js/${name}.js`);
+      if (last) done();
+    };
+    if (last) s.onload = done;
     document.body.appendChild(s);
-  }
+  }));
+}
+
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(async THREE => {
+  window.THREE = THREE;
+  const split = PARTS.indexOf('title') + 1;
+  await loadParts(PARTS.slice(0, split));
+  await titleChoice;
+  loadParts(PARTS.slice(split));
 });

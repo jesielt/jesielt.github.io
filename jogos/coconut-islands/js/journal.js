@@ -163,6 +163,7 @@ function onJournalInput(e, ta) {
   e.notes = ta.value.slice(0, JOURNAL.maxNotes);
   ta.classList.toggle('pending', journalPending(e));
   refreshJournalAlert();
+  saveSoon();
   const h = ta.style.height;
   fitNotes(ta);
   if (ta.style.height !== h) renderJournal({ id: e.id, at: ta.selectionStart });

@@ -32,16 +32,17 @@ function frame() {
   updateHud();
   updateTimeHud(dt);
   updateRest(dt);
+  updateTent();
   updateBonfires();
   updateHealthHud();
   updateGlare(dt, eye);
   updateMinimap(dt);
+  updateSave(dt);
   drawWorldMap();
   renderer.render(scene, camera);
 }
 
 if (!TOUCH) {
-  updateIslands(jetski.group.position, true);
-  spawnOnBeach();
+  startGame();
   frame();
 }

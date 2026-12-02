@@ -54,6 +54,7 @@ const STRINGS = {
     packTentPrompt: 'Desmontar a barraca',
     tentPitched: 'Barraca armada.',
     tentPacked: 'Barraca desmontada.',
+    tentBack: 'Você se afastou e a barraca foi desmontada. Ela está de novo com você.',
     tentNoRoom: 'Não há lugar plano e seco aqui para a barraca.',
     sleep: 'Dormir (perto da barraca, à noite)',
     sleepPrompt: 'Dormir',
@@ -65,6 +66,16 @@ const STRINGS = {
     journalEmpty: 'Nenhuma entrada ainda. Finque uma bandeira numa ilha para começar.',
     journalEntry: 'Dia {day} — Descobriu a ilha {name}',
     journalNotes: 'Notas:',
+    continueGame: 'Continuar',
+    newGame: 'Novo jogo',
+    newGameConfirm: 'Apagar o jogo salvo e começar outro?',
+    seed: 'Seed',
+    seedHint: 'Mesma seed, mesmo mundo. Dá para colar uma.',
+    loading: 'Gerando o mundo…',
+    died: 'Você morreu. Um novo jogo começa no Dia 1.',
+    youDied: 'Você morreu.',
+    backToTitle: 'Salvar e voltar à tela inicial',
+    devBy: 'Em desenvolvimento por',
   },
   en: {
     clickToStart: 'Click to start',
@@ -121,6 +132,7 @@ const STRINGS = {
     packTentPrompt: 'Pack the tent',
     tentPitched: 'Tent pitched.',
     tentPacked: 'Tent packed.',
+    tentBack: 'You walked away, so the tent was packed. It is back with you.',
     tentNoRoom: 'No flat, dry spot here for the tent.',
     sleep: 'Sleep (near the tent, at night)',
     sleepPrompt: 'Sleep',
@@ -132,14 +144,30 @@ const STRINGS = {
     journalEmpty: 'No entries yet. Plant a flag on an island to begin.',
     journalEntry: 'Day {day} — Discovered the island {name}',
     journalNotes: 'Notes:',
+    continueGame: 'Continue',
+    newGame: 'New game',
+    newGameConfirm: 'Delete the saved game and start another?',
+    seed: 'Seed',
+    seedHint: 'Same seed, same world. You can paste one.',
+    loading: 'Generating the world…',
+    died: 'You died. A new game starts on Day 1.',
+    youDied: 'You died.',
+    backToTitle: 'Save and go back to the title screen',
+    devBy: 'In development by',
   },
 };
 
-// Chosen on the title screen later; until then, saved choice or browser language.
+// Saved choice from the title screen, else the browser language.
 let LANG = (() => {
   try { const s = localStorage.getItem('coconut.lang'); if (s in STRINGS) return s; } catch (e) { /* ignored */ }
   return /^pt/i.test(navigator.language) ? 'pt' : 'en';
 })();
+
+function setLang(lang) {
+  LANG = lang;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  try { localStorage.setItem('coconut.lang', lang); } catch (e) { /* ignored */ }
+}
 
 function t(key) {
   return STRINGS[LANG][key] ?? STRINGS.en[key] ?? key;

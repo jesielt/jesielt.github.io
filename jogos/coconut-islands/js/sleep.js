@@ -27,6 +27,7 @@ function updateRest(dt) {
     if (t0 < R.fadeOut && rest.t >= R.fadeOut) {
       advanceClock((R.wakeHour - gameTime.hour + 24) % 24);
       addHealth(VITALS.sleep);
+      saveSoon();
     }
     if (rest.t >= R.fadeOut + R.hold + R.fadeIn) {
       rest.t = -1;
