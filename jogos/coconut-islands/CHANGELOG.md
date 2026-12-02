@@ -46,4 +46,5 @@ First build: open sea, jet ski, islands, vegetation and walking on land.
 - Leash: a white cord from the ankle to the jet ski's stern while swimming, sagging and floating on the surface. Not shown on land. No length limit yet.
 - "Spice things up" (G, or the chili button beside the help button, red while on): ×10 speeds and jump height on the jet ski, on foot and swimming; the speed readout turns red. Listed in the help.
 - Help button: smaller "?" above the F key.
+- Kicks test contact along the body's path each frame, so a fast run (G) no longer passes through a coconut without touching it. Rolling coconuts move to the lookup tile under them as they go, so they can be kicked again right away.
 - A coconut kicked faster than 9 m/s leaves a white trail, tapering and fading toward the tail, that shrinks away once the nut slows down.

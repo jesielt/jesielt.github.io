@@ -148,15 +148,19 @@ function wakeNut(n) {
 }
 
 // Body pushing nuts: the walker or the jet ski hull.
-function kickNuts(list, bx, bz, by, radius, vx, vz) {
-  const C = CONFIG.coconut;
+// Contact is tested along the body's path this frame (from px, pz), so fast runs cannot skip a nut.
+function kickNuts(list, px, pz, bx, bz, by, radius, vx, vz) {
+  const C = CONFIG.coconut, sx = bx - px, sz = bz - pz, len2 = sx * sx + sz * sz;
   for (const n of list) {
     if (n.pos.y > by + 1.2 || n.pos.y < by - 0.6) continue;
-    const dx = n.pos.x - bx, dz = n.pos.z - bz, d = Math.hypot(dx, dz), min = radius + C.radius;
+    const u = len2 > 1e-8 ? Math.max(0, Math.min(1, ((n.pos.x - px) * sx + (n.pos.z - pz) * sz) / len2)) : 1;
+    const cx = px + sx * u, cz = pz + sz * u;
+    const dx = n.pos.x - cx, dz = n.pos.z - cz, d = Math.hypot(dx, dz), min = radius + C.radius;
     if (d >= min) continue;
-    const nx = dx / (d || 1), nz = dz / (d || 1);
-    n.pos.x = bx + nx * min;
-    n.pos.z = bz + nz * min;
+    const lv = Math.hypot(vx, vz);
+    const nx = d > 1e-4 ? dx / d : (lv > 1e-4 ? vx / lv : 1), nz = d > 1e-4 ? dz / d : (lv > 1e-4 ? vz / lv : 0);
+    n.pos.x = cx + nx * min;
+    n.pos.z = cz + nz * min;
     const approach = (vx - n.vel.x) * nx + (vz - n.vel.z) * nz;
     if (approach > 0) {
       n.vel.x += nx * approach * C.kick;
@@ -246,10 +250,11 @@ function stepNut(n, dt) {
       awakeNuts.delete(n);
     }
   }
+  rehomeNut(n);
   placeNut(n);
 }
 
-// Lays the long axis flat and moves the nut to the lookup tile where it stopped.
+// Lays the long axis flat.
 function settleNut(n) {
   _nl.copy(NUT_AXIS).applyQuaternion(n.q);
   if (Math.abs(_nl.y) > 0.02) {
@@ -258,10 +263,16 @@ function settleNut(n) {
     _nq.setFromUnitVectors(_nl, _na.normalize());
     n.q.premultiply(_nq);
   }
+  rehomeNut(n);
+}
+
+// Moves the nut to the lookup tile under it, so kicks find it wherever it rolled.
+function rehomeNut(n) {
   const key = nutKey(n.pos.x, n.pos.z), grid = n.isl.nutGrid;
   if (key === n.key || !grid) return;
   const old = grid.get(n.key);
-  if (old) old.splice(old.indexOf(n), 1);
+  const i = old ? old.indexOf(n) : -1;
+  if (i >= 0) old.splice(i, 1);
   if (!grid.has(key)) grid.set(key, []);
   grid.get(key).push(n);
   n.key = key;
@@ -293,18 +304,17 @@ function separateNuts(list) {
 }
 
 const _near = [];
+const _kickFrom = { x: NaN, z: NaN, foot: false }; // body position last frame
 function updateCoconuts(dt) {
   const C = CONFIG.coconut;
   _near.length = 0;
-  if (player.onFoot) {
-    const p = player.pos;
-    nutsNear(islandAt(p.x, p.z), p.x, p.z, _near);
-    kickNuts(_near, p.x, p.z, p.y, C.kickRadius, player.vel.x, player.vel.z);
-  } else {
-    const p = jetski.group.position;
-    nutsNear(islandAt(p.x, p.z), p.x, p.z, _near);
-    kickNuts(_near, p.x, p.z, p.y, 0.9, jetski.vel.x, jetski.vel.z);
-  }
+  const foot = player.onFoot, p = foot ? player.pos : jetski.group.position;
+  // A jump (teleport, boarding) restarts the path.
+  if (foot !== _kickFrom.foot || !(Math.hypot(p.x - _kickFrom.x, p.z - _kickFrom.z) < 30)) { _kickFrom.x = p.x; _kickFrom.z = p.z; }
+  nutsNear(islandAt(p.x, p.z), p.x, p.z, _near);
+  if (foot) kickNuts(_near, _kickFrom.x, _kickFrom.z, p.x, p.z, p.y, C.kickRadius, player.vel.x, player.vel.z);
+  else kickNuts(_near, _kickFrom.x, _kickFrom.z, p.x, p.z, p.y, 0.9, jetski.vel.x, jetski.vel.z);
+  _kickFrom.x = p.x; _kickFrom.z = p.z; _kickFrom.foot = foot;
   for (const n of awakeNuts) {
     if (!n.mesh || !n.isl.group) { awakeNuts.delete(n); continue; }
     if (!_near.includes(n)) _near.push(n);
