@@ -25,10 +25,8 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Tempo, sono e vida
 - Ciclo de dia e noite. A contagem de dias começa no Dia 1.
 - Sol visível no céu. Olhar para o sol por mais de 2 s ofusca a vista por alguns instantes.
-- Ao anoitecer, o jogo recomenda armar a barraca e dormir.
+- Depois do pôr do sol, um aviso diz que dá para dormir na barraca para recuperar vida.
 - Dormir na barraca passa a noite e avança um dia.
-- Sem dormir: os olhos começam a fechar, com telas pretas cada vez mais longas, cerca de 5 vezes, até apagar de vez. O jogador acorda numa ilha qualquer com metade da vida.
-- Barra de vida: por enquanto, só para o dano por falta de sono.
 
 ## Jet ski
 - Pilotado em primeira pessoa.
@@ -79,8 +77,9 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Bandeira padrão até existir o editor de bandeira.
 
 ## Barraca
-- Montar e desmontar barraca, como no Rising Conquest (`rising-conquest/js/camp.js`).
-- Função: dormir e passar a noite.
+- Barraca moderna de domo (corpo laranja, sobreteto amarelo, varetas, piso cinza, estacas e cordas no chão). Montar e desmontar com C.
+- Fogueira acesa ao lado ao montar; apaga ao desmontar e some quando o jogador se afasta.
+- Função: dormir e passar a noite (Z num raio de 3 m da barraca, à noite).
 
 ## Mapa e minimapa
 - Ilha avistada aparece como "?". Depois da bandeira, aparece com o nome dado.
@@ -89,8 +88,9 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 
 ## Caderno de explorador
 - Escrito pelo jogador. O jogo só cria a entrada ao fincar a bandeira:
-  "Dia N — descoberta: [nome]. Notas sobre a ilha:" (N = dia contado no jogo)
-- Em inglês: "Day N — discovered [name]. Notes on the island:"
+  "Dia N — Descobriu a ilha [nome]" e, embaixo, "Notas: ..." (N = dia contado no jogo)
+- Em inglês: "Day N — Discovered the island [name]" / "Notes: ..."
+- Visual de caderno aberto, de tamanho fixo: capa de couro, páginas amarelas pautadas; as entradas correm pelas páginas e setas viram a página. Ícone no canto com "!" quando há entrada sem notas; a caixa vazia fica em destaque.
 - O jogador clica na entrada e escreve, até 500 caracteres.
 - O texto do cabeçalho segue o idioma atual. O nome e as notas ficam como foram escritos.
 
@@ -114,8 +114,6 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Regras de tempo e vida
 - Dia de ~20 min reais; noite mais curta que o dia.
 - Barraca: armada em qualquer parte da ilha.
-- A partir da meia-noite do jogo, uma piscada por minuto real; na quinta, desmaio.
-- Desmaio: acorda na ilha mais próxima, com metade da vida.
 - Vida a zero: morte. Novo jogo a partir do Dia 1.
 - Recuperação: água de coco +5% cada; noite dormida +10%.
 - Beber: com o cursor sobre um coco, aparece "Beba" e o botão do mouse correspondente.

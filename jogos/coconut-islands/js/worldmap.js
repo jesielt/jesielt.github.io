@@ -1,9 +1,11 @@
-// Full map on Tab: drag to pan, wheel to zoom, click an island name for its journal entry.
+// Full map on M: drag to pan, wheel to zoom, click an island name for its journal entry.
 const WORLDMAP = {
   scale: 0.06,      // px/m when opened
   minScale: 0.005,
   maxScale: 1,
   clickSlop: 4,     // px of movement still taken as a click
+  font: 40,         // px, giant island names at the opening zoom
+  fontZoom: 0.6,    // name size grows as (zoom ratio)^fontZoom
 };
 const worldmap = {
   box: document.getElementById('worldmap'),
@@ -19,7 +21,7 @@ function openWorldMap() {
   worldmap.view.x = p.x;
   worldmap.view.z = p.z;
   worldmap.box.hidden = false;
-  setModal('map', code => { if (code === 'Tab' || code === 'Escape') closeWorldMap(); });
+  setModal('map', code => { if (code === 'KeyM' || code === 'Escape') closeWorldMap(); });
   if (document.pointerLockElement) document.exitPointerLock();
 }
 
@@ -30,12 +32,14 @@ function closeWorldMap() {
   lockMouse();
 }
 
-keyActions.Tab = openWorldMap;
+keyActions.KeyM = openWorldMap;
 
 function drawWorldMap() {
   if (ui.modal !== 'map') return;
   const cv = worldmap.canvas, [w, h] = fitCanvas(cv);
-  worldmap.boxes = drawChart(cv.getContext('2d'), w, h, worldmap.view, 40);
+  // Names grow with the zoom, slower than the land.
+  const font = WORLDMAP.font * Math.max(0.6, Math.pow(worldmap.view.scale / WORLDMAP.scale, WORLDMAP.fontZoom));
+  worldmap.boxes = drawChart(cv.getContext('2d'), w, h, worldmap.view, font);
 }
 
 const wmCanvas = worldmap.canvas;

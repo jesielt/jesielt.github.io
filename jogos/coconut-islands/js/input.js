@@ -13,6 +13,7 @@ const ui = { modal: null, onKey: null };
 
 function setModal(name, onKey = null) {
   ui.modal = name;
+  document.body.dataset.modal = name || '';
   ui.onKey = onKey;
   keysDown.clear();
   refreshStartPrompt();
@@ -31,6 +32,8 @@ function held(action) {
 window.addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
   if (e.code === 'Tab') e.preventDefault();
+  // A letter that opens a text box must not type itself into it.
+  if (e.code.startsWith('Key') && !e.ctrlKey && !e.metaKey && (ui.modal || keyActions[e.code])) e.preventDefault();
   if (ui.modal) {
     if (ui.onKey && !e.repeat) ui.onKey(e.code);
     return;

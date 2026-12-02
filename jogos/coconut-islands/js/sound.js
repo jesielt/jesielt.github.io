@@ -169,7 +169,6 @@ function toggleMute() {
   applySound();
   if (typeof refreshMuteIcon === 'function') refreshMuteIcon();
 }
-keyActions.KeyM = toggleMute;
 ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, startSound, { passive: true }));
 window.addEventListener('blur', applySound);
 window.addEventListener('focus', applySound);

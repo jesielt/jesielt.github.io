@@ -20,7 +20,3 @@ function updateHealthHud() {
   healthHud.bar.classList.toggle('low', vitals.health <= VITALS.low);
 }
 
-// New game from Day 1. Until the save exists, every state lives in memory, so a reload resets it all.
-function newGame() {
-  location.reload();
-}

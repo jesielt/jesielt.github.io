@@ -1,4 +1,4 @@
-// Jet ski lamp, lit from dusk to dawn. A spot light for lit materials; the sea shader draws its own beam.
+// Jet ski lamp, lit from dusk to dawn while ridden. A spot light for lit materials; the sea shader draws its own beam.
 const HEADLIGHT = {
   pos: new THREE.Vector3(0, 0.75, -1.35), // jet ski local, at the nose
   aim: new THREE.Vector3(0, -1.2, -20),   // jet ski local target
@@ -16,7 +16,7 @@ jetski.group.add(headlight, headlight.target);
 const _hlP = new THREE.Vector3(), _hlT = new THREE.Vector3();
 
 function updateHeadlight() {
-  const on = Math.min(1, daylight.night * 1.5);
+  const on = jetski.ridden ? Math.min(1, daylight.night * 1.5) : 0;
   headlight.intensity = HEADLIGHT.intensity * on;
   oceanUniforms.lampOn.value = on;
   if (on <= 0) return;

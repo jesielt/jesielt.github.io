@@ -4,6 +4,7 @@ const CHART = {
   land: '#e9d9a6',
   mini: '#b8694a',
   label: '#ffffff',
+  labelScale: { giant: 1, normal: 0.6, mini: 0.45 }, // name size by island kind, of the `font` given
   flag: '#e8452c',
   jetski: '#ffd23f',
   player: '#ffffff',
@@ -47,13 +48,12 @@ function drawArrow(ctx, x, y, heading, size, color) {
 }
 
 // Draws islands, flags, the jet ski and the player. `view` = { x, z, scale (px/m) }.
-// Returns the label boxes [{ id, x0, y0, x1, y1 }] for hit tests.
+// `font` (px) is the name size of giant islands. Returns the label boxes [{ id, x0, y0, x1, y1 }] for hit tests.
 function drawChart(ctx, w, h, view, font) {
   const sx = x => w / 2 + (x - view.x) * view.scale, sy = z => h / 2 + (z - view.z) * view.scale;
   ctx.fillStyle = CHART.sea;
   ctx.fillRect(0, 0, w, h);
   const boxes = [];
-  ctx.font = `700 ${font}px ${CHART_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const e of Object.values(atlas.islands)) {
@@ -80,13 +80,15 @@ function drawChart(ctx, w, h, view, font) {
       ctx.fillRect(fx, fy - 7, 6, 4);
       ctx.fillRect(fx - 0.5, fy - 7, 1.2, 8);
     }
+    const size = Math.round(font * (CHART.labelScale[e.kind] ?? 1));
+    ctx.font = `700 ${size}px ${CHART_FONT}`;
     const label = islandLabel(e), tw = ctx.measureText(label).width;
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(0, 35, 60, 0.75)';
     ctx.strokeText(label, cx, cy);
     ctx.fillStyle = CHART.label;
     ctx.fillText(label, cx, cy);
-    boxes.push({ id: e.id, x0: cx - tw / 2 - 4, y0: cy - font / 2 - 3, x1: cx + tw / 2 + 4, y1: cy + font / 2 + 3 });
+    boxes.push({ id: e.id, x0: cx - tw / 2 - 4, y0: cy - size / 2 - 3, x1: cx + tw / 2 + 4, y1: cy + size / 2 + 3 });
   }
   const j = jetski.group.position;
   if (player.onFoot) drawArrow(ctx, sx(j.x), sy(j.z), jetski.heading, 6, CHART.jetski);

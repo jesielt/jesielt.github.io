@@ -1,4 +1,4 @@
-// Day and hour in a corner; tent reminder at dusk.
+// Day and hour in a corner; sleep reminder after sunset.
 const timeHud = {
   box: document.getElementById('clock'),
   notice: document.getElementById('notice'),
@@ -22,7 +22,7 @@ function updateTimeHud(dt) {
   if (text !== timeHud.shown) timeHud.box.textContent = timeHud.shown = text;
 
   const T = CONFIG.time;
-  if (timeHud.noticeDay !== gameTime.day && gameTime.hour >= T.duskNotice && gameTime.hour < T.sunset + 1) {
+  if (timeHud.noticeDay !== gameTime.day && gameTime.hour >= T.sunset && gameTime.hour < T.sunset + 1) {
     timeHud.noticeDay = gameTime.day;
     showNotice(t('duskNotice'));
   }

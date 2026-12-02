@@ -32,6 +32,7 @@ function frame() {
   updateHud();
   updateTimeHud(dt);
   updateRest(dt);
+  updateBonfires();
   updateHealthHud();
   updateGlare(dt, eye);
   updateMinimap(dt);

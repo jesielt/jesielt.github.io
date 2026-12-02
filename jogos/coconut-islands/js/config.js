@@ -182,7 +182,6 @@ const CONFIG = {
     sunset: 18,
     dayMinutes: 14,       // real minutes from sunrise to sunset
     nightMinutes: 6,      // real minutes from sunset to sunrise
-    duskNotice: 17.5,     // h, tent reminder
     debugRate: 60,        // clock speed factor while T is held
     sunPeak: 1.15,        // rad, noon sun elevation; the arc leans to -z
   },

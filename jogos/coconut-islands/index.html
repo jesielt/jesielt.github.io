@@ -57,7 +57,7 @@
     <kbd>G</kbd>
   </button>
 
-  <button class="mute" id="muteIcon" type="button" aria-label="sound (M)">
+  <button class="mute" id="muteIcon" type="button" aria-label="sound">
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path fill="currentColor" d="M2.2 6h2.4L8 3.2v9.6L4.6 10H2.2z" />
       <path d="M10.2 5.6q1.4 2.4 0 4.8M11.9 4.3q2.4 3.7 0 7.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
@@ -70,19 +70,29 @@
     <div class="help-cols" id="helpList"></div>
   </div>
 
-  <div class="journal" id="journal" role="dialog" aria-labelledby="journalTitle" hidden>
-    <h2 id="journalTitle"></h2>
-    <div class="journal-list" id="journalList"></div>
-    <div class="journal-page" id="journalPage" hidden>
-      <button class="journal-back" id="journalBack" type="button"></button>
-      <p id="journalHeading"></p>
-      <textarea id="journalNotes" spellcheck="false"></textarea>
-      <small id="journalCount"></small>
+  <button class="journal-button" id="journalButton" type="button" aria-label="journal (J)">
+    <kbd>J</kbd>
+    <svg viewBox="0 0 40 32" aria-hidden="true">
+      <rect x="1" y="2" width="38" height="28" rx="3" fill="#6b3a1a"/>
+      <path d="M4 5h15.5v23H4z" fill="#f3df94"/>
+      <path d="M20.5 5H36v23H20.5z" fill="#f7e8a8"/>
+      <path d="M7 10h10M7 14h10M7 18h10M7 22h10M23 10h10M23 14h10M23 18h10M23 22h10" stroke="#b7a06a" stroke-width="0.8"/>
+      <path d="M20 4v24" stroke="#4a2810" stroke-width="1"/>
+      <path d="M26 4v9l1.5-1.6L29 13V4z" fill="#2e9b3e"/>
+    </svg>
+    <span class="journal-alert" id="journalAlert" hidden>!</span>
+  </button>
+
+  <div class="journal" id="journal" role="dialog" aria-label="journal" hidden>
+    <div class="journal-book"><div class="journal-pages" id="journalPages"></div></div>
+    <div class="journal-nav">
+      <button id="journalPrev" type="button" aria-label="previous page">←</button>
+      <span id="journalHint"></span>
+      <button id="journalNext" type="button" aria-label="next page">→</button>
     </div>
-    <p class="journal-hint" id="journalHint"></p>
   </div>
 
-  <div class="blackout" id="blackout" aria-hidden="true"><p id="blackoutText" hidden></p></div>
+  <div class="blackout" id="blackout" aria-hidden="true"></div>
 
   <div class="touch-notice" aria-live="polite"><p>Coconut Islands</p><p id="touchText"></p></div>
 

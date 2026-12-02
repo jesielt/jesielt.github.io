@@ -53,9 +53,10 @@ const PARTS = [
   'timehud', // day and hour corner, dusk notice
   'vitals', // health, its bar, death
   'journal', // explorer's journal
-  'tent',   // pitching and packing the tent
+  'tent',   // pitching and packing the dome tent
+  'bonfire', // campfire beside the tent
   'drink',  // coconut water
-  'sleep',  // sleep, blinks after midnight, fainting
+  'sleep',  // sleep near the tent at night
   'glare',  // dazzle after staring at the sun
   'relief', // shaded relief images of sighted islands
   'chart',  // top-down drawing shared by the minimap and the map
