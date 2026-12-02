@@ -33,6 +33,8 @@ const PARTS = [
   'spray',  // side spray, droplets and mist (ported from Namek)
   'sound',  // engine, foam and surf audio (foam ported from Namek)
   'breeze', // wind on land
+  'shore',  // wave sound on beaches
+  'seasound', // open-sea ambience at low speed
   'hud',    // help panel, prompts, speed, touch notice
   'loop',   // main loop (always last)
 ];

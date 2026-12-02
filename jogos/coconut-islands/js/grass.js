@@ -46,12 +46,10 @@ const grassAt = { x: Infinity, z: Infinity, t: 0 };
 const _gm = new THREE.Matrix4(), _gq = new THREE.Quaternion(), _gp = new THREE.Vector3(), _gs = new THREE.Vector3();
 const _gc = new THREE.Color(), _gUp = new THREE.Vector3(0, 1, 0);
 
-// Grass ground at (x, z): inland of the sand and dry strip, gentle slope, below the rocky peaks.
+// Grass ground at (x, z): any terrain face drawn in green grass (not sand, dry strip, dirt or rock).
 function grassyAt(isl, x, z) {
-  const h = probeIsland(isl, x, z);
-  if (probe.s < probe.e + 4 || h < 0.5 || (isl.mountainH > 0 && h > isl.mountainH * 0.7)) return false;
-  const gx = islandHeight(isl, x + 1, z) - h, gz = islandHeight(isl, x, z + 1) - h;
-  return gx * gx + gz * gz < 0.5;
+  const t = surfaceTri(isl, x, z);
+  return t >= 0 && isl.terrainGrassy[t / 9] === 1 && rockTop(isl, x, z) < surfaceAt.y;
 }
 
 function layOutGrass(ex, ez) {

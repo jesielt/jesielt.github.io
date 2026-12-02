@@ -17,6 +17,8 @@ function frame() {
   updateSpray(dt);
   updateSound(dt);
   updateBreeze(dt);
+  updateShoreSound(dt);
+  updateSeaSound(dt);
   updateHud();
   renderer.render(scene, camera);
 }

@@ -53,7 +53,7 @@ function buildTerrain(isl) {
   }
   put(ci, isl.cx, isl.cz);
 
-  const pos = [], col = [];
+  const pos = [], col = [], grassy = []; // grassy: 1 per green grass face, for the tufts
   const peak = isl.mountainH, C = ISLAND_COLORS;
   let t = 0;
   // Counter-clockwise seen from above: outer, inner, next outer.
@@ -73,6 +73,7 @@ function buildTerrain(isl) {
     else if (b >= 0.5 && s < e + 1.2) base = C.sand;
     else if (h > peak * 0.72 && up < 0.85) base = C.rock;
     else if (s < e + 9) base = C.grassDry;
+    grassy.push(base ? 0 : 1);
     if (base) _col.copy(base);
     else {
       // Grass with volume: darker low, lighter up the slopes, darker again where steep.
@@ -112,6 +113,7 @@ function buildTerrain(isl) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
   isl.terrainPos = pos; // triangle soup for surfaceHeight
+  isl.terrainGrassy = grassy;
   isl.terrainA = A;     // ring vertex count near the shore, for the swash sheet
   isl.terrainGrid = null;
   return new THREE.Mesh(geo, terrainMat);

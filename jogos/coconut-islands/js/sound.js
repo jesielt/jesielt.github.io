@@ -178,9 +178,10 @@ function updateEngine(t) {
   audio.lfo.frequency.setTargetAtTime(hz * 0.25, t, 0.15);
   audio.exhaust.frequency.setTargetAtTime(hz * 4, t, 0.15);
   audio.engineCut.frequency.setTargetAtTime(600 + 1200 * rev + 400 * load, t, 0.15);
-  // Engine off while the jet ski is parked.
-  const on = jetski.ridden ? SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev) : 0;
-  audio.engine.gain.setTargetAtTime(on, t, jetski.ridden ? 0.1 : 0.3);
+  // Engine off while parked or once the jet ski coasts to a stop (~0 km/h) with no throttle or reverse.
+  const running = jetski.ridden && (load > 0 || held('back') || Math.abs(jetski.speed) > 0.15);
+  const on = running ? SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev) : 0;
+  audio.engine.gain.setTargetAtTime(on, t, running ? 0.1 : 0.4);
 }
 
 function updateFoam(dt, t) {
