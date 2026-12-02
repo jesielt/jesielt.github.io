@@ -21,8 +21,8 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => keysDown.delete(e.code));
 window.addEventListener('blur', () => keysDown.clear());
 
-// Head orientation relative to the vehicle.
-const look = { yaw: 0, pitch: 0, idle: 0 };
+// Head orientation: relative to the vehicle when riding, absolute on foot (`free`).
+const look = { yaw: 0, pitch: 0, idle: 0, free: false };
 
 function mouseLocked() {
   return document.pointerLockElement === canvas;
@@ -34,8 +34,9 @@ document.addEventListener('mousemove', e => {
   if (!mouseLocked()) return;
   look.yaw -= e.movementX * CONFIG.lookSensitivity;
   look.pitch -= e.movementY * CONFIG.lookSensitivity;
-  look.yaw = Math.max(-CONFIG.lookYawMax, Math.min(CONFIG.lookYawMax, look.yaw));
-  look.pitch = Math.max(-CONFIG.lookPitchMax, Math.min(CONFIG.lookPitchMax, look.pitch));
+  const pitchMax = look.free ? CONFIG.walk.pitchMax : CONFIG.lookPitchMax;
+  if (!look.free) look.yaw = Math.max(-CONFIG.lookYawMax, Math.min(CONFIG.lookYawMax, look.yaw));
+  look.pitch = Math.max(-pitchMax, Math.min(pitchMax, look.pitch));
   look.idle = 0;
 });
 

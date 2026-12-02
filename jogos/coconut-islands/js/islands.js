@@ -283,9 +283,15 @@ function islandHeight(isl, x, z) {
   return probeIsland(isl, x, z);
 }
 
-// Shore type at the angle of (x, z) from the island centre; for landing (step 3).
+// Shore type at the angle of (x, z) from the island centre.
 function shoreIsBeach(isl, x, z) {
   return tabAt(isl.bTab, Math.atan2(z - isl.cz, x - isl.cx)) > 0.5;
+}
+
+// True off or on a beach run of a landable island.
+function beachAt(x, z) {
+  const isl = islandAt(x, z);
+  return !!isl && !isl.mini && shoreIsBeach(isl, x, z);
 }
 
 // Island whose shallows contain (x, z), or null.
@@ -325,7 +331,8 @@ function buildIsland(isl) {
   // Rocks before the lagoon: the surf starts where they meet the water.
   const rocks = buildIslandRocks(isl);
   const lagoon = buildLagoon(isl); // also samples the rock waterline for the surf
-  g.add(buildTerrain(isl), lagoon, buildIslandTrees(isl), buildIslandBushes(isl), rocks, buildSurfFoam(isl));
+  g.add(buildTerrain(isl), lagoon, buildIslandTrees(isl), buildIslandBushes(isl), rocks, buildSurfFoam(isl),
+    buildIslandCoconuts(isl)); // after the trees: nuts fall under them
   isl.group = g;
   scene.add(g);
 }

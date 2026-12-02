@@ -5,6 +5,8 @@ const hud = {
   helpButton: document.getElementById('helpButton'),
   speed: document.getElementById('speedNum'),
   mute: document.getElementById('muteIcon'),
+  speedBox: document.querySelector('.speed'),
+  prompt: document.getElementById('prompt'),
 };
 
 document.title = GAME_TITLE;
@@ -15,20 +17,29 @@ document.getElementById('touchText').textContent = t('touchSoon');
 document.getElementById('helpTitle').textContent = t('help');
 if (TOUCH) document.body.classList.add('touch');
 
-// [keys, description key]
+// [keys, description key]; a string is a group heading.
 const HELP_ROWS = [
+  'onJetski',
   [['W', '↑'], 'accelerate'],
   [['S', '↓'], 'brake'],
   [['A', 'D', '←', '→'], 'steer'],
   [['Shift'], 'dash'],
+  [[], 'landHint'],
+  'onFoot',
+  [['W', 'A', 'S', 'D'], 'walk'],
+  [['Shift'], 'run'],
+  [['E'], 'board'],
+  'general',
   [[t('mouse')], 'look'],
   [[t('click')], 'lockMouse'],
   [['Esc'], 'releaseMouse'],
   [['M'], 'sound'],
   [['F'], 'toggleHelp'],
 ];
-hud.helpList.innerHTML = HELP_ROWS.map(([keys, desc]) =>
-  `<dt>${keys.map(k => `<kbd>${k}</kbd>`).join('')}</dt><dd>${t(desc)}</dd>`).join('');
+hud.helpList.innerHTML = HELP_ROWS.map(row => typeof row === 'string'
+  ? `<dt class="group">${t(row)}</dt>`
+  : `<dt>${row[0].map(k => `<kbd>${k}</kbd>`).join('')}</dt><dd>${t(row[1])}</dd>`).join('');
+hud.prompt.innerHTML = `<kbd>E</kbd> ${t('boardPrompt')}`;
 
 function toggleHelp() {
   hud.help.hidden = !hud.help.hidden;
@@ -51,6 +62,8 @@ refreshStartPrompt();
 
 let shownSpeed = -1;
 function updateHud() {
+  hud.speedBox.hidden = player.onFoot;
+  hud.prompt.hidden = !(player.onFoot && nearJetski());
   const kmh = Math.round(Math.abs(jetski.speed) * 3.6);
   if (kmh !== shownSpeed) {
     shownSpeed = kmh;

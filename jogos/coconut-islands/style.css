@@ -79,6 +79,19 @@ kbd {
 .help dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; align-items: center; }
 .help dt { display: flex; gap: 4px; flex-wrap: wrap; }
 .help dd { margin: 0; font-size: 0.92rem; }
+.help dt.group { grid-column: 1 / -1; margin-top: 6px; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.help dt.group:first-child { margin-top: 0; }
+
+.prompt {
+  position: fixed; left: 50%; bottom: 22%;
+  transform: translateX(-50%);
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  background: rgba(6, 60, 100, 0.55);
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 40, 70, 0.6);
+}
+.prompt kbd { margin-right: 0.4em; }
 
 .credits {
   position: fixed; left: 14px; bottom: 10px;

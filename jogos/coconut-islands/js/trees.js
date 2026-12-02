@@ -162,7 +162,9 @@ function buildTreeProto(kind, stage, variant) {
       }
     }
   }
-  return m.geometry();
+  const geo = m.geometry();
+  geo.userData.trunkR = stage ? radius(0.05) : 0; // collision radius near the base
+  return geo;
 }
 
 function ensureTreeProtos() {
@@ -181,6 +183,8 @@ function buildIslandTrees(isl) {
   const rng = makeRng(hash3(isl.ix, isl.iz, 0x7ee5 ^ WORLD_SEED));
   const items = [];
   const taken = new Set();
+  isl.trunks = new Map(); // 4 m cell -> [{ x, z, r }]
+  isl.nutSpots = []; // { x, z, ox, oz }: base and seaward lean of adult coconut trees
   const spacing = isl.giant ? T.spacingGiant : T.spacing;
   const attempts = Math.min(isl.giant ? T.maxAttemptsGiant : T.maxAttempts, Math.PI * isl.R * isl.R / spacing);
 
@@ -217,7 +221,23 @@ function buildIslandTrees(isl) {
     _tq.setFromEuler(_te);
     _tm.compose(_tp.set(x, h - 0.15, z), _tq, _ts.set(sc, sc * (0.92 + 0.16 * rng()), sc));
     items.push({ geo, m: _tm.clone(), x, z });
+    if (geo.userData.trunkR) {
+      const key = `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
+      if (!isl.trunks.has(key)) isl.trunks.set(key, []);
+      isl.trunks.get(key).push({ x, z, r: geo.userData.trunkR * sc });
+    }
+    if (coco && stage === 2) isl.nutSpots.push({ x, z, ox: Math.cos(yaw), oz: -Math.sin(yaw), lean: variant / 3 });
   }
 
   return chunkedInstances(isl, items, T.tile, T.drawDist, treeMat);
+}
+
+// Calls fn(trunk) for trunks of isl within ~4 m of (x, z).
+function forTrunksNear(isl, x, z, fn) {
+  if (!isl || !isl.trunks) return;
+  const cx = Math.floor(x / 4), cz = Math.floor(z / 4);
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    const list = isl.trunks.get(`${cx + dx},${cz + dz}`);
+    if (list) for (const t of list) fn(t);
+  }
 }

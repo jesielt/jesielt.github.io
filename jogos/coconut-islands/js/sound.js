@@ -171,14 +171,16 @@ document.addEventListener('visibilitychange', applySound);
 
 function updateEngine(t) {
   const j = CONFIG.jetski;
-  const load = held('forward') ? 1 : 0;
+  const load = jetski.ridden && held('forward') ? 1 : 0;
   const rev = Math.min(1.2, Math.abs(jetski.speed) / j.speedMax * 0.8 + load * 0.25);
   const hz = SOUND.engineHzIdle + (SOUND.engineHzMax - SOUND.engineHzIdle) * rev;
   for (const { o, ratio } of audio.oscs) o.frequency.setTargetAtTime(hz * ratio, t, 0.15);
   audio.lfo.frequency.setTargetAtTime(hz * 0.25, t, 0.15);
   audio.exhaust.frequency.setTargetAtTime(hz * 4, t, 0.15);
   audio.engineCut.frequency.setTargetAtTime(600 + 1200 * rev + 400 * load, t, 0.15);
-  audio.engine.gain.setTargetAtTime(SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev), t, 0.1);
+  // Engine off while the jet ski is parked.
+  const on = jetski.ridden ? SOUND.engineIdle + (SOUND.engineMax - SOUND.engineIdle) * Math.min(1, rev) : 0;
+  audio.engine.gain.setTargetAtTime(on, t, jetski.ridden ? 0.1 : 0.3);
 }
 
 function updateFoam(dt, t) {
@@ -224,7 +226,7 @@ function updateSound(dt) {
 }
 
 function updateSurfSound(t) {
-  const p = jetski.group.position;
+  const p = eyePosition();
   const [level, bright] = surfLevel(p.x, p.z, oceanUniforms.time.value);
   audio.surf.gain.setTargetAtTime(level * SOUND.surf, t, 0.06);
   audio.surfBand.frequency.setTargetAtTime(280 + 520 * bright, t, 0.08);

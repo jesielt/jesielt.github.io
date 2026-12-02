@@ -1,0 +1,130 @@
+// On foot: walking over the terrain, landing on beaches and boarding the jet ski.
+// look.yaw / look.pitch are absolute while on foot.
+const player = {
+  onFoot: false,
+  pos: new THREE.Vector3(), // feet
+  vel: new THREE.Vector3(), // horizontal, m/s
+  vy: 0,
+  head: new THREE.Object3D(),
+  step: 0,                  // walk cycle phase, for the head bob
+};
+player.head.rotation.order = 'YXZ';
+scene.add(player.head);
+
+const _pf = new THREE.Vector3(), _pr = new THREE.Vector3();
+
+// Steps along `dir` (heading angle) from the jet ski to the first ground shallow enough to stand on.
+function disembark(dir) {
+  const W = CONFIG.walk, p = jetski.group.position;
+  const fx = -Math.sin(dir), fz = -Math.cos(dir);
+  let x = p.x + fx * 1.8, z = p.z + fz * 1.8;
+  for (let i = 0; i < 20 && groundHeight(x, z) < -W.wadeMax * 0.5; i++) { x += fx * 0.5; z += fz * 0.5; }
+  player.pos.set(x, groundHeight(x, z), z);
+  player.vel.set(0, 0, 0);
+  player.vy = 0;
+  player.onFoot = true;
+  jetski.ridden = false;
+  look.yaw = dir + look.yaw;
+  look.free = true;
+  player.head.add(camera);
+  camera.rotation.set(look.pitch, 0, 0);
+}
+
+// Boards facing the deepest water nearby, so the jet ski heads out to sea.
+function board() {
+  const p = jetski.group.position;
+  let best = Infinity, dir = jetski.heading;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2, x = p.x + Math.cos(a) * 12, z = p.z + Math.sin(a) * 12;
+    const g = groundHeight(x, z);
+    if (g < best) { best = g; dir = Math.atan2(-Math.cos(a), -Math.sin(a)); }
+  }
+  jetski.heading = dir;
+  jetski.speed = 0;
+  jetski.vel.set(0, 0, 0);
+  jetski.ridden = true;
+  player.onFoot = false;
+  look.free = false;
+  look.yaw = 0;
+  look.pitch = 0;
+  jetski.head.add(camera);
+}
+
+function nearJetski() {
+  const p = jetski.group.position;
+  return Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < CONFIG.walk.boardDist;
+}
+
+keyActions.KeyE = () => { if (player.onFoot && nearJetski()) board(); };
+
+// Ground the feet may move onto from height `from`, or null where the slope or the sea blocks.
+function stepGround(x, z, from, dist) {
+  const W = CONFIG.walk, g = groundHeight(x, z);
+  if (g < -W.wadeMax) return null;
+  if (g - from > W.maxSlope * dist + 0.02) return null;
+  return g;
+}
+
+function pushOffTrunks(x, z, out) {
+  const r = CONFIG.walk.radius;
+  out.set(x, 0, z);
+  forTrunksNear(islandAt(x, z), x, z, t => {
+    const dx = out.x - t.x, dz = out.z - t.z, d = Math.hypot(dx, dz), min = t.r + r;
+    if (d < min && d > 1e-4) { out.x = t.x + dx / d * min; out.z = t.z + dz / d * min; }
+  });
+  return out;
+}
+
+function updatePlayer(dt) {
+  if (!player.onFoot) return;
+  const W = CONFIG.walk, p = player.pos;
+  updateLook(dt, false);
+
+  const fwd = (held('forward') ? 1 : 0) - (held('back') ? 1 : 0);
+  const side = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
+  const sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
+  _pf.set(-sy * fwd + cy * side, 0, -cy * fwd - sy * side);
+  if (_pf.lengthSq() > 1) _pf.normalize();
+  const ground = groundHeight(p.x, p.z);
+  const wade = ground < 0 ? 1 - 0.55 * Math.min(1, -ground / W.wadeMax) : 1; // water slows the stride
+  const top = (held('dash') ? W.run : W.speed) * wade;
+  player.vel.x = smoothTo(player.vel.x, _pf.x * top, W.accel, dt);
+  player.vel.z = smoothTo(player.vel.z, _pf.z * top, W.accel, dt);
+
+  // Moves the full step, else slides along one axis.
+  const mx = player.vel.x * dt, mz = player.vel.z * dt, len = Math.hypot(mx, mz);
+  if (len > 1e-5) {
+    for (const [tx, tz] of [[mx, mz], [mx, 0], [0, mz]]) {
+      const l = Math.hypot(tx, tz);
+      if (l < 1e-6) continue;
+      const sg = stepGround(p.x + tx, p.z + tz, p.y, l);
+      if (sg === null) continue;
+      // Steep climbs shorten the stride.
+      const grade = (sg - p.y) / l;
+      const f = grade <= W.slowSlope ? 1
+        : 1 - (1 - W.steepSpeed) * Math.min(1, (grade - W.slowSlope) / (W.maxSlope - W.slowSlope));
+      pushOffTrunks(p.x + tx * f, p.z + tz * f, _pr);
+      if (stepGround(_pr.x, _pr.z, p.y, l * f) === null) continue;
+      p.x = _pr.x;
+      p.z = _pr.z;
+      break;
+    }
+  }
+
+  // Feet follow slopes up and down; a drop steeper than the slope limit falls under gravity.
+  const g = groundHeight(p.x, p.z);
+  if (player.vy === 0 && p.y - g <= W.maxSlope * len + 0.05) {
+    p.y = g;
+  } else {
+    player.vy -= W.gravity * dt;
+    p.y += player.vy * dt;
+    if (p.y <= g) { p.y = g; player.vy = 0; }
+  }
+
+  const speed = Math.hypot(player.vel.x, player.vel.z);
+  player.step += speed * dt * 1.6;
+  const bob = 0.035 * Math.min(1, speed / W.speed) * Math.sin(player.step * Math.PI);
+  player.head.position.set(p.x, p.y + W.eyeHeight + bob, p.z);
+  player.head.rotation.set(0, look.yaw, 0);
+  camera.rotation.set(look.pitch, 0, 0);
+}

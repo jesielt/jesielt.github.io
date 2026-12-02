@@ -20,13 +20,16 @@ const PARTS = [
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores
   'bushes', // shrubs on bush banks
-  'surf',   // surf foam puffs and the wave cycle for the sound
+  'surf',   // surf mist and the wave cycle for the sound
   'clouds', // cumulus drifting east to west
   'input',  // keyboard, pointer lock, mouse look
   'jetski', // model, physics, rider camera
+  'player', // walking, landing and boarding
+  'coconuts', // loose nuts: oval rolling physics and thud
   'wake',   // foam trail on the water
   'spray',  // side spray, droplets and mist (ported from Namek)
-  'sound',  // engine and foam audio (foam ported from Namek)
+  'sound',  // engine, foam and surf audio (foam ported from Namek)
+  'breeze', // wind on land
   'hud',    // help panel, prompts, speed, touch notice
   'loop',   // main loop (always last)
 ];

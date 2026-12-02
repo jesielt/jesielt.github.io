@@ -2,7 +2,7 @@
 
 ## v1.0.0-alpha
 
-First build: open sea, jet ski, islands and vegetation.
+First build: open sea, jet ski, islands, vegetation and walking on land.
 
 - Caribbean open sea: deep blue at a distance, turquoise when looking down; ripples, whitecaps, sky reflection and sun glint.
 - Endless sea following the player; sky dome with sun.
@@ -24,5 +24,10 @@ First build: open sea, jet ski, islands and vegetation.
 - Low-poly cumulus drifting east to west with the trade winds, from small puffs to large banks, often in groups.
 - The jet ski stops on contact with the shore, the seabed or the rocks off rocky shores.
 - Procedural coconut trees (curved, ringed trunk, arched pinnate fronds, coconut cluster; lean seaward near beaches) and palms (straighter smooth trunk, crownshaft, open crown), in three growth stages, as instanced meshes in seeded groves.
-- F shows the list of controls (pt/en, by browser language).
+- Landing: the jet ski glides over beach shallows until its nose touches the sand, stops there and the rider steps off. Cliffs, bush banks and islets still stop it without landing.
+- On foot in first person: WASD to walk, Shift to run, free mouse look. Feet follow the terrain up hills and mountains; climbs slow down past ~31° and slopes steeper than ~54° block the step uphill, and drops fall under gravity. Wading up to 0.9 m deep slows the stride; deeper water blocks the way (no swimming yet). Tree trunks block the body.
+- E boards the jet ski when close ("E Board the jet ski" prompt); it turns toward the deepest water nearby, so it heads out to sea. The engine falls silent while parked.
+- Loose coconuts under adult coconut trees (up to three each, toward the lean of bent trees). Oval nuts: the centre height follows the long axis, so rolling end over end bumps, loses speed and veers, and the nut drifts toward rolling on its side. Kicked by walking into them (stronger when running), pushed by the jet ski, roll downhill, bounce off trunks and each other, and float in the water. Dull, muffled knock on each hit. Physics adapted from the Namek dragon balls.
+- Light wind on land, ported from the Namek simulator's still wind: low, soft stereo noise with slow gusts, fading in on foot and out when riding.
+- F shows the list of controls (pt/en, by browser language), grouped into jet ski, on foot and general.
 - Touch devices see an "in development" notice.

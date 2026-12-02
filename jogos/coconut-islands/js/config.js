@@ -22,6 +22,31 @@ const CONFIG = {
     turnRate: 1.5,        // rad/s at full lock
     leanMax: 0.09,        // rad
   },
+  walk: {
+    eyeHeight: 1.65,      // m above the feet
+    speed: 1.9,           // m/s
+    run: 5.2,             // m/s, Shift
+    accel: 10,            // 1/s, velocity easing
+    slowSlope: 0.6,       // rise per metre (~31°) where climbing starts to slow down
+    maxSlope: 1.4,        // rise per metre (~54°); steeper ground blocks the step uphill
+    steepSpeed: 0.35,     // speed fraction at maxSlope
+    wadeMax: 0.9,         // m, deepest water the player may enter (no swimming yet)
+    radius: 0.35,         // m, body radius against trunks and coconuts
+    gravity: 9.8,
+    boardDist: 3.2,       // m from the jet ski for E to board
+    beachStop: -0.04,     // m, ground height ahead of the nose where the jet ski beaches
+    pitchMax: 1.45,
+  },
+  coconut: {
+    radius: 0.1,          // m, semi-axes of the ellipsoid: radius × radius × length
+    length: 0.135,
+    perTree: [0.3, 0.3, 0.22, 0.18], // chance of 0..3 nuts under an adult coconut tree
+    kick: 2.1,            // velocity gained per m/s of approach
+    kickLift: 0.35,
+    simDist: 30,          // m, coconuts tested against the player
+    drawDist: 260,        // m
+    tile: 60,             // m, lookup and culling tile
+  },
   islands: {
     cell: 1400,           // m, world grid; at most one island per cell
     chance: 0.8,          // probability of an island in a cell

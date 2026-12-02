@@ -3,8 +3,8 @@
 // rock line (m, for surf at rocky shores) with the surf strength; the open plane reads as deep, no surf.
 const OCEAN_SIZE = 30000;
 
-// Value noise and the surf cycle, shared with the rock material so foam on the water and on the
-// rock rise together.
+// Value noise and the surf cycle, shared with the surf mist (surf.js) so foam on the water and the
+// mist rise together.
 const NOISE_GLSL = `
   float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
   float noise( vec2 p ) {

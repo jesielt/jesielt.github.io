@@ -11,6 +11,7 @@ const jetski = {
   pitch: 0,
   time: 0,
   turbo: false,   // debug top speed, toggled by G (not listed in the help)
+  ridden: true,   // false while the player is on foot
 };
 jetski.group.rotation.order = 'YXZ';
 
@@ -74,21 +75,22 @@ function updateJetski(dt) {
   const j = CONFIG.jetski;
   const s = jetski;
   s.time += dt;
-  const throttle = held('forward');
-  const dash = throttle && held('dash');
+  const input = a => s.ridden && held(a);
+  const throttle = input('forward');
+  const dash = throttle && input('dash');
   const top = s.turbo ? j.debugSpeed : dash ? j.speedDash : j.speedMax;
   const accel = s.turbo ? j.debugAccel : dash ? j.dashAccel : j.accel;
 
   if (throttle) {
     if (s.speed < top) s.speed = Math.min(top, s.speed + accel * dt);
     else s.speed = smoothTo(s.speed, top, 0.8, dt);
-  } else if (held('back')) {
+  } else if (input('back')) {
     s.speed = Math.max(-j.reverseMax, s.speed - j.brake * dt);
   } else {
     s.speed = smoothTo(s.speed, 0, j.drag, dt);
   }
 
-  const steerIn = (held('left') ? 1 : 0) - (held('right') ? 1 : 0);
+  const steerIn = (input('left') ? 1 : 0) - (input('right') ? 1 : 0);
   s.steer = smoothTo(s.steer, steerIn, 6, dt);
   const authority = Math.min(1, Math.max(0.25, Math.abs(s.speed) / 6)) * Math.sign(s.speed || 1);
   s.heading += s.steer * j.turnRate * authority * dt;
@@ -102,9 +104,18 @@ function updateJetski(dt) {
   if (v > 1e-4) {
     const p = s.group.position, reach = 1.7 / v;
     const nx = p.x + s.vel.x * dt, nz = p.z + s.vel.z * dt;
-    if (shoreBlocked(nx + s.vel.x * reach, nz + s.vel.z * reach)) {
+    const ax = nx + s.vel.x * reach, az = nz + s.vel.z * reach;
+    let blocked = shoreBlocked(ax, az), land = false;
+    // Beaches let the hull glide over the shallows until the nose touches sand.
+    if (blocked && beachAt(ax, az)) {
+      if (groundHeight(ax, az) < CONFIG.walk.beachStop) blocked = false;
+      else land = s.ridden;
+    }
+    if (blocked) {
+      const dir = Math.atan2(-s.vel.x, -s.vel.z);
       s.speed = 0;
       s.vel.set(0, 0, 0);
+      if (land) disembark(dir);
     } else {
       p.x = nx;
       p.z = nz;
@@ -127,12 +138,13 @@ function updateJetski(dt) {
     s.lean + 0.02 * Math.sin(t * 0.9 + 1.1),
   );
 
+  if (!s.ridden) return;
   updateLook(dt, Math.abs(s.speed) > 2);
   s.head.rotation.y = look.yaw;
   camera.rotation.set(look.pitch, 0, 0);
 }
 
-// World position of the rider eye.
+// World position of the camera, riding or on foot.
 function eyePosition() {
-  return jetski.head.getWorldPosition(_eye);
+  return camera.getWorldPosition(_eye);
 }

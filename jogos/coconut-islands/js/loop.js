@@ -4,15 +4,18 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05); // caps the step after tab switches
   updateJetski(dt);
+  updatePlayer(dt);
   jetski.group.updateMatrixWorld(true);
   const eye = eyePosition();
-  updateIslands(jetski.group.position);
+  updateIslands(player.onFoot ? player.pos : jetski.group.position);
+  updateCoconuts(dt);
   updateSky(eye);
   updateOcean(dt, eye);
   updateClouds(dt, eye);
   updateWake(dt);
   updateSpray(dt);
   updateSound(dt);
+  updateBreeze(dt);
   updateHud();
   renderer.render(scene, camera);
 }
