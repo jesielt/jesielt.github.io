@@ -77,9 +77,9 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Bandeira padrão até existir o editor de bandeira.
 
 ## Barraca
-- Barraca moderna de domo (corpo laranja, sobreteto amarelo, varetas, piso cinza, estacas e cordas no chão). Montar e desmontar com C.
+- Barraca moderna de domo de 4 lados (base quadrada, corpo laranja, sobreteto amarelo, varetas em X, piso cinza tipo banheira, porta em arco com abas enroladas, estacas e cordas nos cantos). Montar e desmontar com C.
 - Fogueira acesa ao lado ao montar; apaga ao desmontar e some quando o jogador se afasta.
-- Função: dormir e passar a noite (Z num raio de 3 m da barraca, à noite).
+- Função: dormir e passar a noite (Z a uns 3 m da barraca, à noite).
 
 ## Mapa e minimapa
 - Ilha avistada aparece como "?". Depois da bandeira, aparece com o nome dado.

@@ -53,7 +53,8 @@ const PARTS = [
   'timehud', // day and hour corner, dusk notice
   'vitals', // health, its bar, death
   'journal', // explorer's journal
-  'tent',   // pitching and packing the dome tent
+  'tentmodel', // four-sided dome tent mesh
+  'tent',   // pitching and packing the tent
   'bonfire', // campfire beside the tent
   'drink',  // coconut water
   'sleep',  // sleep near the tent at night
