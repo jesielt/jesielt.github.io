@@ -5,7 +5,7 @@ const GRASS_MAX = Math.ceil(Math.PI * (CONFIG.grass.radius / CONFIG.grass.cell) 
 
 function buildTuftGeo() {
   const pos = [], col = [];
-  const base = new THREE.Color('#78ad40'), tip = new THREE.Color('#bdd666');
+  const base = new THREE.Color('#88b64e'), tip = new THREE.Color('#d2dc7c');
   const blades = 7;
   for (let i = 0; i < blades; i++) {
     const a = (i / blades) * Math.PI * 2 + 0.4 * Math.sin(i * 2.3);

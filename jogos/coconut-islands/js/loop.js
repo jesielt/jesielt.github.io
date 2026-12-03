@@ -2,7 +2,8 @@ const clock = new THREE.Clock();
 
 function frame() {
   requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.05); // caps the step after tab switches
+  const step = Math.min(clock.getDelta(), 0.05); // caps the step after tab switches
+  const dt = ui.modal === 'pause' ? 0 : step;
   updateClock(dt);
   updateJetski(dt);
   updateJetskiSpeedo();
@@ -26,6 +27,7 @@ function frame() {
   updateBreeze(dt);
   updateShoreSound(dt);
   updateSeaSound(dt);
+  updateMusic(dt);
   updateFootsteps();
   updateUnderwater(dt, eye);
   updateOpenSea(dt);

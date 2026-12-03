@@ -3,8 +3,11 @@
 const DAYLIGHT_STOPS = [
   { y: -0.22, top: '#02060f', horizon: '#0b1629', tint: '#2c3b58', glow: '#000000', sun: '#000000', sunI: 0, hemiSky: '#4a5f8f', hemiGround: '#0a1a2e', hemiI: 0.55 },
   { y: -0.07, top: '#16224a', horizon: '#a86272', tint: '#6f6a86', glow: '#5a2a30', sun: '#000000', sunI: 0, hemiSky: '#8a80b0', hemiGround: '#1a2a40', hemiI: 0.75 },
-  { y: 0.04, top: '#3d68ad', horizon: '#f2b483', tint: '#ffcfa4', glow: '#ff9a50', sun: '#ffa860', sunI: 1.2, hemiSky: '#e8cfc4', hemiGround: '#3a5a72', hemiI: 1.0 },
-  { y: 0.25, top: CONFIG.colors.skyTop, horizon: CONFIG.colors.horizon, tint: '#ffffff', glow: '#ffebbf', sun: '#fff4e0', sunI: 2.2, hemiSky: '#cfeaff', hemiGround: '#1a6f9a', hemiI: 1.4 },
+  { y: 0.04, top: '#4a72b4', horizon: '#f6bc8c', tint: '#ffd2aa', glow: '#ff9a50', sun: '#ffa860', sunI: 1.3, hemiSky: '#f2d6c8', hemiGround: '#6a5a8a', hemiI: 1.15 },
+  // Golden hour: warm light held well above the horizon, lilac shade.
+  { y: 0.14, top: '#4f8fd6', horizon: '#f6e2c4', tint: '#fff0dc', glow: '#ffd59a', sun: '#ffd8a8', sunI: 1.95, hemiSky: '#fde6d2', hemiGround: '#8a7aae', hemiI: 1.45 },
+  // Day: soft warm light; shade lifted and tinted lilac-blue instead of deep teal.
+  { y: 0.3, top: CONFIG.colors.skyTop, horizon: CONFIG.colors.horizon, tint: '#fffaf0', glow: '#ffefc8', sun: '#fff1da', sunI: 2.0, hemiSky: '#e9f2ff', hemiGround: '#7d8fb8', hemiI: 1.6 },
 ].map(s => {
   const o = { y: s.y, sunI: s.sunI, hemiI: s.hemiI };
   for (const k of ['top', 'horizon', 'tint', 'glow', 'sun', 'hemiSky', 'hemiGround']) o[k] = new THREE.Color(s[k]);

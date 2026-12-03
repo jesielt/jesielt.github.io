@@ -525,3 +525,189 @@ body.touch .title { display: none; }
   border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; background: rgba(6, 60, 100, 0.6);
 }
 .dev-panel button:hover { background: rgba(19, 166, 230, 0.8); }
+
+/* Cozy glass UI: tinted frosted glass (sky blue to lilac), white rounded text outlined in --o,
+   glossy candy-plastic controls. Overrides the panels, pills and title buttons defined above.
+   The outline is eight text-shadows: -webkit-text-stroke draws inner contours on some glyphs. */
+:root {
+  --ui-ink: #2b3f8f;
+  --o: var(--ui-ink);
+  --ui-glass: linear-gradient(155deg, rgba(100, 175, 255, 0.8), rgba(140, 128, 240, 0.78) 60%, rgba(190, 135, 235, 0.76));
+  --ui-rim: 2px solid rgba(255, 255, 255, 0.75);
+  --ui-shadow: 0 16px 44px rgba(30, 30, 110, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -10px 26px rgba(255, 255, 255, 0.12);
+  --ui-gloss: inset 0 2px 1px rgba(255, 255, 255, 0.75), inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+  --ui-peach: linear-gradient(#ffc6a0, #ffa978 45%, #f28d69);
+  --ui-font: Nunito, system-ui, sans-serif;
+}
+.pause, .help, .naming, .flag-editor, .prompt, .notice, .start span, .title-buttons button, .title-lang button, .help-exit, .title-died {
+  border: var(--ui-rim);
+  background: var(--ui-glass);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--ui-shadow);
+  color: #fff;
+  font-family: var(--ui-font); font-weight: 800;
+}
+.pause, .pause *, .help, .help *, .naming, .naming *, .flag-editor, .flag-editor *, .prompt, .notice, .start span,
+.title-buttons button, .title-lang button, .help-exit, .title-died {
+  text-shadow: max(1.5px, 0.06em) 0 var(--o), calc(-1 * max(1.5px, 0.06em)) 0 var(--o), 0 max(1.5px, 0.06em) var(--o), 0 calc(-1 * max(1.5px, 0.06em)) var(--o), max(1px, 0.045em) max(1px, 0.045em) var(--o), calc(-1 * max(1px, 0.045em)) max(1px, 0.045em) var(--o), max(1px, 0.045em) calc(-1 * max(1px, 0.045em)) var(--o), calc(-1 * max(1px, 0.045em)) calc(-1 * max(1px, 0.045em)) var(--o), 0 max(2.5px, 0.11em) 0 var(--o);
+}
+.pause input, .naming input, .flag-editor canvas, .pause kbd, .help kbd, .prompt kbd { text-shadow: none; }
+.pause, .help, .naming, .flag-editor { border-radius: 28px; overflow: hidden; }
+/* Sheen over the top of each panel. */
+.pause::before, .help::before, .naming::before, .flag-editor::before {
+  content: ""; position: absolute; left: -20%; right: -20%; top: -60%; height: 95%;
+  border-radius: 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.help, .naming { position: fixed; }
+.help > *, .naming > * { position: relative; }
+.help h3, .pause h3 { opacity: 1; color: #e9f0ff; }
+/* Candy keycaps, in panels and on the HUD. */
+.help kbd, .pause kbd, .prompt kbd, .start kbd, .help-button kbd, .spice kbd, .flag-button kbd, .journal-button kbd {
+  border: 0; background: linear-gradient(#ffffff, #dfe6ff); color: var(--ui-ink);
+  font-family: var(--ui-font); font-weight: 800;
+  text-shadow: none; box-shadow: 0 3px 0 #8f9be0, var(--ui-gloss);
+}
+.naming input {
+  border: 0; border-radius: 14px; padding: 0.35em 0.7em;
+  background: rgba(255, 255, 255, 0.9); color: var(--ui-ink); font-weight: 800;
+  box-shadow: inset 0 2px 4px rgba(30, 30, 110, 0.3);
+}
+.naming input:focus { outline: 3px solid #ffd23f; }
+
+/* Pills. */
+.prompt, .notice, .start span { padding: 0.5em 1.3em; font-size: 1.05rem; }
+.notice { font-size: 1.1rem; }
+
+/* Peach candy buttons. */
+.title-buttons button, .pause-actions button.primary, .flag-actions button.primary {
+  --o: #a9502c;
+  border: var(--ui-rim); border-radius: 999px;
+  background: var(--ui-peach); color: #fff;
+  box-shadow: var(--ui-gloss), 0 6px 14px rgba(170, 80, 40, 0.35);
+  transition: transform 0.12s, filter 0.12s;
+}
+.title-buttons button { font-size: 1.35rem; padding: 0.6em 1.8em; }
+#titleContinue:not([hidden]) + button { --o: var(--ui-ink); background: var(--ui-glass); box-shadow: var(--ui-shadow); }
+.title-buttons button:hover, .pause-actions button.primary:hover, .flag-actions button.primary:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.06); }
+.title-buttons button:active, .pause-actions button:active, .opt-seg button:active, .flag-actions button:active { transform: scale(0.94); }
+#titleContinue:not([hidden]) + button:hover { background: var(--ui-glass); }
+.title-lang button { padding: 0.25em 0.9em; font-size: 0.95rem; opacity: 0.75; }
+.title-lang button:hover { background: var(--ui-glass); opacity: 1; }
+.title-lang button.on { opacity: 1; background: #fff; color: var(--ui-ink); text-shadow: none; }
+.help-exit:hover { background: var(--ui-glass); filter: brightness(1.1); }
+.title-died { --o: #7a1830; background: linear-gradient(155deg, rgba(255, 140, 120, 0.7), rgba(220, 80, 110, 0.6)); border-radius: 999px; }
+
+/* Flag editor on glass. */
+.flag-editor { font-size: 16px; }
+.flag-tabs button { background: rgba(130, 150, 245, 0.55); filter: brightness(0.85); }
+.flag-tabs button.on { background: rgba(140, 160, 250, 0.85); }
+.flag-palette button { border-color: rgba(255, 255, 255, 0.5); border-radius: 8px; }
+.flag-palette button.on { border-color: #fff; box-shadow: 0 0 0 3px #ffd23f; }
+.flag-patterns button, .flag-actions button:not(.primary) {
+  background: rgba(255, 255, 255, 0.25); box-shadow: var(--ui-gloss);
+}
+.flag-patterns button { border-radius: 8px; }
+.flag-patterns button:hover, .flag-actions button:not(.primary):hover { background: rgba(255, 255, 255, 0.4); }
+.flag-actions button { font-weight: 800; color: #fff; }
+.flag-hint { opacity: 0.9; }
+.flag-hint.warn { color: #ffd2c8; }
+
+/* HUD keycaps get the candy style above; the minimap is a rounded square. */
+.minimap { border-radius: 16px; }
+
+/* Pause menu (Esc). */
+.pause {
+  position: fixed; left: 50%; top: 50%;
+  width: min(500px, 92vw);
+  padding: 28px 32px 26px;
+  border-radius: 34px;
+  font-size: 1.3rem;
+  transform: translate(-50%, -50%);
+  animation: pause-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes pause-pop {
+  from { transform: translate(-50%, -50%) scale(0.75); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+.pause > * { position: relative; }
+.pause h2 { margin: 0 0 16px; font-size: 2.6rem; line-height: 1.1; text-align: center; }
+.pause section {
+  margin-bottom: 14px; padding: 12px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 6px rgba(30, 30, 110, 0.12);
+}
+.pause h3 { margin: 0 0 6px; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+.opt-check { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
+.opt-check span { order: -1; }
+
+/* Slider: recessed tube with a glossy candy ball. */
+.pause input[type=range] { -webkit-appearance: none; appearance: none; width: 200px; height: 30px; background: none; cursor: pointer; }
+.pause input[type=range]::-webkit-slider-runnable-track {
+  height: 12px; border-radius: 12px;
+  background: rgba(30, 30, 110, 0.3);
+  box-shadow: inset 0 2px 3px rgba(20, 20, 80, 0.4), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.pause input[type=range]::-moz-range-track {
+  height: 12px; border-radius: 12px;
+  background: rgba(30, 30, 110, 0.3);
+  box-shadow: inset 0 2px 3px rgba(20, 20, 80, 0.4), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.pause input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border: 2px solid #fff; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, #ffd27a 32%, #f29a2e 85%);
+  box-shadow: 0 3px 6px rgba(80, 40, 0, 0.4);
+}
+.pause input[type=range]::-moz-range-thumb {
+  width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, #ffd27a 32%, #f29a2e 85%);
+  box-shadow: 0 3px 6px rgba(80, 40, 0, 0.4);
+}
+
+/* Checkbox as a plastic toggle switch. */
+.pause input[type=checkbox] {
+  -webkit-appearance: none; appearance: none; margin: 0; flex: none;
+  position: relative; width: 60px; height: 32px; border-radius: 16px;
+  background: rgba(30, 30, 110, 0.3);
+  box-shadow: inset 0 2px 4px rgba(20, 20, 80, 0.45), 0 1px 0 rgba(255, 255, 255, 0.6);
+  cursor: pointer; transition: background 0.2s;
+}
+.pause input[type=checkbox]::after {
+  content: ""; position: absolute; top: 4px; left: 4px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 25%, #eef2ff 60%, #c3caf0);
+  box-shadow: 0 2px 4px rgba(20, 20, 80, 0.4);
+  transition: left 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pause input[type=checkbox]:checked { background: var(--ui-peach); }
+.pause input[type=checkbox]:checked::after { left: 32px; }
+
+/* Jelly pill buttons. */
+.opt-seg { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: rgba(30, 30, 110, 0.25); box-shadow: inset 0 2px 3px rgba(20, 20, 80, 0.35); }
+.opt-seg button, .pause-actions button {
+  border: 0; border-radius: 14px;
+  padding: 0.3em 0.8em;
+  background: none; color: #fff;
+  font: inherit; font-size: 1rem; cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+}
+.opt-seg button:hover { background: rgba(255, 255, 255, 0.2); }
+.opt-seg button.on { --o: #a9502c; background: var(--ui-peach); box-shadow: var(--ui-gloss), 0 2px 4px rgba(170, 80, 40, 0.3); }
+.pause-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
+.pause-actions button.primary { width: 100%; padding: 0.55em; font-size: 1.5rem; }
+.pause-actions button:not(.primary) { font-size: 1.05rem; opacity: 0.85; }
+.pause-actions button:not(.primary):hover { opacity: 1; background: rgba(255, 255, 255, 0.2); }
+
+/* Start prompt: a mouse clicking its left button. */
+.start span { padding: 0.45em 0.9em; line-height: 0; animation: none; }
+.click-mouse { width: 46px; height: 58px; overflow: visible; }
+.click-mouse .body { fill: rgba(255, 255, 255, 0.92); stroke: var(--ui-ink); stroke-width: 2.5; }
+.click-mouse .seam { fill: none; stroke: var(--ui-ink); stroke-width: 2; }
+.click-mouse .btn { fill: #ffa978; animation: mouse-press 1.2s ease-in-out infinite; }
+.click-mouse .ripple { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; animation: mouse-ripple 1.2s ease-out infinite; }
+@keyframes mouse-press { 0%, 40%, 100% { fill: #ffa978; } 15%, 30% { fill: #f28d69; transform: translateY(1.5px); } }
+@keyframes mouse-ripple { 0%, 12% { opacity: 0; } 20% { opacity: 1; } 50%, 100% { opacity: 0; } }

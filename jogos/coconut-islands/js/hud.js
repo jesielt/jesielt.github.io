@@ -13,7 +13,13 @@ const hud = {
 document.title = GAME_TITLE;
 document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
 document.getElementById('version').textContent = 'v' + VERSION;
-hud.start.querySelector('span').textContent = t('clickToStart');
+// Start prompt without text: a mouse with its left button clicking.
+hud.start.querySelector('span').innerHTML = '<svg class="click-mouse" viewBox="0 0 48 60" aria-hidden="true">'
+  + '<rect x="12" y="6" width="30" height="48" rx="15" class="body"/>'
+  + '<path d="M27 7.5A13.5 13.5 0 0 0 13.5 21V25H27z" class="btn"/>'
+  + '<path d="M27 6v19M12 25h30" class="seam"/>'
+  + '<path d="M10 8L5 4M8 15H2M11 2L10 0" class="ripple"/></svg>';
+hud.start.setAttribute('aria-label', t('clickToStart'));
 document.getElementById('touchText').textContent = t('touchSoon');
 document.getElementById('helpTitle').textContent = t('help');
 if (TOUCH) document.body.classList.add('touch');

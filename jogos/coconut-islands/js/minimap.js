@@ -1,4 +1,4 @@
-// Round minimap in the bottom-left corner, centred on the player, north up.
+// Minimap in the bottom-left corner, centred on the player, north up.
 const MINIMAP = {
   range: 2200,     // m from the centre to the edge
   interval: 0.1,   // s between redraws

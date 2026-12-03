@@ -115,18 +115,18 @@ const CONFIG = {
   colors: {
     seaDeep: '#075c9a',
     seaBody: '#17a9d2',
-    seaShallow: '#2fd8cc',
+    seaShallow: '#4ae0d2',
     seaSand: '#b4f0de',
-    sand: '#efdcae',
-    sandWet: '#cdb689',
-    grass: '#8cbf4a',     // low ground; tone shifts toward grassHigh with height
-    grass2: '#80b444',
-    grassHigh: '#a9c95c', // upper slopes, lighter and warmer
-    grassSteep: '#66a03f', // steep faces, darker
-    grassDry: '#bcc06c',
-    rock: '#a27160',
-    rockDark: '#8a5e4e',
-    dirt: '#8b6b47',
+    sand: '#f6e4b8',
+    sandWet: '#dcc597',
+    grass: '#9cc65a',     // low ground; tone shifts toward grassHigh with height
+    grass2: '#90bc52',
+    grassHigh: '#c3d27a', // upper slopes, lighter and warmer
+    grassSteep: '#7fa94e', // steep faces, darker
+    grassDry: '#d6cf88',
+    rock: '#bd8a76',
+    rockDark: '#a2725f',
+    dirt: '#a5835e',
     dirtWet: '#6c5236',
     bush: '#5e9e36',
     bush2: '#76b043',
@@ -135,8 +135,8 @@ const CONFIG = {
     bedDeep: '#8e9f9c',   // open-sea floor
     bedGrass: '#7c9a4c',  // seagrass meadows
     bedRock: '#8c7b70',
-    skyTop: '#2a78cf',
-    horizon: '#cfeaf6',   // also the fog colour
+    skyTop: '#4b98e0',
+    horizon: '#e3f1ee',   // also the fog colour; a touch warm
     hull: '#f3ead6',      // jet ski, retro palette
     stripe: '#ef7b5c',
     deck: '#8ccfbd',

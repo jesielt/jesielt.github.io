@@ -148,7 +148,7 @@ function buildTreeProto(kind, stage, variant) {
   // broader fronds held stiff and high, darker green.
   const count = coco ? [4, 7, 10][stage] + Math.floor(rng() * 3) : [6, 10, 14][stage] + Math.floor(rng() * 4);
   const len = (coco ? [1.6, 3.4, 5.6] : [1.2, 2.3, 3.3])[stage] * (0.9 + 0.2 * rng());
-  const green = coco ? '#5e9b38' : '#3c7a33';
+  const green = coco ? '#6cab45' : '#4f8c3f';
   const spin = rng() * Math.PI * 2;
   for (let j = 0; j < count; j++) {
     const az = spin + (j / count) * Math.PI * 2 + (rng() - 0.5) * 0.4;

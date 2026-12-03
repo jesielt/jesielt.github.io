@@ -48,6 +48,7 @@ const PARTS = [
   'breeze', // wind on land
   'shore',  // wave sound on beaches
   'seasound', // open-sea ambience at low speed
+  'music',  // generative ukulele, marimba and bass
   'waterstepdata', // recorded splash for steps in water (base64)
   'footsteps', // steps on soil, sand, rock and water
   'seabed', // sea floor patch around the swimmer
@@ -88,6 +89,7 @@ const PARTS = [
   'minimap', // corner minimap
   'worldmap', // full map: pan, zoom, journal hook
   'save',   // collect / restore, autosave, death, back to the title
+  'options', // pause menu (Esc): volume, music, shadow quality
   'devpanel', // local-server shortcuts: jet ski to each giant or the world edge
   'loop',   // main loop (always last)
 ];

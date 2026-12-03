@@ -142,7 +142,7 @@ function rockWaterEdge(isl, th) {
 const _rm = new THREE.Matrix4(), _rq = new THREE.Quaternion(), _re = new THREE.Euler();
 const _rp = new THREE.Vector3(), _rs = new THREE.Vector3(), _rc = new THREE.Color();
 // Close warm tones: variation reads as light, not as different materials.
-const ROCK_TONES = ['#a27160', '#9b6b5a', '#a67765', '#966856'].map(h => new THREE.Color(h));
+const ROCK_TONES = ['#bd8a76', '#b5826e', '#c4917c', '#ad7d6a'].map(h => new THREE.Color(h));
 
 // Overlapping masses walk the rocky shore; local x runs along it, local +z points out to sea.
 function buildIslandRocks(isl) {

@@ -161,6 +161,7 @@ function applySound() {
 }
 function startSound() {
   if (!audio) audio = createAudio();
+  if (typeof applySoundOptions === 'function') applySoundOptions();
   applySound();
 }
 function toggleMute() {
