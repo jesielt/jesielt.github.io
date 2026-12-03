@@ -1,12 +1,25 @@
 # Changelog
 
+## v1.2.0-alpha — Fauna and sticker album
+
+- Island fauna from a closed catalogue: the island seed decides which species live there, how many and how wary they are.
+- Red crabs on beaches: chunky low-poly crabs that walk sideways, wander into the shallows and bury themselves in the sand now and then. They run from the walker; coconuts bounce off their shell, and a hard hit makes them raise their claws and flee.
+- Puffins on cliffs 4 m or taller: seeded colonies with burrow nests on the cliff top. They fly off when the walker comes close and come back later; by day they fly out to sea, plunge in to fish, float a while and return. Take-off and landing follow a ~34° ramp out to sea, and flights keep clear of the ground. Low, grunting "arr" call.
+- Migrating birds: dark V flocks crossing the sky. One every late afternoon (16:30–17:48); before that, a 12% chance of a smaller flock each daylight hour.
+- Sharks in water 8 m or deeper: at most two around the player. They swim straight and curve, trail fish schools and cruise under the surface with the dorsal fin out. 40% are angry: inside 5 m of a swimmer they lunge and bite (−20% health, red screen for 2 s, "Get away from the shark!"), every 2.5 s while the swimmer stays in range.
+- Journal tabs over the right page: "Islands" and "Fauna". The fauna album holds 50 sticker slots (land 16, sea 18, air 16); coming close to an animal fills its slot with a picture rendered from its model and its name, with a "New sticker" notice. Seven species so far: red crab; sardine, yellow tang, grouper, shark; puffin, migrating bird. Discovered stickers go into the save.
+- The journal grows on large windows (up to 1.4×); the page-turn buttons sit at the bottom corners beside the spine, and the key hint is gone.
+- Diving has no buoyancy: a still swimmer keeps its depth; Space rises, and running out of air still brings the swimmer up.
+- The text check also runs on journal notes, at the end of each word and when leaving the box.
+- The jet ski's racing number follows the hull curve.
+
 ## v1.1.1-alpha
 
 - The sand notice now shows when the nose gets about 3 m from a cliff, bush bank or rocks: "Prefira desembarcar na faixa de areia." / "Better to land on a stretch of sand.", at the top for 4 s, once per island.
 - Island names go through a check; a name that fails it becomes the default name.
 - Esc during the island circle ends it at once, even when the same key releases the mouse.
 
-## v1.1.0-alpha
+## v1.1.0-alpha — Retro jet ski
 
 - Jet ski redrawn in a retro style: narrower V hull with a raised, pointed bow and a low transom; cream hull with a wide coral stripe, mint deck, brown saddle seat with raised rails beside the footwells.
 - Coral cowling rising from the seat to the handlebar; the steering column now holds a swept-back chrome handlebar with rounded grips.
@@ -15,7 +28,7 @@
 - Hitting a cliff or a bush bank at speed shows a notice that landing only works on sand (at most every 15 s).
 - Tent: the inside no longer stays lit at night; the fabric's shade glow fades with the daylight.
 
-## v1.0.2-alpha
+## v1.0.2-alpha — Flag editor
 
 - Flag editor on K or the flag icon beside the journal: a 16 × 8 grid of big cells, a 16-colour palette, 14 patterns laid over the grid in the chosen colour (fill, halves, quarter, bands, cross, stripes, diagonal, saltire, triangle, disc, border, checker) and Clear. Five saved flags as tabs on the left; the one marked ★ goes on new flags. An option also restyles the flags already planted.
 - Each world starts with a flag picked by the seed: one pattern in red or blue on white.
@@ -33,7 +46,7 @@
 - Journal icon redrawn as a closed, softcover red notebook, larger and lower in the corner; it moves up above the speed readout while riding.
 - Sound starts as soon as the title screen or the game loads, when the browser allows it (arriving by a click on the site); otherwise on the first click or key. It still pauses while the window is in the background.
 
-## v1.0.0-alpha
+## v1.0.0-alpha — First release
 
 First build: open sea, jet ski, islands, vegetation and walking on land.
 
