@@ -38,10 +38,10 @@ function applyFlagPattern(cells, name, color) {
   }
 }
 
-// Starting design of a world: one pattern in one colour (not white) on white, picked by the seed.
+// Starting design of a world: one pattern in red or blue on white, picked by the seed.
 function seededFlag() {
   const rng = makeRng(hash3(WORLD_SEED, 0xf1a6, 7));
-  const colors = FLAG_PALETTE.map((_, i) => i).filter(i => i !== FLAG_WHITE);
+  const colors = [15, 7]; // red, blue
   const names = Object.keys(FLAG_PATTERNS);
   const cells = decodeFlag(FLAG_BLANK);
   applyFlagPattern(cells, names[Math.floor(rng() * names.length)], colors[Math.floor(rng() * colors.length)]);

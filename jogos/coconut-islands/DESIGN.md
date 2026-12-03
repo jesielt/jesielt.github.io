@@ -71,12 +71,13 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Bandeira
 - Fincada em qualquer ponto de terra firme da ilha, mini ilhas incluídas.
 - O aviso para fincar aparece uma vez por ilha, por ~4 s.
-- Ao fincar: a câmera gira em volta da ilha e abre a caixa de nome.
-- Caixa de nome: "Nomeie sua ilha: [____]" / "Name your island: [____]". Sem palavra fixa ("Ilha"/"Island"): quem quiser escreve. O campo aceita no máximo 20 caracteres.
+- Ao fincar: abre a caixa de nome; depois a câmera gira em volta da ilha com "Ilha [nome]" / "[name] Island" no topo da tela (letras entram pulando e ondulam, com brilhos piscando em volta) (só o nome, se ele já tiver "Ilha"/"Island").
+- Caixa de nome: "Nomeie sua ilha: [____]" / "Name your island: [____]". Sem palavra fixa ("Ilha"/"Island") no nome salvo. O campo aceita no máximo 20 caracteres.
+- Perto da bandeira aparece "R Renomear esta ilha?"; R reabre a caixa com o nome atual, sem o giro. Esc cancela.
 - O nome passa a ser o nome oficial da ilha.
 - Mastro com bola no topo e corda (adriça) presa ao pano por dois fios.
 - Desenho da bandeira no editor (K ou ícone ao lado do caderno): grade de 12 × 8 quadrados grandes, paleta de 16 cores, padrões básicos (metade, quadrante, faixas, cruz, diagonal, X, triângulo, círculo, borda, xadrez) pintados na cor escolhida, e botão de limpar (deixa tudo branco).
-- 5 espaços de bandeira, em abas à esquerda do editor. A aba com ★ é a bandeira em uso, a que vai nas próximas ilhas; "Usar esta bandeira" muda a aba em uso. O primeiro espaço começa com uma bandeira sorteada pelo seed (um dos padrões em uma cor, sem o branco, sobre fundo branco) e os outros em branco.
+- 5 espaços de bandeira, em abas à esquerda do editor. A aba com ★ é a bandeira em uso, a que vai nas próximas ilhas; "Usar esta bandeira" muda a aba em uso. O primeiro espaço começa com uma bandeira sorteada pelo seed (um dos padrões, em vermelho ou azul, sobre fundo branco) e os outros em branco.
 - Opção "Pôr a bandeira em uso também nas já fincadas": marcada, troca todas; desmarcada, só as próximas.
 
 ## Barraca

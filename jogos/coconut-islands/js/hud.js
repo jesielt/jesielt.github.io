@@ -33,6 +33,7 @@ const HELP_ROWS = [
   [[t('space')], 'jump'],
   [['E'], 'board'],
   [['B'], 'plantFlag'],
+  [['R'], 'renameIsland'],
   [['C'], 'tent'],
   [['Z'], 'sleep'],
   [[t('click')], 'drink'],
@@ -95,6 +96,7 @@ function currentPrompt() {
   if (aimedNut()) return [MOUSE_LEFT, 'drinkPrompt'];
   if (canSleep()) return ['Z', 'sleepPrompt'];
   if (flagPromptShown()) return ['B', 'plantFlagPrompt'];
+  if (flagInReach()) return ['R', 'renamePrompt'];
   if (nearTent()) return ['C', 'packTentPrompt'];
   if (!camp.tent && !isDaytime(gameTime.hour) && !player.swimming) return ['C', 'pitchTentPrompt'];
   return null;

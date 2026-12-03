@@ -51,6 +51,7 @@ const PARTS = [
   'atlas',  // sighted islands, names and flags (save-ready state)
   'flagdesign', // flag designs: palette, patterns, materials
   'flag',   // flag model and planting on beach sand
+  'islandbanner', // island title over the naming orbit
   'naming', // orbit around the island and the name box
   'hud',    // help panel, prompts, speed, touch notice
   'timehud', // day and hour corner, dusk notice

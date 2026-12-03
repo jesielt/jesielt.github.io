@@ -174,6 +174,34 @@ body.touch .clock { display: none; }
   box-shadow: 0 2px 10px rgba(5, 40, 80, 0.35);
   pointer-events: none;
 }
+/* Island name over the orbit: letters popping in then waving, sparkles (islandbanner.js). */
+.island-banner {
+  position: fixed; left: 50%; top: 5%; transform: translateX(-50%);
+  padding: 0 4rem; pointer-events: none; white-space: nowrap;
+  transition: opacity 1s, transform 1s;
+}
+.island-banner.out { opacity: 0; transform: translate(-50%, -14px); }
+.ib-name {
+  font-family: Caveat, cursive; font-weight: 700; font-size: clamp(3rem, 8vw, 5.4rem); line-height: 1.05;
+  color: #fff;
+  -webkit-text-stroke: 7px #f8861e; paint-order: stroke fill;
+  filter: drop-shadow(0 4px 0 #c25e0c) drop-shadow(0 6px 12px rgba(0, 40, 70, 0.45));
+}
+.ib-letter {
+  display: inline-block;
+  animation: ibPop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) var(--d) both, ibWave 1.6s ease-in-out calc(var(--d) + 0.5s + var(--w)) infinite;
+}
+.ib-sparkle {
+  position: absolute; color: #ffd23f; opacity: 0;
+  text-shadow: 0 0 8px rgba(255, 220, 90, 0.9);
+  animation: ibTwinkle 1.4s ease-in-out infinite;
+}
+@keyframes ibPop { from { opacity: 0; transform: translateY(-40px) scale(0.3); } }
+@keyframes ibWave { 50% { transform: translateY(-6px); } }
+@keyframes ibTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
 .naming {
   position: fixed; left: 50%; top: 40%;
   transform: translate(-50%, -50%);
