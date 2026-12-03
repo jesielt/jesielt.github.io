@@ -12,7 +12,6 @@ const jetski = {
   time: 0,
   turbo: false,   // "spice things up" (G): ×10 speeds and jump height, on the jet ski, on foot and swimming
   ridden: true,   // false while the player is on foot
-  shoreHintAt: 0, // s, jetski.time before which the shore hint stays quiet
 };
 jetski.group.rotation.order = 'YXZ';
 
@@ -76,11 +75,6 @@ function updateJetski(dt) {
       else land = s.ridden;
     }
     if (blocked) {
-      // Hint once in a while when a ridden jet ski hits a cliff or bush bank at speed.
-      if (!land && s.ridden && v > 2 && s.time > s.shoreHintAt) {
-        s.shoreHintAt = s.time + 15;
-        showNotice(t('beachOnlyNotice'));
-      }
       const dir = Math.atan2(-s.vel.x, -s.vel.z);
       s.speed = 0;
       s.vel.set(0, 0, 0);
@@ -108,9 +102,25 @@ function updateJetski(dt) {
   );
 
   if (!s.ridden) return;
+  updateShoreHint();
   updateLook(dt, Math.abs(s.speed) > 2);
   s.head.rotation.y = look.yaw;
   camera.rotation.set(look.pitch, 0, 0);
+}
+
+// Once per island: a cliff or bush bank close ahead of the nose suggests the beach.
+const SHORE_HINT = { ahead: 4.8, seconds: 4 }; // m from the origin (nose + ~3 m), s on screen
+const shoreHinted = new Set();
+function updateShoreHint() {
+  jetskiForward(_forward);
+  const p = jetski.group.position;
+  const x = p.x + _forward.x * SHORE_HINT.ahead, z = p.z + _forward.z * SHORE_HINT.ahead;
+  const isl = islandAt(x, z);
+  if (!isl || isl.mini) return;
+  const key = `${isl.cx},${isl.cz}`;
+  if (shoreHinted.has(key) || !shoreBlocked(x, z) || beachAt(x, z)) return;
+  shoreHinted.add(key);
+  showNotice(t('beachOnlyNotice'), SHORE_HINT.seconds);
 }
 
 // World position of the camera, riding or on foot.

@@ -10,8 +10,8 @@ const NOTICE_SECONDS = 9;
 
 keyActions.KeyN = () => advanceClock(1); // debug
 
-function showNotice(text) {
-  timeHud.noticeLeft = NOTICE_SECONDS;
+function showNotice(text, seconds = NOTICE_SECONDS) {
+  timeHud.noticeLeft = seconds;
   timeHud.notice.textContent = text;
   timeHud.notice.classList.add('shown');
 }
