@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.1-alpha
+
+- Reward card when a new sticker is found.
+- Footsteps on foot, in step with the head bob and alternating left and right: a soft crunch on soil and grass, a light hiss on sand, a hard knock on rock. Separate step rates for walking and running, with a cap for debug speed.
+- Loose stones and a few boulders on the seabed, more and larger on the reef.
+- Sand speckles up close, on the seabed and on beaches: sparse round grains, mostly tan, some white.
+- Trees and bushes on steep slopes sit on the drawn ground instead of floating above it.
+
 ## v1.2.0-alpha — Fauna and sticker album
 
 - Island fauna from a closed catalogue: the island seed decides which species live there, how many and how wary they are.
