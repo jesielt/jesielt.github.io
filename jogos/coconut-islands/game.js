@@ -2,7 +2,7 @@
 // Axes: y up, sea surface at y = 0. Units: metres, seconds, radians.
 
 // Bumped on every push; mirror it in index.html (game.js and style.css query strings). See CHANGELOG.md.
-const VERSION = '1.0.1-alpha';
+const VERSION = '1.0.2-alpha';
 console.log(`Coconut Islands v${VERSION}`);
 
 // Plain scripts sharing globals, loaded in order: at load time a part may only use

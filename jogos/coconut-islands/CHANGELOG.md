@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2-alpha
+
+- Flag editor on K or the flag icon beside the journal: a 16 × 8 grid of big cells, a 16-colour palette, 14 patterns laid over the grid in the chosen colour (fill, halves, quarter, bands, cross, stripes, diagonal, saltire, triangle, disc, border, checker) and Clear. Five saved flags as tabs on the left; the one marked ★ goes on new flags. An option also restyles the flags already planted.
+- Each world starts with a flag picked by the seed: one pattern in red or blue on white.
+- Some designs are not allowed; they go back to the seeded flag, in the editor, the save and planted flags.
+- Flags use the drawn design as a texture on a 2:1 cloth; the pole has a ball on top and a halyard tied to the cloth corners.
+- Planting a flag opens the name box first; then the camera circles the island under its title ("Ilha [nome]" / "[name] Island"), with letters popping in and waving among sparkles. Esc cuts the circle short.
+- R next to a planted flag renames the island.
+- Save format v2: flag designs, the flag in use and each planted flag's design. Older saves load with the seeded flag.
+
 ## v1.0.1-alpha
 
 - Clothesline beside the pitched tent: two wooden posts, a cord and a light blue towel with a dark band near each end, held by two pegs and swaying in the wind. It stands on the right of the door seen from outside, or on the left when the right side is wet; it goes away with the tent.
