@@ -24,6 +24,7 @@ function chunkedInstances(isl, items, tile, reach, material) {
         mesh.setMatrixAt(i, it.m);
         if (it.c) mesh.setColorAt(i, it.c);
       });
+      mesh.castShadow = !!SHADOW.cast[material.userData.shadow];
       mesh.computeBoundingSphere();
       tg.add(mesh);
     }

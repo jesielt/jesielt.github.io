@@ -42,7 +42,7 @@ function addFlagMesh(x, y, z, d) {
     flagRope(V(r, FLAG.pole - 0.01), V(0.02, FLAG.pole)),
     flagRope(V(r, top), V(FLAG.gap, top)), flagRope(V(r, bottom), V(FLAG.gap, bottom)));
   g.position.set(x, y, z);
-  scene.add(g);
+  scene.add(castShadows(g));
   const entry = { group: g, parts: [cloth], phase: Math.random() * 10 };
   entry.base = entry.parts.map(m => m.geometry.attributes.position.array.slice());
   flagMeshes.push(entry);

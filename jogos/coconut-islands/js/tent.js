@@ -25,7 +25,7 @@ function placeTentMesh() {
   tentMesh = buildTentMesh(c.y - c.low, (x, z) => surfaceHeight(c.x + x * cos + z * sin, c.z - x * sin + z * cos) - c.y);
   tentMesh.position.set(c.x, c.y, c.z);
   tentMesh.rotation.y = c.yaw; // door toward where the player stood
-  scene.add(tentMesh);
+  scene.add(castShadows(tentMesh));
 }
 
 // Inside the tent's square floor plus a small margin (m).

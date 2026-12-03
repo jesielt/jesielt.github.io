@@ -16,6 +16,7 @@ function frame() {
   updateCoconuts(dt);
   updateNutTrails(dt);
   updateDaylight();
+  updateShadows(eye);
   updateSky(eye);
   updateOcean(dt, eye);
   updateClouds(dt, eye);
@@ -43,7 +44,6 @@ function frame() {
   updateBonfires();
   updateClothesline();
   updateHealthHud();
-  updateGlare(dt, eye);
   updateMinimap(dt);
   updateSave(dt);
   drawWorldMap();

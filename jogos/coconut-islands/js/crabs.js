@@ -100,6 +100,7 @@ crabMat.onBeforeCompile = sh => {
 const crabMesh = new THREE.InstancedMesh(buildCrabGeo(), crabMat, CRAB.max);
 crabMesh.count = 0;
 crabMesh.frustumCulled = false;
+crabMesh.castShadow = true;
 scene.add(crabMesh);
 
 // Seeded homes along the island's beaches.

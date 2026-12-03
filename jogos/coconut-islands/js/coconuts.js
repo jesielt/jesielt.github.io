@@ -112,6 +112,7 @@ function buildIslandCoconuts(isl) {
       sx += n.pos.x; sz += n.pos.z;
     });
     mesh.frustumCulled = false; // nuts roll out of the initial bounds
+    mesh.castShadow = true;
     const tg = new THREE.Group();
     tg.add(mesh);
     tg.userData = { x: sx / list.length, z: sz / list.length, reach: CONFIG.coconut.drawDist };

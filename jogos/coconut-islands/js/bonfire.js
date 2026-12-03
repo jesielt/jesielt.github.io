@@ -47,7 +47,7 @@ function buildFire(f) {
   g.add(flames);
   g.userData = { flames, logs };
   g.position.set(f.x, f.y, f.z);
-  scene.add(g);
+  scene.add(castShadows(g));
   fireMeshes.set(f, g);
 }
 

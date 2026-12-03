@@ -84,7 +84,7 @@ function placeClothesline() {
   }
   g.add(towel);
   g.userData.towel = towel;
-  scene.add(g);
+  scene.add(castShadows(g));
   clotheslineMesh = g;
 }
 

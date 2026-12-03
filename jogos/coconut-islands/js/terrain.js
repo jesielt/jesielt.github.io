@@ -118,7 +118,9 @@ function buildTerrain(isl) {
   isl.terrainGrassy = grassy;
   isl.terrainA = A;     // ring vertex count near the shore, for the swash sheet
   isl.terrainGrid = null;
-  return new THREE.Mesh(geo, terrainMat);
+  const terrainMesh = new THREE.Mesh(geo, terrainMat);
+  terrainMesh.castShadow = terrainMesh.receiveShadow = true;
+  return terrainMesh;
 }
 
 // NaN entries of a circular array replaced by the nearest valid value (all NaN stays NaN).

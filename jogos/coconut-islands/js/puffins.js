@@ -97,7 +97,7 @@ puffinFlyMat.onBeforeCompile = sh => {
 const puffinSitMesh = new THREE.InstancedMesh(buildPuffinGeo(false), puffinMat, PUFFIN.max);
 const puffinFlyMesh = new THREE.InstancedMesh(buildPuffinGeo(true), puffinFlyMat, PUFFIN.max);
 const nestMesh = new THREE.InstancedMesh(buildNestGeo(), puffinMat, PUFFIN.max);
-for (const m of [puffinSitMesh, puffinFlyMesh, nestMesh]) { m.count = 0; m.frustumCulled = false; scene.add(m); }
+for (const m of [puffinSitMesh, puffinFlyMesh, nestMesh]) { m.count = 0; m.frustumCulled = false; m.castShadow = true; scene.add(m); }
 
 // Seeded colonies on the island's tallest cliff runs.
 function puffinColonies(isl) {

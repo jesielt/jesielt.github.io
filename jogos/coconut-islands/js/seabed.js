@@ -11,7 +11,7 @@ function seabedHeight(x, z) {
 
 // Sand grain: sparse round specks of varied size, mostly tan, some white, at a random spot in
 // 4 cm cells (~40% filled); faded out with distance (further out they would only shimmer).
-// The sin() hash drew streaks at large coordinates. Applied before lighting, so specks take the shade.
+// Applied before lighting, so specks take the shade.
 // With sandColors (THREE.Color list), only fragments near one of those vertex colours get specks.
 function addSandSpeckles(sh, sandColors) {
   const v = c => `normalize( vec3( ${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)} ) )`; // hue only: faces vary ±7% in brightness
@@ -51,7 +51,7 @@ const BED = (() => {
   geo.rotateX(-Math.PI / 2);
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
   const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  mesh.material.onBeforeCompile = addSandSpeckles;
+  mesh.material.onBeforeCompile = sh => addSandSpeckles(sh);
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);

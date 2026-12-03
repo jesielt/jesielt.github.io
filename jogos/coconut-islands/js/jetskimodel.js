@@ -235,6 +235,7 @@ function buildJetskiModel() {
 }
 
 buildJetskiModel();
+castShadows(jetski.group);
 
 // Redraws the screen when the shown speed changes.
 function updateJetskiSpeedo() {

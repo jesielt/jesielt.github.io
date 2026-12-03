@@ -20,6 +20,7 @@ const ROCK = {
 };
 
 const rockMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+rockMat.userData.shadow = 'rocks';
 let rockProtos = null; // [{ geo, map }] per variant
 
 // Seaward reach of the rock apron (m from the shore) at angle th; 0 on beaches.

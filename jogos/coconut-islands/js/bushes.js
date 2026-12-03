@@ -11,6 +11,7 @@ const BUSH = {
 };
 
 const bushMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+bushMat.userData.shadow = 'bushes';
 let bushProtos = null;
 
 // Unit clump: 3–6 blobs, flat-ish bottom at y = 0, about 1 m radius.

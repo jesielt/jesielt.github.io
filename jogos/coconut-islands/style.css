@@ -148,7 +148,6 @@ body.touch .touch-notice {
 body.touch .touch-notice p:first-child { font-size: 1.8rem; font-weight: 700; margin: 0 0 8px; }
 body.touch .speed, body.touch .help-button, body.touch .spice, body.touch .mute { display: none; }
 
-.glare { position: fixed; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
 .bite { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 0, 0, 0.35) 30%, rgba(150, 0, 0, 0.85) 100%); }
 .clock {
   position: fixed; left: 16px; top: 14px;

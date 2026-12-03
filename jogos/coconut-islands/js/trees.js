@@ -8,6 +8,7 @@ const TREE_VARIANTS = 4; // coconut variants are sorted by bend: 0 straightest, 
 // Dark band at the top of each trunk segment, readable from a distance: [height m, colour].
 const TRUNK_RING = { coconut: [0.14, '#4e3f2f'], palm: [0.12, '#5f574c'] };
 const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+treeMat.userData.shadow = 'trees';
 let treeProtos = null; // [kind][stage][variant] -> BufferGeometry
 
 // Triangle soup with flat colours.

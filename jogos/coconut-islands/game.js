@@ -14,6 +14,7 @@ const PARTS = [
   'title',  // title screen: language, Continue / New game, seed
   'clock',  // game day and hour, sun path
   'scene',  // renderer, scene, camera, lights
+  'shadows', // sun shadow map around the player
   'sky',    // sky dome, sun, shared sky GLSL
   'ocean',  // sea surface
   'rng',    // WORLD_SEED, hashes, PRNG, value noise
@@ -75,7 +76,6 @@ const PARTS = [
   'clothesline', // clothesline with a towel beside the tent
   'drink',  // coconut water
   'sleep',  // sleep near the tent at night
-  'glare',  // dazzle after staring at the sun
   'relief', // shaded relief images of sighted islands
   'chart',  // top-down drawing shared by the minimap and the map
   'minimap', // corner minimap
