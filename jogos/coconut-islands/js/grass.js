@@ -70,7 +70,7 @@ function layOutGrass(ex, ez) {
       const patch = smooth01(-0.15, 0.35, fbm2(x / G.pocket, z / G.pocket, isl.salt + 21));
       const r3 = (hash3(ix, iz, 0x91c3) & 0xffff) / 65536;
       if (r3 > 0.12 + 0.88 * patch) continue;
-      if (!grassyAt(isl, x, z) || n >= GRASS_MAX) continue;
+      if (!grassyAt(isl, x, z) || n >= GRASS_MAX || underTent(x, z)) continue;
       const r4 = (hash3(iz, ix, 0x2f7) & 0xffff) / 65536;
       const edge = smooth01(R, R - 8, d); // shrinks toward the rim instead of popping
       const hgt = (G.heightMin + (G.heightMax - G.heightMin) * Math.min(1, 0.35 * patch + 0.65 * r4 * patch + 0.2 * r4)) * edge;

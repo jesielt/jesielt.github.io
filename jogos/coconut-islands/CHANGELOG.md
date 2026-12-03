@@ -3,7 +3,8 @@
 ## v1.0.1-alpha
 
 - Clothesline beside the pitched tent: two wooden posts, a cord and a light blue towel with a dark band near each end, held by two pegs and swaying in the wind. It stands on the right of the door seen from outside, or on the left when the right side is wet; it goes away with the tent.
-- Journal: the title sits on the first rule, with one blank line before the text; entries on later pages also start on the first rule.
+- Journal: the title sits on the first rule, with one blank line before the text.
+- Tent: no grass grows through the floor, and the inside of the walls is orange fabric in shade instead of near black; the floor is dark grey like the bathtub skirt.
 - Journal icon redrawn as a closed, softcover red notebook, larger and lower in the corner; it moves up above the speed readout while riding.
 - Sound starts as soon as the title screen or the game loads, when the browser allows it (arriving by a click on the site); otherwise on the first click or key. It still pauses while the window is in the background.
 

@@ -17,6 +17,7 @@ function placeTentMesh() {
     tentMesh = null;
   }
   placeClothesline();
+  grassAt.x = Infinity; // lays the grass out again around the new floor
   const c = camp.tent;
   if (!c) return;
   // Local to world: rotation.y = yaw maps (x, z) to (x cos + z sin, -x sin + z cos).
@@ -25,6 +26,15 @@ function placeTentMesh() {
   tentMesh.position.set(c.x, c.y, c.z);
   tentMesh.rotation.y = c.yaw; // door toward where the player stood
   scene.add(tentMesh);
+}
+
+// Inside the tent's square floor plus a small margin (m).
+function underTent(x, z, margin = 0.3) {
+  const c = camp.tent;
+  if (!c) return false;
+  const dx = x - c.x, dz = z - c.z, cos = Math.cos(c.yaw), sin = Math.sin(c.yaw);
+  const lim = TENT_MODEL.half + margin;
+  return Math.abs(dx * cos - dz * sin) < lim && Math.abs(dx * sin + dz * cos) < lim;
 }
 
 function tentDist() {
