@@ -212,16 +212,23 @@ function buildJetskiModel() {
     x.fillStyle = c.grip; x.font = 'bold 78px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText('7', m, m + 4);
   });
+  // Opaque cutout, so the sea is never drawn behind it; vertices follow the hull side surface.
   const roundelMat = new THREE.MeshLambertMaterial({
-    map: roundel, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2,
+    map: roundel, alphaTest: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2,
   });
-  const z = -0.55, h = hullAt(z);
-  const p1 = [h.w * 0.97, h.top - JETSKI_STRIPE], p2 = [h.w * 0.82, h.chine];
-  const nx = p1[1] - p2[1], ny = p2[0] - p1[0], tiltZ = Math.atan2(ny, nx); // outward normal of the side face
+  const sideX = (y, z) => {
+    const h = hullAt(z), yTop = h.top - JETSKI_STRIPE, t = (y - h.chine) / (yTop - h.chine);
+    return h.w * (0.82 + 0.15 * t);
+  };
+  const size = 0.16, zc = -0.55, yc = 0.17; // m; stays between the stripe and the waterline
   for (const s of [-1, 1]) {
-    const geo = new THREE.PlaneGeometry(0.19, 0.19).rotateY(s * Math.PI / 2).rotateZ(s * tiltZ);
-    const mesh = add(geo, roundelMat);
-    mesh.position.set(s * ((p1[0] + p2[0]) / 2 + 0.012), (p1[1] + p2[1]) / 2, z);
+    const geo = new THREE.PlaneGeometry(size, size, 4, 4), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = yc + pos.getY(i), z = zc - s * pos.getX(i); // reads left to right from either side
+      pos.setXYZ(i, s * (sideX(y, z) + 0.004), y, z);
+    }
+    geo.computeVertexNormals();
+    add(geo, roundelMat);
   }
 
   Object.assign(jetskiParts, { screenCanvas, screenTex, lensMat, shownKmh: 0 });
