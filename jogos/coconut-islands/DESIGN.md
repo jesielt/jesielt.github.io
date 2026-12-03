@@ -75,6 +75,7 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Caixa de nome: "Nomeie sua ilha: [____]" / "Name your island: [____]". Sem palavra fixa ("Ilha"/"Island") no nome salvo. O campo aceita no máximo 20 caracteres.
 - Perto da bandeira aparece "R Renomear esta ilha?"; R reabre a caixa com o nome atual, sem o giro. Esc cancela.
 - O nome passa a ser o nome oficial da ilha.
+- Alguns nomes não são permitidos: a ilha recebe "Coconut" no lugar.
 - Mastro com bola no topo e corda (adriça) presa ao pano por dois fios.
 - Desenho da bandeira no editor (K ou ícone ao lado do caderno): grade de 16 × 8 quadrados grandes (mesma proporção 2:1 do pano, para as diagonais descerem 2 quadrados por linha), paleta de 16 cores, padrões básicos (metade, quadrante, faixas, cruz, diagonal, X, triângulo, círculo, borda, xadrez) pintados na cor escolhida, e botão de limpar (deixa tudo branco).
 - 5 espaços de bandeira, em abas à esquerda do editor. A aba com ★ é a bandeira em uso, a que vai nas próximas ilhas; "Usar esta bandeira" muda a aba em uso. O primeiro espaço começa com uma bandeira sorteada pelo seed (um dos padrões, em vermelho ou azul, sobre fundo branco) e os outros em branco.

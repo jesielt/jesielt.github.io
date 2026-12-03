@@ -35,6 +35,26 @@ function closeNameBox() {
   naming.input.blur();
 }
 
+// Checks names: hashes of letter runs after folding accents, look-alike digits, separators and repeats.
+const NAME_FOLD = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' };
+const NAME_SET = new Set([3104482549, 825071621, 1818949199]);
+const NAME_FALLBACK = GAME_TITLE.split(' ')[0];
+
+function nameHash(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h;
+}
+
+function nameOk(name) {
+  const s = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[013457@$]/g, c => NAME_FOLD[c]).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  for (let i = 0; i < s.length; i++) for (let j = i + 3; j <= s.length; j++) {
+    if (NAME_SET.has(nameHash(s.slice(i, j)))) return false;
+  }
+  return true;
+}
+
 naming.input.addEventListener('keydown', e => {
   if (e.key === 'Escape' && naming.rename) {
     closeNameBox();
@@ -42,8 +62,9 @@ naming.input.addEventListener('keydown', e => {
     return;
   }
   if (e.key !== 'Enter') return;
-  const name = naming.input.value.trim().slice(0, NAMING.maxLength);
+  let name = naming.input.value.trim().slice(0, NAMING.maxLength);
   if (!name) return;
+  if (!nameOk(name)) name = NAME_FALLBACK;
   naming.entry.name = name;
   addJournalEntry(naming.entry.id);
   saveSoon();
@@ -101,6 +122,11 @@ function setOrbitFog(near, far) {
   scene.fog.near = oceanUniforms.fogNear.value = near;
   scene.fog.far = oceanUniforms.fogFar.value = far;
 }
+
+// Esc while the mouse is held is taken by the browser to release it, so the release skips too.
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && ui.modal === 'orbit') naming.t = Math.max(naming.t, NAMING.orbit - NAMING.blend);
+});
 
 function endOrbit() {
   setOrbitFog(CONFIG.fogNear, CONFIG.fogFar);
