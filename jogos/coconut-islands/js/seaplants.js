@@ -112,7 +112,7 @@ function layoutSeaPlants(cx, cz) {
     const x = (i + ((h0 >>> 16) & 0xff) / 256) * cell, z = (j + (h0 >>> 24) / 256) * cell;
     if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
     const y = seabedHeight(x, z), depth = -y;
-    if (depth < 1.2) continue;
+    if (depth < 1.2 || inLake(x, z)) continue;
     const r2 = hash3(i, j, WORLD_SEED ^ 0x5ea2) / 4294967296;
     const yaw = r2 * TAU;
     const meadow = fbm2(x / 45, z / 45, 0x5ea9);

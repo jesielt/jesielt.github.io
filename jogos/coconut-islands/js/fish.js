@@ -82,7 +82,7 @@ function spawnFishGroup(grp, eye, near) {
     const a = Math.random() < 0.7 ? ahead + (Math.random() - 0.5) * 2.4 : Math.random() * TAU;
     const d = near + Math.random() * (FISH.far - near);
     const x = eye.x + Math.cos(a) * d, z = eye.z + Math.sin(a) * d, floor = seabedHeight(x, z);
-    if (-floor < sp.depth[0] || -floor > sp.depth[1] + 10) continue;
+    if (-floor < sp.depth[0] || -floor > sp.depth[1] + 10 || inLake(x, z)) continue;
     grp.x = x; grp.z = z;
     grp.y = floor + 0.6 + Math.random() * Math.max(0, -floor - 2.1); // anywhere from the seabed to ~1.5 m deep
     grp.yaw = Math.random() * TAU;

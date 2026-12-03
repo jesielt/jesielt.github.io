@@ -58,8 +58,8 @@ function onIslandGround() {
 
 function canPlantFlag() {
   if (ui.modal || !onIslandGround()) return false;
-  const e = atlasEntry(islandAt(player.pos.x, player.pos.z));
-  return !e || !e.flag;
+  const isl = islandAt(player.pos.x, player.pos.z), e = atlasEntry(isl);
+  return !isl.fixedName && (!e || !e.flag);
 }
 
 // The prompt shows once per island, for a few seconds.
@@ -94,7 +94,7 @@ keyActions.KeyB = () => {
   if (canPlantFlag()) plantFlag();
   else if (player.onFoot && !player.swimming) {
     const isl = islandAt(player.pos.x, player.pos.z), e = isl && atlasEntry(isl);
-    showNotice(t(e && e.flag ? 'flagAlready' : 'flagOnlyLand'));
+    showNotice(t(isl && (isl.fixedName || e && e.flag) ? 'flagAlready' : 'flagOnlyLand'));
   }
 };
 

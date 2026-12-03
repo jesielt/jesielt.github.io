@@ -12,7 +12,6 @@ function collectSave() {
   const j = jetski.group.position, p = player.pos;
   return {
     v: SAVE_VERSION,
-    seed: WORLD_SEED,
     lang: LANG,
     time: { day: gameTime.day, hour: Math.round(gameTime.hour * 1e4) / 1e4 },
     health: vitals.health,

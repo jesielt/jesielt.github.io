@@ -73,6 +73,7 @@ function seabedColor(x, z, h, out) {
     probeIsland(isl, x, z);
     const cliff = Math.max(0, 1 - probe.b - probe.u) * smooth01(-70, -10, probe.s);
     out.lerp(C.bedRock, cliff * 0.75);
+    if (isl.lakeBed && isl.lakeBed(isl, x, z)) out.copy(isl.lakeBedColor);
   }
   out.multiplyScalar(0.92 + 0.16 * (noise2(x / 3, z / 3, 0x5ead) * 0.5 + 0.5));
   return out;

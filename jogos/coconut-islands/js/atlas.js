@@ -6,20 +6,19 @@ const ATLAS = {
 };
 
 const atlas = {
-  seed: WORLD_SEED,
   islands: {}, // id -> { id, kind, cx, cz, r, outline: [m], name: string|null, flag: {x, y, z}|null, day }
 };
 let atlasTimer = 0;
 
-// Stable per world seed: grid cell for regular islands, region for giants.
+// Stable: list keys from archipelago.js.
 function islandId(isl) {
   return isl.giant ? `g${isl.ix - 0x40000},${isl.iz - 0x40000}` : `i${isl.ix},${isl.iz}`;
 }
 
-// Inverse of islandId; null where the seed puts no island.
+// Inverse of islandId; null where the world has no island.
 function islandById(id) {
   const [a, b] = id.slice(1).split(',').map(Number);
-  return id[0] === 'g' ? giantAt(a, b) : islandDesc(a, b);
+  return (id[0] === 'g' ? giants : islands).get(`${a},${b}`) || null;
 }
 
 function atlasEntry(isl) {
@@ -34,13 +33,13 @@ function sightIsland(isl) {
   for (let i = 0; i < ATLAS.outline; i++) outline.push(Math.round(tabAt(isl.rTab, i / ATLAS.outline * TAU)));
   return atlas.islands[id] = {
     id, kind: isl.kind, cx: Math.round(isl.cx), cz: Math.round(isl.cz), r: Math.round(isl.maxR),
-    outline, name: null, flag: null, day: gameTime.day,
+    outline, name: null, fixed: isl.fixedName || null, flag: null, day: gameTime.day,
   };
 }
 
-// "?" until named; the name shows as typed.
+// "?" until named; the name shows as typed. Fixed names follow the language.
 function islandLabel(entry) {
-  return entry.name || '?';
+  return entry.fixed ? t(entry.fixed) : entry.name || '?';
 }
 
 function updateAtlas(dt, eye) {

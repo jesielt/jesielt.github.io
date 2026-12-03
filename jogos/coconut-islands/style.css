@@ -447,17 +447,55 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
   position: fixed; inset: 0; z-index: 50;
   display: flex; flex-direction: column; align-items: center; gap: 18px;
   padding-bottom: 5vh;
-  /* Backdrop: seed 12345, beach of the spawn giant at 16:48 (img/title.jpg, 1920×1080). */
-  background: linear-gradient(rgba(10, 60, 110, 0.35), rgba(10, 60, 110, 0.05) 45%, rgba(10, 60, 110, 0.35)), url(img/title.jpg) center 55% / cover, #4a8fd6;
+  background: linear-gradient(rgba(10, 60, 110, 0.35), rgba(10, 60, 110, 0.05) 45%, rgba(10, 60, 110, 0.35));
   text-align: center;
 }
+/* Plain sky while the live view loads; fades out once it shows. */
+.title::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(#3d8fd8, #8cc8ef 70%, #cfe9f5);
+  transition: opacity 1.2s;
+}
+.title.live::before { opacity: 0; }
 .title[hidden] { display: none; }
-.title.live { background: linear-gradient(rgba(10, 60, 110, 0.35), rgba(10, 60, 110, 0.05) 45%, rgba(10, 60, 110, 0.35)); }
 body.backdrop > :not(#screen):not(.title):not(.mute) { display: none; }
 body.backdrop .mute { z-index: 60; }
 .title-credit { margin: 6px 0 0; font-size: 0.78rem; opacity: 0.8; }
 .title-credit a { color: inherit; font-weight: 600; }
-.title h1 { margin: 0 0 auto; padding-top: 10vh; font-family: Caveat, cursive; font-size: clamp(3rem, 9vw, 6rem); text-shadow: 0 3px 10px rgba(0, 40, 70, 0.45); }
+/* Sticker logo, three copies of the text: turquoise plate with a white ring (::before), white letters
+   with a thin dark stroke casting a shadow on the plate (h1), two-tone fill on top for the shine (::after). */
+.title h1 {
+  position: relative; isolation: isolate;
+  margin: 0 0 auto; padding-top: 10vh; font-family: Caveat, cursive; font-size: clamp(3rem, 9vw, 6rem); line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 0.1em #0b6f99; paint-order: stroke fill;
+  text-shadow: 0 0.05em 0.08em rgba(0, 40, 80, 0.55);
+  transform: rotate(-3deg);
+}
+.title h1::before, .title h1::after {
+  content: attr(data-text); position: absolute; inset: 0; padding: inherit; pointer-events: none;
+  paint-order: stroke fill; text-shadow: none;
+}
+/* White ring: chained drop-shadows in 12 directions dilate the plate outline into a rounded ~0.06em band;
+   fewer directions leave square corners around sharp tips. */
+.title h1::before {
+  z-index: -1; color: #19b4e6; -webkit-text-stroke: 0.26em #19b4e6;
+  filter:
+    drop-shadow(0.016em 0 0 #fff) drop-shadow(-0.016em 0 0 #fff)
+    drop-shadow(0.0139em 0.008em 0 #fff) drop-shadow(-0.0139em -0.008em 0 #fff)
+    drop-shadow(0.008em 0.0139em 0 #fff) drop-shadow(-0.008em -0.0139em 0 #fff)
+    drop-shadow(0 0.016em 0 #fff) drop-shadow(0 -0.016em 0 #fff)
+    drop-shadow(-0.008em 0.0139em 0 #fff) drop-shadow(0.008em -0.0139em 0 #fff)
+    drop-shadow(-0.0139em 0.008em 0 #fff) drop-shadow(0.0139em -0.008em 0 #fff)
+    drop-shadow(0 0.05em 0.07em rgba(0, 40, 80, 0.45));
+}
+/* Gradient stops are relative to the content box (line-height 1), not the padded box. */
+.title h1::after {
+  z-index: 1; color: transparent; -webkit-text-stroke: 0;
+  background-image: linear-gradient(#fff 64%, #d6f4ff 65%);
+  background-origin: content-box; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+}
 .title-died { margin: 0; padding: 0.4em 1em; border-radius: 8px; background: rgba(120, 20, 10, 0.45); }
 .title-buttons { display: flex; flex-direction: column; gap: 10px; min-width: 260px; }
 .title-buttons button, .title-lang button, .help-exit {
@@ -467,18 +505,23 @@ body.backdrop .mute { z-index: 60; }
 }
 .title-buttons button { padding: 0.7em 1.6em; font-size: 1.1rem; font-weight: 600; }
 .title-buttons button:hover, .title-lang button:hover, .help-exit:hover { background: rgba(6, 60, 100, 0.85); }
-.title-seed { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; opacity: 0.6; }
-.title-seed:focus-within, .title-seed:hover { opacity: 1; }
-.title-seed input {
-  width: 9.5em; padding: 2px 6px;
-  font: inherit; color: inherit; text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: rgba(0, 30, 60, 0.3);
-}
 .title-lang { display: flex; gap: 6px; }
 .title-lang button { padding: 0.2em 0.8em; font-size: 0.8rem; opacity: 0.6; }
 .title-lang button.on { opacity: 1; background: #fff; color: #0b6a9e; }
-.title.loading button, .title.loading input { pointer-events: none; }
-.title.loading .title-seed, .title.loading .title-lang { visibility: hidden; }
+.title.loading button { pointer-events: none; }
+.title.loading .title-lang { visibility: hidden; }
 body.touch .title { display: none; }
 
 .help-exit { display: block; margin: 4px auto 0; padding: 0.35em 1.2em; font-size: 0.85rem; }
+
+/* Development shortcuts (devpanel.js), local server only. */
+.dev-panel {
+  position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 30;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px;
+  border-radius: 10px; background: rgba(0, 30, 60, 0.45);
+}
+.dev-panel button {
+  padding: 4px 8px; font: 600 0.72rem system-ui, sans-serif; color: #fff; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; background: rgba(6, 60, 100, 0.6);
+}
+.dev-panel button:hover { background: rgba(19, 166, 230, 0.8); }

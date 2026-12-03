@@ -1,7 +1,7 @@
 // Coconut Islands: first-person exploration of a procedural tropical archipelago.
 // Axes: y up, sea surface at y = 0. Units: metres, seconds, radians.
 
-// Bumped on every push; mirror it in index.html (game.js and style.css query strings). See CHANGELOG.md.
+// Bumped on every push; mirror it in index.html (ASSET_STAMP and the style.css query string). See CHANGELOG.md.
 const VERSION = '1.2.0-alpha';
 console.log(`Coconut Islands v${VERSION}`);
 
@@ -19,12 +19,17 @@ const PARTS = [
   'ocean',  // sea surface
   'rng',    // WORLD_SEED, hashes, PRNG, value noise
   'islands', // seeded islands and giants: shape, relief, shore, streaming
+  'coconut', // Coconut, the home island, from a fixed plan
+  'plaza',  // placeholder village plaza and fountain on Coconut
+  'islanddata', // every island but Coconut, as fixed data
+  'archipelago', // builds the islands from data, world edge
   'terrain', // island terrain and shallows meshes
   'ground', // height of the drawn terrain, for feet and coconuts
   'swash',  // waves running up and down the beaches
   'chunks', // instanced props in culling tiles
   'trees',  // coconut trees and palms
   'rocks',  // rock masses on rocky shores
+  'boulders', // loose boulders on land, for islands that ask for them
   'bushes', // shrubs on bush banks
   'grass',  // low grass tufts in patches around the player
   'surf',   // surf mist and the wave cycle for the sound
@@ -58,6 +63,7 @@ const PARTS = [
   'headlight', // jet ski lamp at night
   'bubbles', // bubbles under water (ported from Namek)
   'underwater', // fog, muffled sound, screen tint and air bar
+  'opensea', // past the world edge: dark sea, fog, warning, waking on a beach
   'atlas',  // sighted islands, names and flags (save-ready state)
   'flagdesign', // flag designs: palette, patterns, materials
   'flag',   // flag model and planting on beach sand
@@ -82,6 +88,7 @@ const PARTS = [
   'minimap', // corner minimap
   'worldmap', // full map: pan, zoom, journal hook
   'save',   // collect / restore, autosave, death, back to the title
+  'devpanel', // local-server shortcuts: jet ski to each giant or the world edge
   'loop',   // main loop (always last)
 ];
 
@@ -89,7 +96,7 @@ const PARTS = [
 function loadParts(names) {
   return new Promise(done => names.forEach((name, i) => {
     const s = document.createElement('script');
-    s.src = `js/${name}.js?v=${VERSION}`;
+    s.src = `js/${name}.js?v=${ASSET_STAMP}`; // index.html: VERSION, or a fresh stamp on a local server
     s.async = false;
     const last = i === names.length - 1;
     s.onerror = () => {

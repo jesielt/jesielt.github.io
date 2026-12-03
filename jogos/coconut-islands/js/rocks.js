@@ -158,10 +158,13 @@ function buildIslandRocks(isl) {
     const r = tabAt(isl.rTab, th);
     if (!apron) { th += 3 / r; continue; }
     const cTop = cliffHeight(isl, th);
-    const half = (5 + cTop * 0.5) * rngRange(rng, 0.8, 1.25);   // m along the shore
-    const depth = apron + rngRange(rng, 3, 6);                   // m, half-depth across it
+    // Tall walls get thicker masses with higher tops: the bell-shaped tops narrow, and thin masses
+    // leave the plain terrain wall showing between them near the edge.
+    const tall = smooth01(15, 40, cTop);
+    const half = (5 + cTop * (0.5 + 0.2 * tall)) * rngRange(rng, 0.8, 1.25); // m along the shore
+    const depth = apron + rngRange(rng, 3, 6) + cTop * 0.18 * tall;          // m, half-depth across it
     // Tops slightly above the cliff edge so the plain terrain wall never shows between masses.
-    const height = ROCK.foot + cTop * rngRange(rng, 1.0, 1.15) + 0.6;
+    const height = ROCK.foot + cTop * rngRange(rng, 1.0 + 0.08 * tall, 1.15 + 0.1 * tall) + 0.6;
     const d = r + apron - depth * 0.95; // seaward foot near the apron line, where the surf starts
     const v = Math.floor(rng() * ROCK.variants);
     const yaw = Math.atan2(Math.cos(th), Math.sin(th)) + (rng() - 0.5) * 0.3;
@@ -174,7 +177,7 @@ function buildIslandRocks(isl) {
     const rock = { x, z, cos: Math.cos(yaw), sin: Math.sin(yaw), half, depth, height, map: rockProtos[v].map };
     isl.rocks.push(rock);
     isl.rockBins[rockBin(th)].push(rock);
-    th += half * rngRange(rng, 0.45, 0.7) / r;
+    th += half * rngRange(rng, 0.45 - 0.12 * tall, 0.7 - 0.2 * tall) / r; // denser on tall walls
   }
 
   return chunkedInstances(isl, items, ROCK.tile, ROCK.drawDist, rockMat);

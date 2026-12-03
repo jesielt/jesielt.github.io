@@ -196,8 +196,9 @@ function buildIslandTrees(isl) {
   const taken = new Set();
   isl.trunks = new Map(); // 4 m cell -> [{ x, z, r }]
   isl.nutSpots = []; // { x, z, ox, oz }: base and seaward lean of adult coconut trees
-  const spacing = isl.giant ? T.spacingGiant : T.spacing;
-  const attempts = Math.min(isl.giant ? T.maxAttemptsGiant : T.maxAttempts, Math.PI * isl.R * isl.R / spacing);
+  const dense = isl.treeSpacing || 1; // themes: forests plant more
+  const spacing = (isl.giant ? T.spacingGiant : T.spacing) * dense;
+  const attempts = Math.min((isl.giant ? T.maxAttemptsGiant : T.maxAttempts) / dense, Math.PI * isl.R * isl.R / spacing);
 
   for (let n = 0; n < attempts; n++) {
     const th = rng() * Math.PI * 2;
@@ -206,7 +207,8 @@ function buildIslandTrees(isl) {
     const h = probeIsland(isl, x, z);
     const { s, b, e } = probe;
     if (h < 1 || h > T.treeline || s < e + 2.5) continue;
-    const grove = fbm2(x / 90, z / 90, isl.salt + 5);
+    let grove = fbm2(x / 90, z / 90, isl.salt + 5);
+    if (isl.treeBias) grove += isl.treeBias(isl, x, z);
     if (rng() > smooth01(-0.15, 0.45, grove)) continue;
     const gx = islandHeight(isl, x + 1.5, z) - h, gz = islandHeight(isl, x, z + 1.5) - h;
     if (Math.hypot(gx, gz) > 1.2) continue; // slope over ~40°

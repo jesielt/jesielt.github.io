@@ -9,7 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
   <!-- Keep ?v= in sync with VERSION in game.js. -->
-  <link rel="stylesheet" href="style.css?v=1.2.0-alpha">
+  <link rel="stylesheet" href="style.css?v=1.2.0-alpha" id="gameStyle">
+  <script>
+    // Local server or file: a fresh stamp on every load, so edits show without a hard refresh.
+    const LOCAL_DEV = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname) || /[?&]dev(=|&|$)/.test(location.search);
+    const ASSET_STAMP = LOCAL_DEV ? Date.now() : '1.2.0-alpha';
+    if (LOCAL_DEV) document.getElementById('gameStyle').href = 'style.css?v=' + ASSET_STAMP;
+  </script>
 </head>
 <body>
   <canvas id="screen"></canvas>
@@ -135,7 +141,6 @@
       <button id="titleContinue" type="button" hidden></button>
       <button id="titleNew" type="button"></button>
     </div>
-    <label class="title-seed"><span id="titleSeedLabel"></span><input id="titleSeed" type="text" autocomplete="off" spellcheck="false"></label>
     <div class="title-lang" role="group" aria-label="language">
       <button type="button" data-lang="pt">PT</button>
       <button type="button" data-lang="en">EN</button>
@@ -147,7 +152,7 @@
 
   <div class="credits"><a href="https://github.com/jesielt" target="_blank" rel="noopener">© Jesiel Ternero</a><span id="version"></span></div>
 
-  <script src="game.js?v=1.2.0-alpha"></script>
+  <script>document.write(`<script src="game.js?v=${ASSET_STAMP}"><\/script>`);</script>
   <script src="../../js/contador.js?v=1.2.0-alpha" defer></script>
 </body>
 </html>

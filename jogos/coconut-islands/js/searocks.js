@@ -38,7 +38,7 @@ function layoutSeaRocks(cx, cz) {
     const x = (i + ((h0 >>> 16) & 0xff) / 256) * cell, z = (j + (h0 >>> 24) / 256) * cell;
     if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
     const y = seabedHeight(x, z);
-    if (y > -0.8) continue;
+    if (y > -0.8 || inLake(x, z)) continue;
     const isl = islandAt(x, z);
     let reef = 0;
     if (isl) {

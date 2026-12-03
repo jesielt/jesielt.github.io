@@ -3,9 +3,9 @@
 // come back. Low, grunting "arr" calls. Only colonies near the eye are simulated.
 
 const PUFFIN = {
-  max: 40,            // birds at once
-  wake: 140,          // m from the eye to a colony
-  sleep: 180,
+  max: 90,            // birds at once
+  wake: 400,          // m from the eye to a colony: colonies show from a jet ski passing offshore
+  sleep: 460,
   scare: [5, 12],     // m, tame and wary islands
   speed: 8,           // m/s in flight
   fish: [15, 50],     // s between fishing trips
@@ -111,7 +111,8 @@ function puffinColonies(isl) {
     if (cliffShare(isl, th) > 0.85 && tabAt(isl.cTab, th) >= P.minCliff) spots.push(th);
   }
   if (!spots.length) return list;
-  const rng = makeRng(f.salt ^ 0x9f1f), n = Math.floor(rngRange(rng, P.colonies[0], P.colonies[1] + 1));
+  const range = isl.puffinRange || P.colonies;
+  const rng = makeRng(f.salt ^ 0x9f1f), n = Math.floor(rngRange(rng, range[0], range[1] + 1));
   for (let c = 0; c < n; c++) {
     const th = spots[Math.floor(rng() * spots.length)], r = tabAt(isl.rTab, th);
     const count = Math.floor(rngRange(rng, P.size[0], P.size[1] + 1)), nests = [];

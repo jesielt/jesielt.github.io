@@ -1,6 +1,6 @@
 // Seeded randomness: integer hashes, a small PRNG and 2D value noise. Same seed, same world.
 
-const WORLD_SEED = gameStart.seed; // set on the title screen
+const WORLD_SEED = 12345; // fixed world
 
 function hash3(a, b, c) {
   let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1);

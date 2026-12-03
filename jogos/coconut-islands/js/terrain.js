@@ -68,11 +68,14 @@ function buildTerrain(isl) {
     const u = (pu[i] + pu[j] + pu[k]) / 3;
     let base;
     if (u >= 0.5 && s < 4) base = h < 0.15 ? C.dirtWet : C.dirt;
+    else if (isl.paved && [i, j, k].every(v => isl.paved(isl, px[v], pz[v]))) base = C.dirt; // only faces under the floor
+    else if (isl.lakeBed && h < 0 && isl.lakeBed(isl, px[i], pz[i])) base = isl.lakeBedColor; // under the water only
     else if (h < 0.12) base = C.sandWet;
     else if (b + u < 0.5 && s < 2.2) base = C.rockDark;
     else if (up < 0.6) base = up < 0.45 ? C.rockDark : C.rock;
     else if (b >= 0.5 && s < e + 1.2) base = C.sand;
     else if (h > peak * 0.72 && up < 0.85) base = C.rock;
+    else if (isl.sandy && isl.sandy(isl, px[i], pz[i])) base = C.sand;
     else if (s < e + 9) base = C.grassDry;
     grassy.push(base ? 0 : 1);
     if (base) _col.copy(base);

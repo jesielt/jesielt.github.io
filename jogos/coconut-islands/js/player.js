@@ -150,9 +150,9 @@ function updatePlayer(dt) {
   camera.rotation.set(look.pitch, 0, 0);
 }
 
-// Starts on foot on the beach of the spawn giant nearest the origin, the jet ski beached beside it.
+// Starts on foot on Coconut's front beach (the stretch nearest the origin), the jet ski beached beside it.
 function spawnOnBeach() {
-  const isl = giants.get(FORCED_GIANT.join(','));
+  const isl = giants.get(COCONUT_KEY);
   if (isl) landOnBeach(isl, 0, 0);
 }
 

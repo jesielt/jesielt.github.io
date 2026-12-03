@@ -91,27 +91,7 @@ const CONFIG = {
     tile: 60,             // m, lookup and culling tile
   },
   islands: {
-    cell: 1400,           // m, world grid; at most one island per cell
-    chance: 0.8,          // probability of an island in a cell
-    jitter: 0.1,          // centre offset from the cell centre, fraction of a cell
-    radiusMin: 140,       // m, mean shore radius
-    radiusMax: 420,
-    shapeAmp: 0.32,       // max radial deviation of the shore, fraction of the radius
-    beachWidthMin: 7.5,   // m
-    beachWidthMax: 42,
     cliffMin: 0.5,        // m, cliff height; low ledges to walls
-    cliffMax: 22,
-    hillMin: 3,           // m, rolling ground
-    hillMax: 14,
-    hillPeakMin: 10,      // m, every island has 1–3 hills
-    hillPeakMax: 30,
-    mountainChance: 0.35,
-    extraMountainChance: 0.15, // each further mountain
-    miniChance: 0.1,      // islet: small, all rock, no beach
-    miniRadiusMin: 18,    // m
-    miniRadiusMax: 45,
-    mountainMin: 60,      // m
-    mountainMax: 190,
     shelfBeach: 0.05,     // seabed slope off beaches; low = wide shallows
     shelfCliff: 0.4,
     loadDist: 2800,       // m from the player to the island's outer shore
@@ -119,25 +99,9 @@ const CONFIG = {
     stopDepth: 0.2,       // m, the jet ski stops where the ground is shallower
   },
   shore: {
-    weights: [0.4, 0.35, 0.25],             // beach, cliff, bush
-    lengths: [[0.05, 0.35], [0.04, 0.3], [0.04, 0.3]], // run length, fraction of the perimeter (cliff and bush capped at 0.3)
-    giantScale: 0.5,      // shorter cliff and bush runs on giants
     blend: 2,             // angle samples softened at each join
     shelfBush: 0.15,      // seabed slope off bush banks
     bushRise: 0.3,        // bank slope above the water
-  },
-  giant: {
-    region: 9000,         // m, grid of regions holding at most one giant island
-    chance: 0.45,
-    jitter: 0.12,         // centre offset from the region centre, fraction of a region
-    radiusMin: 1100,      // m, mean shore radius
-    radiusMax: 2100,
-    shapeAmp: 0.45,       // bays and peninsulas
-    mountainMin: 120,     // m, ranges and lone mountains
-    mountainMax: 420,
-    hillsMin: 8,
-    hillsMax: 18,
-    spawnGap: 900,        // m from the spawn point to the forced giant's shore
   },
   trees: {
     spacing: 220,         // m² of land per placement attempt

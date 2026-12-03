@@ -49,7 +49,7 @@ const _gc = new THREE.Color(), _gUp = new THREE.Vector3(0, 1, 0);
 // Grass ground at (x, z): any terrain face drawn in green grass (not sand, dry strip, dirt or rock).
 function grassyAt(isl, x, z) {
   const t = surfaceTri(isl, x, z);
-  return t >= 0 && isl.terrainGrassy[t / 9] === 1 && rockTop(isl, x, z) < surfaceAt.y;
+  return t >= 0 && isl.terrainGrassy[t / 9] === 1 && rockTop(isl, x, z) < surfaceAt.y && !(isl.paved && isl.paved(isl, x, z, 0.5));
 }
 
 function layOutGrass(ex, ez) {
