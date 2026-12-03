@@ -17,10 +17,14 @@ const jUi = {
   next: document.getElementById('journalNext'),
   button: document.getElementById('journalButton'),
   alert: document.getElementById('journalAlert'),
+  tabs: { islands: document.getElementById('journalTabIslands'), fauna: document.getElementById('journalTabFauna') },
   spread: 0,
   count: 1, // pages
 };
 document.getElementById('journalHint').textContent = t('journalHint');
+jUi.tabs.islands.textContent = t('journalTabIslands');
+jUi.tabs.fauna.textContent = t('journalTabFauna');
+let journalTab = 'islands'; // 'islands' | 'fauna'
 
 const journalPending = e => !e.notes.trim();
 
@@ -56,9 +60,21 @@ function openJournal(entry = null) {
     else if (code === 'ArrowRight') turnJournal(1);
   });
   if (document.pointerLockElement) document.exitPointerLock();
+  if (entry) journalTab = 'islands';
+  showJournalTab(journalTab);
+  if (journalTab === 'fauna') return;
   const target = entry || journal.entries.find(journalPending);
   renderJournal(target ? { id: target.id, at: target.notes.length } : null);
   if (!target) showSpread(Math.floor((jUi.count - 1) / 2));
+}
+
+// Tabs over the right page: island entries or the fauna album.
+function showJournalTab(tab) {
+  journalTab = tab;
+  for (const [k, el] of Object.entries(jUi.tabs)) el.classList.toggle('active', k === tab);
+  jUi.spread = 0;
+  if (tab === 'fauna') renderFaunaAlbum();
+  else renderJournal();
 }
 
 function closeJournal() {
@@ -181,6 +197,8 @@ function onJournalInput(e, ta, ev) {
   if (ta.style.height !== h) renderJournal({ id: e.id, at: ta.selectionStart });
 }
 
+jUi.tabs.islands.addEventListener('click', () => showJournalTab('islands'));
+jUi.tabs.fauna.addEventListener('click', () => showJournalTab('fauna'));
 jUi.prev.addEventListener('click', () => turnJournal(-1));
 jUi.next.addEventListener('click', () => turnJournal(1));
 jUi.button.addEventListener('click', () => (ui.modal === 'journal' ? closeJournal() : toggleJournal()));

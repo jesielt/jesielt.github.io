@@ -100,8 +100,14 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - O jogador clica na entrada e escreve, até 500 caracteres.
 - O texto do cabeçalho segue o idioma atual. O nome e as notas ficam como foram escritos.
 
-## Save
-- localStorage: seed, dia e hora, vida, ilhas avistadas e nomeadas, posição e desenho das bandeiras, os 5 desenhos e o em uso, entradas do caderno, barraca, jet ski, idioma.
+## Álbum de fauna
+- Abas sobre a página direita do caderno: "Ilhas" (entradas) e "Fauna".
+- Álbum de figurinhas: 50 quadros (Terra 16, Mar 18, Ar 16). Desconhecido: "?" e "Desconhecido". Ao chegar perto de um bicho, o quadro mostra a figura e o nome, e aparece "Nova figurinha: [nome]".
+- As figuras são desenhadas pelo jogo a partir dos próprios modelos 3D.
+- Hoje: Terra — caranguejo vermelho; Mar — sardinha, cirurgião-amarelo, garoupa, tubarão; Ar — puffin, ave migrante.
+
+
+- localStorage: seed, dia e hora, vida, ilhas avistadas e nomeadas, posição e desenho das bandeiras, os 5 desenhos e o em uso, entradas do caderno, figurinhas de fauna descobertas, barraca, jet ski, idioma.
 
 ## Ordem de implementação (um passo por vez)
 1. Mar caribenho + jet ski em primeira pessoa + espuma e som (do Namek).
@@ -129,9 +135,21 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Ajuda
 - Botão fixo no canto: tecla F dentro de um círculo com "?" em cima. F abre a lista de todos os comandos.
 
+## Fauna
+- Catálogo fechado. A seed de cada ilha decide quais espécies vivem nela, quantas e se são mansas ou ariscas.
+- **Caranguejo vermelho:** vive na faixa de areia; anda de lado, entra e sai do mar raso, às vezes se enterra. Foge de quem chega perto. Tem colisão: o coco bate e volta, e o caranguejo levanta as pinças e foge.
+- **Puffin:** colônias com ninhos (tocas) no alto de paredões altos. Voa para longe quando o jogador chega perto e volta depois; de dia, sai para pescar: mergulha no mar, boia um pouco e volta ao ninho. Grunhido grave, parecido com pato.
+- **Tubarão:** em água funda (8 m ou mais). Nada reto e faz curvas, às vezes segue cardumes; alterna trechos fundos com trechos rente à superfície, com a barbatana para fora. 20% nascem bravos: se quem nada chega a 5 m, o tubarão avança e morde (−20% de vida, tela vermelha por 2 s, aviso "Afaste-se do tubarão!"), a cada 2,5 s enquanto o nadador estiver no raio. Fora do raio, desiste; voltando, recomeça.
+- **Aves migrantes:** bandos em V cruzando o céu bem alto. Um bando todo fim de tarde (16h30–17h50); em outras horas do dia, chance menor.
+
+## Conquistas (a implementar)
+Lista de lembrete; nada disso está no jogo ainda.
+- **They don't like it:** quicar um coco num caranguejo.
+- **It went too far:** chutar um coco que vai parar a mais de 100 m do jogador.
+
 ## Projetos futuros
 - Home: ilha escolhida como casa, com casinha construída nela.
-- Bichos aleatórios por ilha (espécie, quantidade, cor, comportamento) a partir de um catálogo fechado.
+- Mais espécies no catálogo da fauna (gaivota, lagarto, tartaruga, golfinho).
 - Fotos para o caderno.
 - Bandeira fora da praia (topo de montanha etc.).
 - Outros tipos de árvore.

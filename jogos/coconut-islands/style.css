@@ -149,6 +149,7 @@ body.touch .touch-notice p:first-child { font-size: 1.8rem; font-weight: 700; ma
 body.touch .speed, body.touch .help-button, body.touch .spice, body.touch .mute { display: none; }
 
 .glare { position: fixed; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
+.bite { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 0, 0, 0.35) 30%, rgba(150, 0, 0, 0.85) 100%); }
 .clock {
   position: fixed; left: 16px; top: 14px;
   font-size: 0.85rem; font-weight: 600; opacity: 0.8;
@@ -380,6 +381,27 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
   from { box-shadow: 0 0 0 2px rgba(255, 140, 30, 0.35); }
   to { box-shadow: 0 0 0 3px rgba(255, 140, 30, 0.85), 0 0 16px rgba(255, 140, 30, 0.55); }
 }
+/* Tabs over the right page. */
+.journal-tabs { position: absolute; left: 50%; top: -30px; display: flex; gap: 6px; padding-left: 40px; }
+.journal-tabs button {
+  height: 34px; padding: 0 16px 4px; border: 0; border-radius: 10px 10px 0 0;
+  background: #c9b27a; color: #5a3a1a; font: 700 20px Caveat, cursive; cursor: pointer;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+.journal-tabs button.active { background: var(--page); color: #33281a; }
+/* Fauna album: sticker grid, 5 per row. */
+.fgrid { display: grid; grid-template-columns: repeat(5, 66px); gap: 6px 8px; }
+.fcell { display: flex; flex-direction: column; align-items: center; width: 66px; text-align: center; line-height: 1; }
+.fpic {
+  width: 58px; height: 58px; display: grid; place-items: center;
+  border: 2px dashed rgba(90, 60, 20, 0.45); border-radius: 8px;
+  font-size: 30px; color: rgba(90, 60, 20, 0.5);
+}
+.fcell.known .fpic { border: 2px solid #8a5a2a; background: #fffbe6; box-shadow: 1px 2px 4px rgba(60, 35, 10, 0.35); }
+.fpic img { width: 56px; height: 56px; }
+.fcell span { margin-top: 3px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+.fcell:not(.known) span { opacity: 0.55; }
+.fcount { margin: 0; font-size: 26px; font-weight: 700; }
 .journal-nav {
   position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
   display: flex; align-items: center; justify-content: center; gap: 22px;

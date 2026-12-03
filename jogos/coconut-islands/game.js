@@ -45,6 +45,11 @@ const PARTS = [
   'seabed', // sea floor patch around the swimmer
   'seaplants', // seagrass, algae, fans and coral
   'fish',   // schools and lone fish around the swimmer
+  'fauna',  // per-island species from the seed
+  'crabs',  // red beach crabs
+  'puffins', // cliff colonies, fishing trips and calls
+  'migrants', // V flocks crossing the sky
+  'sharks', // calm and angry sharks; fins at the surface, bites
   'leash',  // cord from the ankle to the jet ski
   'headlight', // jet ski lamp at night
   'bubbles', // bubbles under water (ported from Namek)
@@ -58,6 +63,8 @@ const PARTS = [
   'timehud', // day and hour corner, dusk notice
   'vitals', // health, its bar, death
   'journal', // explorer's journal
+  'faunapics', // sticker pictures rendered from the models
+  'faunabook', // fauna album: species, discovery, pages
   'flageditor', // flag editor panel (K)
   'tentmodel', // four-sided dome tent mesh
   'tent',   // pitching and packing the tent

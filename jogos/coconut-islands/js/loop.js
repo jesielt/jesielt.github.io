@@ -27,6 +27,11 @@ function frame() {
   updateSeaSound(dt);
   updateUnderwater(dt, eye);
   updateFish(dt, eye);
+  updateCrabs(dt, eye);
+  updatePuffins(dt, eye);
+  updateMigrants(dt, eye);
+  updateSharks(dt, eye);
+  updateFaunaBook(dt, eye);
   updateHeadlight();
   updateAtlas(dt, eye);
   updateFlags(dt, eye);

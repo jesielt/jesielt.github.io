@@ -19,6 +19,7 @@ function collectSave() {
     flagDesign,
     islands: atlas.islands,
     journal: journal.entries,
+    fauna: [...faunaSeen],
     camp: { tent: camp.tent, fires: camp.fires },
     jetski: { x: round2(j.x), z: round2(j.z), heading: round2(jetski.heading) },
     player: {
@@ -50,6 +51,7 @@ function restoreSave(s) {
   }
   journal.entries.push(...s.journal);
   refreshJournalAlert();
+  for (const id of s.fauna || []) faunaSeen.add(id);
   camp.tent = s.camp.tent;
   placeTentMesh();
   for (const f of s.camp.fires) {
