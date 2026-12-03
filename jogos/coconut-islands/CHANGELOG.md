@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.0-alpha
+
+- Jet ski redrawn in a retro style: narrower V hull with a raised, pointed bow and a low transom; cream hull with a wide coral stripe, mint deck, brown saddle seat with raised rails beside the footwells.
+- Coral cowling rising from the seat to the handlebar; the steering column now holds a swept-back chrome handlebar with rounded grips.
+- Tall three-panel tinted windshield with a chrome edge, round chrome headlamp at the cowling front (the headlight beam starts there and the lens glows at night), and a "7" racing roundel on each side.
+- Digital speed screen on the cowling: three seven-segment digits in km/h and a bar graph, redrawn only when the shown speed changes.
+- Hitting a cliff or a bush bank at speed shows a notice that landing only works on sand (at most every 15 s).
+- Tent: the inside no longer stays lit at night; the fabric's shade glow fades with the daylight.
+
 ## v1.0.2-alpha
 
 - Flag editor on K or the flag icon beside the journal: a 16 × 8 grid of big cells, a 16-colour palette, 14 patterns laid over the grid in the chosen colour (fill, halves, quarter, bands, cross, stripes, diagonal, saltire, triangle, disc, border, checker) and Clear. Five saved flags as tabs on the left; the one marked ★ goes on new flags. An option also restyles the flags already planted.

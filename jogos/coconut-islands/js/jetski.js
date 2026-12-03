@@ -12,6 +12,7 @@ const jetski = {
   time: 0,
   turbo: false,   // "spice things up" (G): ×10 speeds and jump height, on the jet ski, on foot and swimming
   ridden: true,   // false while the player is on foot
+  shoreHintAt: 0, // s, jetski.time before which the shore hint stays quiet
 };
 jetski.group.rotation.order = 'YXZ';
 
@@ -75,6 +76,11 @@ function updateJetski(dt) {
       else land = s.ridden;
     }
     if (blocked) {
+      // Hint once in a while when a ridden jet ski hits a cliff or bush bank at speed.
+      if (!land && s.ridden && v > 2 && s.time > s.shoreHintAt) {
+        s.shoreHintAt = s.time + 15;
+        showNotice(t('beachOnlyNotice'));
+      }
       const dir = Math.atan2(-s.vel.x, -s.vel.z);
       s.speed = 0;
       s.vel.set(0, 0, 0);
