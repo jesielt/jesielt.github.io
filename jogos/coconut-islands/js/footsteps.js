@@ -1,5 +1,5 @@
-// Footsteps on foot: soil and grass crunch, a sand hiss on beaches, a hard knock on rock, a splash
-// in shallow water. Crunch: ~300 ms, a heel burst then a toe/roll bump, both made of crackles.
+// Footsteps on foot: soil and grass crunch, a sand hiss on beaches, a hard knock on rock, a splash in
+// shallow water. Crunch: ~300 ms, a heel burst then a toe/roll bump, both made of crackles.
 // A few crunch buffers are rendered once and picked at random.
 // One step per whole unit of player.step (player.js, which also caps the rate); alternate steps lean left and right.
 const FOOTSTEP = {
@@ -31,17 +31,16 @@ const ROCK_STEP = {
   thump: 0.5,     // heel thump relative to the dirt step's
 };
 
-// Shallow water: a splash, a short high hiss and many tiny high resonances, kept above ~2.5 kHz
-// (lower ones read as vowels), optionally mixed with the sand hiss (SAND_STEP). Louder when deeper.
+// Shallow water: a recorded splash (WATER_STEP_WAV, waterstepdata.js), cut to `length` and faded at
+// both ends, with the sand hiss (SAND_STEP) mixed in. Louder when deeper.
 const WATER_STEP = {
   volume: 0.08,
-  sand: 1,          // share of the sand step mixed in (0 = none, 1 = as on the beach)
-  splashTime: 0.06, // s, splash fall (time constant); droplets thin out over ~3x this
-  hiss: 0.1,        // the short noise hit, relative to the droplets
-  drops:20,       // tiny resonances per splash
-  dropPitch: [2500, 5000], // Hz
-  dropRing: [0.001, 0.004], // s each one rings
-  deep: 0.6,        // extra volume at wading depth (0 = same as ankle-deep)
+  sand: 0.8,        // share of the sand step mixed in (0 = none, 1 = as on the beach)
+  pitch: 1.1,       // playback speed: below 1 lower and longer, above 1 higher and shorter
+  length: 0.35,    // s kept from the 0.56 s recording; a longer tail runs into the next step
+  fadeIn: 0.05,  // s
+  fadeOut: 0.05,  // s, ending at `length`
+  deep: 1.0,      // extra volume at wading depth (0 = same as ankle-deep)
 };
 
 let _footstepLast = 0, _footstepCount = 0;
@@ -194,52 +193,36 @@ function stepThump(t, out, level) {
   o.stop(t + 0.14);
 }
 
-function buildFootstepSplash(ctx) {
-  const sr = ctx.sampleRate, W = WATER_STEP, n = Math.floor(sr * W.splashTime * 5);
-  const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
-  for (let k = 0; k < W.drops; k++) {
-    const at = Math.floor(sr * Math.min(W.splashTime * 4, -W.splashTime * Math.log(1 - 0.98 * Math.random())));
-    const f = W.dropPitch[0] * (W.dropPitch[1] / W.dropPitch[0]) ** Math.random();
-    const ring = W.dropRing[0] + (W.dropRing[1] - W.dropRing[0]) * Math.random();
-    const r = Math.exp(-1 / (ring * sr)), c = 2 * r * Math.cos(2 * Math.PI * f / sr);
-    const level = (0.2 + 0.8 * Math.random() ** 2) * (1 - r) * Math.exp(-at / (sr * W.splashTime * 2));
-    const len = Math.min(n - at, Math.floor(ring * sr * 5));
-    let y1 = 0, y2 = 0;
-    for (let i = 0; i < len; i++) {
-      const y = c * y1 - r * r * y2 + (i < 3 ? Math.random() * 2 - 1 : 0);
-      y2 = y1; y1 = y;
-      d[at + i] += level * y;
-    }
-  }
-  let peakDrops = 0;
-  for (let i = 0; i < n; i++) peakDrops = Math.max(peakDrops, Math.abs(d[i]));
-  let peak = 0;
-  for (let i = 0; i < n; i++) {
-    const s = i / sr, env = s < 0.003 ? s / 0.003 : Math.exp(-(s - 0.003) / (W.splashTime * 0.5));
-    d[i] = d[i] / peakDrops + W.hiss * env * (Math.random() * 2 - 1);
-    peak = Math.max(peak, Math.abs(d[i]));
-  }
-  for (let i = 0; i < n; i++) d[i] = d[i] / peak * Math.min(1, (n - i) / (sr * 0.02));
-  return buf;
+// Decodes the embedded splash once (base64, so it also loads from file://).
+function loadWaterStep(ctx) {
+  audio.stepWater = 'loading';
+  const bin = atob(WATER_STEP_WAV), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  ctx.decodeAudioData(bytes.buffer).then(src => {
+    const W = WATER_STEP, sr = src.sampleRate, n = Math.min(src.length, Math.floor(sr * W.length));
+    const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0), s = src.getChannelData(0);
+    const fi = Math.max(1, sr * W.fadeIn), fo = Math.max(1, sr * W.fadeOut);
+    for (let i = 0; i < n; i++) d[i] = s[i] * Math.min(1, i / fi, (n - i) / fo);
+    audio.stepWater = buf;
+  }).catch(() => { audio.stepWater = null; });
 }
 
 function playWaterStep(side, depth) {
   const ctx = audio.ctx, t = ctx.currentTime, W = WATER_STEP;
-  if (!audio.stepSplash) audio.stepSplash = Array.from({ length: FOOTSTEP.variants }, () => buildFootstepSplash(ctx));
+  if (W.sand > 0) playSandStep(side, W.sand);
+  if (!audio.stepWater) loadWaterStep(ctx);
+  if (!(audio.stepWater instanceof AudioBuffer)) return;
   const deep = Math.min(1, depth / CONFIG.walk.wadeMax);
   const out = ctx.createGain();
-  out.gain.value = W.volume * (1 + W.deep * deep) * (0.7 + 0.6 * Math.random());
+  out.gain.value = W.volume * (1 + W.deep * deep) * (0.75 + 0.5 * Math.random());
   const pan = ctx.createStereoPanner();
   pan.pan.value = side * FOOTSTEP.pan;
   out.connect(pan).connect(audio.out);
-  const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter();
-  src.buffer = audio.stepSplash[Math.floor(Math.random() * FOOTSTEP.variants)];
-  src.playbackRate.value = 0.9 + 0.2 * Math.random();
-  hp.type = 'highpass';
-  hp.frequency.value = 1500;
-  src.connect(hp).connect(out);
+  const src = ctx.createBufferSource();
+  src.buffer = audio.stepWater;
+  src.playbackRate.value = WATER_STEP.pitch * (0.88 + 0.24 * Math.random());
+  src.connect(out);
   src.start(t);
-  if (W.sand > 0) playSandStep(side, W.sand);
 }
 
 function playFootstep(wet, side) {

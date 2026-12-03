@@ -43,7 +43,8 @@ const PARTS = [
   'breeze', // wind on land
   'shore',  // wave sound on beaches
   'seasound', // open-sea ambience at low speed
-  'footsteps', // low thump per stride on foot
+  'waterstepdata', // recorded splash for steps in water (base64)
+  'footsteps', // steps on soil, sand, rock and water
   'seabed', // sea floor patch around the swimmer
   'seaplants', // seagrass, algae, fans and coral
   'searocks', // loose stones and boulders on the seabed
