@@ -69,6 +69,8 @@ function restoreSave(s) {
 }
 
 function startGame() {
+  // Plays at once when the browser allows it (e.g. arriving by a click on this site); else on the first click or key.
+  startSound();
   if (gameStart.backdrop) return startBackdrop();
   if (gameStart.save) restoreSave(gameStart.save);
   else {

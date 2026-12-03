@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1-alpha
+
+- Clothesline beside the pitched tent: two wooden posts, a cord and a light blue towel with a dark band near each end, held by two pegs and swaying in the wind. It stands on the right of the door seen from outside, or on the left when the right side is wet; it goes away with the tent.
+- Sound starts as soon as the title screen or the game loads, when the browser allows it (arriving by a click on the site); otherwise on the first click or key. It still pauses while the window is in the background.
+
 ## v1.0.0-alpha
 
 First build: open sea, jet ski, islands, vegetation and walking on land.

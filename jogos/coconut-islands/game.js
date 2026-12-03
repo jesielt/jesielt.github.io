@@ -2,7 +2,7 @@
 // Axes: y up, sea surface at y = 0. Units: metres, seconds, radians.
 
 // Bumped on every push; mirror it in index.html (game.js and style.css query strings). See CHANGELOG.md.
-const VERSION = '1.0.0-alpha';
+const VERSION = '1.0.1-alpha';
 console.log(`Coconut Islands v${VERSION}`);
 
 // Plain scripts sharing globals, loaded in order: at load time a part may only use
@@ -58,6 +58,7 @@ const PARTS = [
   'tentmodel', // four-sided dome tent mesh
   'tent',   // pitching and packing the tent
   'bonfire', // campfire beside the tent
+  'clothesline', // clothesline with a towel beside the tent
   'drink',  // coconut water
   'sleep',  // sleep near the tent at night
   'glare',  // dazzle after staring at the sun

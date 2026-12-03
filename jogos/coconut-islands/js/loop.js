@@ -34,6 +34,7 @@ function frame() {
   updateRest(dt);
   updateTent();
   updateBonfires();
+  updateClothesline();
   updateHealthHud();
   updateGlare(dt, eye);
   updateMinimap(dt);

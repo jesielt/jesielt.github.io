@@ -16,6 +16,7 @@ function placeTentMesh() {
     tentMesh.traverse(o => o.geometry && o.geometry.dispose());
     tentMesh = null;
   }
+  placeClothesline();
   const c = camp.tent;
   if (!c) return;
   // Local to world: rotation.y = yaw maps (x, z) to (x cos + z sin, -x sin + z cos).
