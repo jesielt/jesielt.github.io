@@ -61,6 +61,7 @@ const PARTS = [
   'naming', // orbit around the island and the name box
   'hud',    // help panel, prompts, speed, touch notice
   'timehud', // day and hour corner, dusk notice
+  'badge',  // reward card: new stickers, later achievements
   'vitals', // health, its bar, death
   'journal', // explorer's journal
   'faunapics', // sticker pictures rendered from the models

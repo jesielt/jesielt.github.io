@@ -38,7 +38,7 @@ function updateFaunaBook(dt, eye) {
   for (const sp of FAUNA_SPECIES) {
     if (faunaSeen.has(sp.id) || !sp.seen(eye)) continue;
     faunaSeen.add(sp.id);
-    showNotice(t('faunaNew').replace('{name}', sp.name[LANG]), 4);
+    showBadge(t('faunaNew'), sp.name[LANG], faunaPic(sp));
     saveSoon();
     if (ui.modal === 'journal' && journalTab === 'fauna') renderFaunaAlbum();
   }

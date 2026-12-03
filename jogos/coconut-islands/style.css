@@ -381,6 +381,32 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
   from { box-shadow: 0 0 0 2px rgba(255, 140, 30, 0.35); }
   to { box-shadow: 0 0 0 3px rgba(255, 140, 30, 0.85), 0 0 16px rgba(255, 140, 30, 0.55); }
 }
+/* Reward card (new sticker, achievements): pops in under the top edge. */
+.badge {
+  position: fixed; top: 70px; left: 50%; z-index: 5;
+  display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 12px;
+  background: #fff; border: 3px solid #2f7fd6; border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0, 40, 90, 0.35);
+  color: #1b2b3a; pointer-events: none;
+  opacity: 0; transform: translate(-50%, -24px) scale(0.7);
+  transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.25s;
+}
+.badge.shown { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.badge-star { position: absolute; left: -18px; top: -18px; width: 38px; height: 38px; }
+.badge-star svg { width: 100%; height: 100%; fill: #ffc83d; stroke: #d98a00; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
+.badge.shown .badge-star { animation: badgeStar 0.9s ease-out; }
+@keyframes badgeStar { from { transform: rotate(-120deg) scale(0.2); } 70% { transform: rotate(15deg) scale(1.15); } to { transform: none; } }
+.badge-spark { position: absolute; width: 8px; height: 8px; background: #ffd34d; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; }
+.badge.shown .badge-spark { animation: badgeSpark 1.4s ease-in-out infinite; }
+.badge-spark.s1 { right: -10px; top: -8px; }
+.badge-spark.s2 { right: 18px; bottom: -10px; width: 10px; height: 10px; animation-delay: 0.45s !important; }
+.badge-spark.s3 { left: 30px; bottom: -9px; width: 6px; height: 6px; animation-delay: 0.9s !important; }
+@keyframes badgeSpark { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+.badge-pic { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 10px; background: #eaf3ff; }
+.badge-pic img { width: 54px; height: 54px; }
+.badge-text { display: flex; flex-direction: column; gap: 2px; }
+.badge-text small { font: 800 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #2f7fd6; }
+.badge-text strong { font: 700 26px/1 Caveat, cursive; color: #1b2b3a; }
 /* Tabs over the right page. */
 .journal-tabs { position: absolute; left: 50%; top: -30px; display: flex; gap: 6px; padding-left: 40px; }
 .journal-tabs button {
