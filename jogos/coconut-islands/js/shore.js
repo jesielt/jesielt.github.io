@@ -2,7 +2,7 @@
 // sand, then a long fizz while it drains. Loud near a beach waterline, gone ~100 m away.
 // The small along-shore phase offsets of the swash shader are ignored.
 const SHORE = {
-  volume: 0.3,
+  volume: 0.2,
   near: 12,     // m from the waterline at full volume
   far: 100,     // m where it fades out
   roarTime: 1.8, // s, decay of the roar after the wave peaks (time constant)
