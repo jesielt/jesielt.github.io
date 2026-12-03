@@ -97,7 +97,8 @@ function journalBlock(e) {
   ta.value = e.notes;
   ta.dataset.id = e.id;
   ta.classList.toggle('pending', journalPending(e));
-  ta.addEventListener('input', () => onJournalInput(e, ta));
+  ta.addEventListener('input', ev => onJournalInput(e, ta, ev));
+  ta.addEventListener('blur', () => cleanNotes(e, ta));
   // Typing keys do not reach the game; Esc closes.
   ta.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeJournal(); });
   return b;
@@ -158,8 +159,19 @@ function turnJournal(dir) {
   showSpread(jUi.spread + dir);
 }
 
+// Runs the text check at the end of a word (space, line break, paste) and when leaving the box.
+function cleanNotes(e, ta) {
+  const r = cleanText(ta.value, ta.selectionStart);
+  if (r.text === ta.value) return;
+  ta.value = r.text.slice(0, JOURNAL.maxNotes);
+  if (document.activeElement === ta) ta.setSelectionRange(r.caret, r.caret);
+  e.notes = ta.value;
+  saveSoon();
+}
+
 // Saves as typed; lays the pages out again when the notes gain or lose a line.
-function onJournalInput(e, ta) {
+function onJournalInput(e, ta, ev) {
+  if (ev && (ev.inputType === 'insertLineBreak' || ev.inputType === 'insertFromPaste' || /\s/.test(ev.data || ''))) cleanNotes(e, ta);
   e.notes = ta.value.slice(0, JOURNAL.maxNotes);
   ta.classList.toggle('pending', journalPending(e));
   refreshJournalAlert();

@@ -46,13 +46,48 @@ function nameHash(s) {
   return h;
 }
 
-function nameOk(name) {
-  const s = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[013457@$]/g, c => NAME_FOLD[c]).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
-  for (let i = 0; i < s.length; i++) for (let j = i + 3; j <= s.length; j++) {
-    if (NAME_SET.has(nameHash(s.slice(i, j)))) return false;
+const NAME_RUNS = [4, 6, 8]; // folded run lengths in NAME_SET
+
+// Letters of the text after folding, each with its index in the original.
+function foldText(text) {
+  let s = '';
+  const at = [];
+  for (let i = 0; i < text.length; i++) {
+    let c = text[i].normalize('NFD')[0].toLowerCase();
+    c = NAME_FOLD[c] || c;
+    if (c < 'a' || c > 'z' || c === s[s.length - 1]) continue;
+    s += c;
+    at.push(i);
   }
-  return true;
+  return { s, at };
+}
+
+// Matched spans [start, end) of the original text, widened to whole words.
+function textSpans(text) {
+  const { s, at } = foldText(text), spans = [];
+  for (const n of NAME_RUNS) for (let i = 0; i + n <= s.length; i++) {
+    if (!NAME_SET.has(nameHash(s.slice(i, i + n)))) continue;
+    let a = at[i], b = at[i + n - 1] + 1;
+    while (a > 0 && !/\s/.test(text[a - 1])) a--;
+    while (b < text.length && !/\s/.test(text[b])) b++;
+    spans.push([a, b]);
+  }
+  return spans.sort((p, q) => p[0] - q[0]);
+}
+
+const nameOk = name => !textSpans(name).length;
+
+// Replaces matched words with NAME_FALLBACK; `caret` is moved along. Returns { text, caret }.
+function cleanText(text, caret = text.length) {
+  let out = '', last = 0, moved = caret;
+  for (const [a, b] of textSpans(text)) {
+    if (b <= last) continue;
+    const from = Math.max(a, last);
+    out += text.slice(last, from) + NAME_FALLBACK;
+    if (caret >= b) moved += NAME_FALLBACK.length - (b - from);
+    last = b;
+  }
+  return { text: out + text.slice(last), caret: moved };
 }
 
 naming.input.addEventListener('keydown', e => {
