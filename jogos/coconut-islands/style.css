@@ -404,13 +404,14 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
 .fcount { margin: 0; font-size: 26px; font-weight: 700; }
 /* Page-turn buttons at the bottom corners next to the spine, across from the page numbers. */
 .jturn {
-  position: absolute; bottom: 20px; width: 40px; height: 32px; border: 0; border-radius: 999px;
-  background: #6b3a1a; color: #f6e6a2;
-  font: 700 20px system-ui, sans-serif; cursor: pointer;
+  position: absolute; bottom: 20px; width: 40px; height: 32px; padding: 0; border: 0; border-radius: 999px;
+  display: grid; place-items: center;
+  background: #6b3a1a; color: #f6e6a2; cursor: pointer;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
 }
 .jturn.prev { right: calc(50% + 22px); }
 .jturn.next { left: calc(50% + 22px); }
+.jturn svg { width: 20px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .jturn:hover { background: #8a4b22; }
 .jturn:disabled { visibility: hidden; }
 .blackout { position: fixed; inset: 0; display: grid; place-items: center; background: #000; opacity: 0; pointer-events: none; }
