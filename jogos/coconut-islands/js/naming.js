@@ -73,7 +73,10 @@ function startOrbit() {
   naming.height = naming.radius * 0.45 + 25;
   naming.angle = Math.atan2(player.pos.z - isl.cz, player.pos.x - isl.cx);
   showIslandBanner(islandTitle(naming.entry.name));
-  setModal('orbit');
+  // Esc skips to the final ease back into the eye.
+  setModal('orbit', code => {
+    if (code === 'Escape') naming.t = Math.max(naming.t, NAMING.orbit - NAMING.blend);
+  });
   scene.add(camera);
 }
 

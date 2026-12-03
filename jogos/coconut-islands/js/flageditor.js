@@ -2,9 +2,9 @@
 // patterns laid over the grid. Edits drafts; "Done" keeps them and the slot in use for new flags
 // and, if ticked, restyles the flags already planted.
 const FLAG_EDITOR = {
-  cell: 40,       // px per grid cell
-  icon: [36, 24], // px, pattern buttons
-  tab: [48, 32],  // px, slot previews
+  cell: 30,       // px per grid cell
+  icon: [32, 16], // px, pattern buttons
+  tab: [48, 24],  // px, slot previews
 };
 
 const fe = {
@@ -16,6 +16,7 @@ const fe = {
   use: document.getElementById('flagUse'),
   all: document.getElementById('flagAll'),
   button: document.getElementById('flagButton'),
+  hint: document.getElementById('flagHint'),
   drafts: [], // one cell array per slot
   tab: 0,     // slot being edited
   active: 0,  // slot in use
@@ -153,7 +154,26 @@ function openFlagEditor() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 
+// Puts the starting design in place of any design that fails the check; true if something was replaced.
+function resetRejectedFlags() {
+  let hit = false;
+  fe.drafts.forEach((cells, i) => {
+    if (flagDesignOk(encodeFlag(cells))) return;
+    fe.drafts[i] = decodeFlag(FLAG_DEFAULT);
+    hit = true;
+  });
+  if (!hit) return false;
+  feTabs.forEach(({ cv }, i) => drawFlagThumb(cv, fe.drafts[i]));
+  drawFlagEditor();
+  fe.hint.textContent = t('flagRejected');
+  fe.hint.classList.add('warn');
+  return true;
+}
+
 function closeFlagEditor(keep = false) {
+  if (keep && resetRejectedFlags()) return;
+  fe.hint.textContent = t('flagEditorHint');
+  fe.hint.classList.remove('warn');
   if (keep) {
     flagDesign.slots = fe.drafts.map(encodeFlag);
     flagDesign.active = fe.active;

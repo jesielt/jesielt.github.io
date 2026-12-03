@@ -2,7 +2,7 @@
 const FLAG = {
   pole: 2.8,         // m above the sand
   sink: 0.3,         // m below it
-  cloth: [1.1, 0.7], // m, width × height
+  cloth: [1.2, 0.6], // m, width × height; 2:1 like FLAG_GRID
   gap: 0.075,        // m from the pole axis to the cloth edge
   halyard: 0.045,    // m from the pole axis to the rope
   cleat: 1.1,        // m, lower end of the rope
