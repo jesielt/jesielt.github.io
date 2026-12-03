@@ -48,6 +48,7 @@ const HELP_ROWS = [
   [['Esc'], 'releaseMouse'],
   [['M'], 'openMap'],
   [['J'], 'openJournal'],
+  [['K'], 'openFlagEditor'],
   [['G'], 'spice'],
   [['T'], 'fastTime'],
   [['N'], 'skipHour'],

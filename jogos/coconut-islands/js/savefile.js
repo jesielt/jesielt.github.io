@@ -1,7 +1,10 @@
 // Save slot in localStorage. The format carries `v`; older versions go through SAVE_UPGRADES, unknown ones are dropped.
 const SAVE_KEY = 'coconut.save';
-const SAVE_VERSION = 1;
-const SAVE_UPGRADES = {}; // v -> function turning a save of version v into v + 1
+const SAVE_VERSION = 2;
+// v -> function turning a save of version v into v + 1.
+const SAVE_UPGRADES = {
+  1: s => ({ ...s, v: 2, flagDesign: null }), // v2: flag designs (slots, active); missing ones keep the defaults
+};
 
 function readSave() {
   try {

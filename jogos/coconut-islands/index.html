@@ -85,6 +85,33 @@
     <span class="journal-alert" id="journalAlert" hidden>!</span>
   </button>
 
+  <button class="flag-button" id="flagButton" type="button" aria-label="flag (K)">
+    <kbd>K</kbd>
+    <svg viewBox="0 0 36 44" aria-hidden="true">
+      <rect x="5" y="2" width="3" height="41" rx="1.5" fill="#f2eee4"/>
+      <path d="M8 4c6-3 11 3 17 0s7-1 9 0v19c-2-1-4-3-9 0s-11-3-17 0z" fill="#f8f8f2"/>
+    </svg>
+  </button>
+
+  <div class="flag-editor" id="flagEditor" role="dialog" aria-labelledby="flagTitle" hidden>
+    <div class="flag-tabs" id="flagTabs"></div>
+    <h2 id="flagTitle"></h2>
+    <div class="flag-palette" id="flagPalette"></div>
+    <div class="flag-body">
+      <canvas class="flag-grid" id="flagGrid"></canvas>
+      <div class="flag-patterns" id="flagPatterns"></div>
+    </div>
+    <p class="flag-hint" id="flagHint"></p>
+    <label class="flag-all"><input type="checkbox" id="flagAll"> <span id="flagAllLabel"></span></label>
+    <div class="flag-actions">
+      <button id="flagReset" type="button"></button>
+      <button id="flagUse" type="button" class="use"></button>
+      <span></span>
+      <button id="flagCancel" type="button"></button>
+      <button id="flagDone" type="button" class="primary"></button>
+    </div>
+  </div>
+
   <div class="journal" id="journal" role="dialog" aria-label="journal" hidden>
     <div class="journal-book"><div class="journal-pages" id="journalPages"></div></div>
     <div class="journal-nav">

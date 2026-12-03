@@ -49,12 +49,14 @@ const PARTS = [
   'bubbles', // bubbles under water (ported from Namek)
   'underwater', // fog, muffled sound, screen tint and air bar
   'atlas',  // sighted islands, names and flags (save-ready state)
+  'flagdesign', // flag designs: palette, patterns, materials
   'flag',   // flag model and planting on beach sand
   'naming', // orbit around the island and the name box
   'hud',    // help panel, prompts, speed, touch notice
   'timehud', // day and hour corner, dusk notice
   'vitals', // health, its bar, death
   'journal', // explorer's journal
+  'flageditor', // flag editor panel (K)
   'tentmodel', // four-sided dome tent mesh
   'tent',   // pitching and packing the tent
   'bonfire', // campfire beside the tent

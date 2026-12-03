@@ -16,6 +16,7 @@ function collectSave() {
     lang: LANG,
     time: { day: gameTime.day, hour: Math.round(gameTime.hour * 1e4) / 1e4 },
     health: vitals.health,
+    flagDesign,
     islands: atlas.islands,
     journal: journal.entries,
     camp: { tent: camp.tent, fires: camp.fires },
@@ -40,11 +41,12 @@ function restoreSave(s) {
   gameTime.day = s.time.day;
   gameTime.hour = s.time.hour;
   vitals.health = s.health;
+  loadFlagDesigns(s.flagDesign);
   Object.assign(atlas.islands, s.islands);
   for (const e of Object.values(atlas.islands)) {
     const isl = islandById(e.id);
     if (isl) buildRelief(isl, e.id);
-    if (e.flag) addFlagMesh(e.flag.x, e.flag.y, e.flag.z);
+    if (e.flag) addFlagMesh(e.flag.x, e.flag.y, e.flag.z, e.flag.d);
   }
   journal.entries.push(...s.journal);
   refreshJournalAlert();

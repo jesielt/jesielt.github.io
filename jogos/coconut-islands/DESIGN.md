@@ -74,7 +74,10 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Ao fincar: a câmera gira em volta da ilha e abre a caixa de nome.
 - Caixa de nome: "Nomeie sua ilha: [____]" / "Name your island: [____]". Sem palavra fixa ("Ilha"/"Island"): quem quiser escreve. O campo aceita no máximo 20 caracteres.
 - O nome passa a ser o nome oficial da ilha.
-- Bandeira padrão até existir o editor de bandeira.
+- Mastro com bola no topo e corda (adriça) presa ao pano por dois fios.
+- Desenho da bandeira no editor (K ou ícone ao lado do caderno): grade de 12 × 8 quadrados grandes, paleta de 16 cores, padrões básicos (metade, quadrante, faixas, cruz, diagonal, X, triângulo, círculo, borda, xadrez) pintados na cor escolhida, e botão de limpar (deixa tudo branco).
+- 5 espaços de bandeira, em abas à esquerda do editor. A aba com ★ é a bandeira em uso, a que vai nas próximas ilhas; "Usar esta bandeira" muda a aba em uso. O primeiro espaço começa com uma bandeira sorteada pelo seed (um dos padrões em uma cor, sem o branco, sobre fundo branco) e os outros em branco.
+- Opção "Pôr a bandeira em uso também nas já fincadas": marcada, troca todas; desmarcada, só as próximas.
 
 ## Barraca
 - Barraca moderna de domo de 4 lados (base quadrada, corpo laranja, sobreteto amarelo, varetas em X, piso cinza tipo banheira, porta em arco com abas enroladas, estacas e cordas nos cantos). Montar e desmontar com C.
@@ -95,7 +98,7 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - O texto do cabeçalho segue o idioma atual. O nome e as notas ficam como foram escritos.
 
 ## Save
-- localStorage: seed, dia e hora, vida, ilhas avistadas e nomeadas, posição das bandeiras, entradas do caderno, barraca, jet ski, idioma.
+- localStorage: seed, dia e hora, vida, ilhas avistadas e nomeadas, posição e desenho das bandeiras, os 5 desenhos e o em uso, entradas do caderno, barraca, jet ski, idioma.
 
 ## Ordem de implementação (um passo por vez)
 1. Mar caribenho + jet ski em primeira pessoa + espuma e som (do Namek).
@@ -125,7 +128,6 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 
 ## Projetos futuros
 - Home: ilha escolhida como casa, com casinha construída nela.
-- Editor de bandeira (cores, faixas, símbolo).
 - Bichos aleatórios por ilha (espécie, quantidade, cor, comportamento) a partir de um catálogo fechado.
 - Fotos para o caderno.
 - Bandeira fora da praia (topo de montanha etc.).
