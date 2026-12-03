@@ -20,6 +20,7 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 ## Fundo do mar e mergulho
 - Base do fundo do mar do Namek (`fundoDoMar` em `namek/js/agua.js`, relevo em `namek/js/ilhas.js`), com mais plantas marinhas e cores caribenhas: areia clara no raso, tons mais fundos longe da costa.
 - Mergulho: fora do jet ski, segurar Shift (mesma tecla do dash do jet ski).
+- Sem empuxo: parado debaixo d'água, o nadador fica na mesma profundidade. Espaço sobe; sem ar, sobe sozinho.
 - Do Namek (`namek/js/mergulho.js`): barra de ar, bolhas e efeitos de estar submerso, com tons azuis em vez de verdes.
 
 ## Tempo, sono e vida
@@ -139,7 +140,7 @@ Jogo 3D lowpoly de exploração no navegador, com three.js. Sem missões, NPCs h
 - Catálogo fechado. A seed de cada ilha decide quais espécies vivem nela, quantas e se são mansas ou ariscas.
 - **Caranguejo vermelho:** vive na faixa de areia; anda de lado, entra e sai do mar raso, às vezes se enterra. Foge de quem chega perto. Tem colisão: o coco bate e volta, e o caranguejo levanta as pinças e foge.
 - **Puffin:** colônias com ninhos (tocas) no alto de paredões altos. Voa para longe quando o jogador chega perto e volta depois; de dia, sai para pescar: mergulha no mar, boia um pouco e volta ao ninho. Grunhido grave, parecido com pato.
-- **Tubarão:** em água funda (8 m ou mais). Nada reto e faz curvas, às vezes segue cardumes; alterna trechos fundos com trechos rente à superfície, com a barbatana para fora. 20% nascem bravos: se quem nada chega a 5 m, o tubarão avança e morde (−20% de vida, tela vermelha por 2 s, aviso "Afaste-se do tubarão!"), a cada 2,5 s enquanto o nadador estiver no raio. Fora do raio, desiste; voltando, recomeça.
+- **Tubarão:** em água funda (8 m ou mais). Nada reto e faz curvas, às vezes segue cardumes; alterna trechos fundos com trechos rente à superfície, com a barbatana para fora. 40% nascem bravos: se quem nada chega a 5 m, o tubarão avança e morde (−20% de vida, tela vermelha por 2 s, aviso "Afaste-se do tubarão!"), a cada 2,5 s enquanto o nadador estiver no raio. Fora do raio, desiste; voltando, recomeça.
 - **Aves migrantes:** bandos em V cruzando o céu bem alto. Um bando todo fim de tarde (16h30–17h50); em outras horas do dia, chance menor.
 
 ## Conquistas (a implementar)

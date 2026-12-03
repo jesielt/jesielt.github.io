@@ -1,4 +1,4 @@
-// Swimming: at the surface by default; Shift dives, buoyancy brings the swimmer back up.
+// Swimming: at the surface by default; Shift dives, Space rises. Under water the swimmer holds its depth.
 // While swimming, player.pos is the eye position.
 Object.assign(player, { swimming: false, air: CONFIG.swim.air, outOfAir: false });
 
@@ -59,7 +59,7 @@ function updateSwim(dt) {
   if (player.air <= 0) player.outOfAir = true;
   else if (player.outOfAir && player.air >= S.air * S.airResume) player.outOfAir = false;
 
-  const vTarget = player.outOfAir || keysDown.has('Space') ? S.riseFast * spice : held('dash') ? -S.dive * spice : S.rise;
+  const vTarget = player.outOfAir || keysDown.has('Space') ? S.riseFast * spice : held('dash') ? -S.dive * spice : under ? 0 : S.rise;
   player.vy = smoothTo(player.vy, vTarget, 2.5, dt);
   p.y = Math.min(S.eye, p.y + player.vy * dt);
   if (p.y >= S.eye && player.vy > 0) player.vy = 0;

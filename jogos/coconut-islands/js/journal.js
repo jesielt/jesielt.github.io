@@ -6,7 +6,8 @@ const JOURNAL = {
   rule: 30,     // px between rules; every text line sits on one (match --rule in style.css)
   lines: 15,    // ruled lines per page body
   width: 900,   // px, notebook with its cover; scaled down to fit small windows
-  height: 620,  // px, including the arrows below it
+  height: 580,  // px, with the tabs above it
+  maxScale: 1.4, // grows on large windows up to this factor
 };
 const journal = { entries: [] }; // { id, day, notes }
 
@@ -21,7 +22,6 @@ const jUi = {
   spread: 0,
   count: 1, // pages
 };
-document.getElementById('journalHint').textContent = t('journalHint');
 jUi.tabs.islands.textContent = t('journalTabIslands');
 jUi.tabs.fauna.textContent = t('journalTabFauna');
 let journalTab = 'islands'; // 'islands' | 'fauna'
@@ -45,7 +45,7 @@ function refreshJournalAlert() {
 }
 
 function fitJournal() {
-  const s = Math.min(1, innerWidth * 0.96 / JOURNAL.width, innerHeight * 0.94 / JOURNAL.height);
+  const s = Math.min(JOURNAL.maxScale, innerWidth * 0.96 / JOURNAL.width, innerHeight * 0.94 / JOURNAL.height);
   jUi.box.style.setProperty('--s', s);
 }
 addEventListener('resize', fitJournal);

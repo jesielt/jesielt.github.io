@@ -24,7 +24,7 @@ const FAUNA_SPECIES = [
     seen: eye => colonies.some(c => c.birds.some(b => faunaNear(b.pos.x, b.pos.y, b.pos.z, eye, 15))),
     pic: { mesh: () => puffinSitMesh, yaw: 0.6, el: 0.15 } },
   { id: 'migrant', group: 'air', name: { pt: 'Ave migrante', en: 'Migrating bird' },
-    seen: eye => flock.alive && Math.hypot(flock.x - eye.x, flock.z - eye.z) < 80,
+    seen: eye => flock.alive && Math.hypot(flock.x - eye.x, flock.z - eye.z) < 60,
     pic: { mesh: () => migrantMesh, yaw: 0, el: -1.2 } },
 ];
 

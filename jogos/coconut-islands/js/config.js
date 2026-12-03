@@ -45,7 +45,7 @@ const CONFIG = {
     speedUnder: 1.9,      // m/s submerged
     accel: 3,             // 1/s, velocity easing
     dive: 1.9,            // m/s down, Shift held
-    rise: 1.1,            // m/s up, buoyancy
+    rise: 1.1,            // m/s up near the surface; no buoyancy deeper down
     riseFast: 2.6,        // m/s up, Space held or out of air
     eye: 0.22,            // m, eye above the water at the surface
     floorClear: 0.5,      // m, eye kept above the seabed

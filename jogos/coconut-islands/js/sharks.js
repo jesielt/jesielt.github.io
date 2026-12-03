@@ -5,7 +5,7 @@
 
 const SHARK = {
   max: 2,
-  angry: 0.2,          // chance of an angry shark
+  angry: 0.4,          // chance of an angry shark
   length: [2.8, 3.6],  // m
   near: 60,            // m, spawn ring around the eye
   far: 140,
@@ -36,6 +36,15 @@ function buildSharkGeo() {
     [-0.15, 0.055, 0.065, 0.01], [-0.3, 0.028, 0.035, 0.01], [-0.4, 0.015, 0.02, 0.012]];
   const N = 8, pt = (r, i) => { const a = i / N * TAU; return [Math.cos(a) * r[1], r[3] + Math.sin(a) * r[2], r[0]]; };
   const shade = i => (Math.sin((i + 0.5) / N * TAU) > -0.35 ? back : belly);
+  // Point on the flat side faces (the octagon edges next to angle 0) at height y and length z, 2 mm out.
+  const onSharkBody = (side, y, z) => {
+    let i = 0;
+    while (i < rings.length - 2 && rings[i + 1][0] > z) i++;
+    const a = rings[i], b = rings[i + 1], f = (a[0] - z) / (a[0] - b[0]);
+    const w = a[1] + (b[1] - a[1]) * f, h = a[2] + (b[2] - a[2]) * f, yc = a[3] + (b[3] - a[3]) * f;
+    const k = Math.min(1, Math.abs(y - yc) / (h * Math.SQRT1_2));
+    return [side * (w * (1 - k * (1 - Math.SQRT1_2)) + 0.002), y, z];
+  };
   const nose = [0, -0.005, 0.5];
   for (let i = 0; i < N; i++) tri(nose, pt(rings[0], i), pt(rings[0], i + 1), shade(i));
   for (let r = 0; r < rings.length - 1; r++) {
@@ -55,10 +64,10 @@ function buildSharkGeo() {
   tri([0, 0.0, -0.4], [0, -0.005, -0.37], [0, -0.11, -0.49], fin);
   for (const s of [1, -1]) {
     tri([s * 0.075, -0.04, 0.13], [s * 0.07, -0.05, 0.03], [s * 0.24, -0.12, -0.02], fin); // pectoral
-    tri([s * 0.059, 0.022, 0.37], [s * 0.059, 0.012, 0.385], [s * 0.059, 0.012, 0.355], black); // eye
+    tri(onSharkBody(s, 0.03, 0.37), onSharkBody(s, 0.014, 0.385), onSharkBody(s, 0.014, 0.355), black); // eye
     for (let g = 0; g < 3; g++) { // gill slits
       const z = 0.25 - g * 0.025;
-      tri([s * 0.082, 0.03, z], [s * 0.082, -0.04, z - 0.006], [s * 0.083, -0.04, z + 0.004], black);
+      tri(onSharkBody(s, 0.03, z), onSharkBody(s, -0.04, z - 0.006), onSharkBody(s, -0.04, z + 0.004), black);
     }
   }
   const g = new THREE.BufferGeometry();

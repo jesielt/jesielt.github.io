@@ -332,14 +332,14 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
   --page: #f6e6a2;
   --line: rgba(110, 120, 190, 0.45);
   position: fixed; left: 50%; top: 50%;
-  width: 900px; height: 620px;
+  width: 900px; height: 580px;
   transform: translate(-50%, -50%) scale(var(--s, 1));
   color: #33281a;
   font-family: Caveat, cursive; font-size: 22px; line-height: var(--rule);
   user-select: text;
 }
 .journal-book {
-  height: 560px; padding: 14px;
+  position: relative; height: 560px; padding: 14px;
   border-radius: 16px;
   background: linear-gradient(160deg, #7a4320, #5a2f12);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.25);
@@ -399,22 +399,20 @@ body.touch .flag-button, body[data-modal="map"] .flag-button { display: none; }
 }
 .fcell.known .fpic { border: 2px solid #8a5a2a; background: #fffbe6; box-shadow: 1px 2px 4px rgba(60, 35, 10, 0.35); }
 .fpic img { width: 56px; height: 56px; }
-.fcell span { margin-top: 3px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+.fcell span { margin-top: 3px; font-size: 14px; min-height: 28px; }
 .fcell:not(.known) span { opacity: 0.55; }
 .fcount { margin: 0; font-size: 26px; font-weight: 700; }
-.journal-nav {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
-  display: flex; align-items: center; justify-content: center; gap: 22px;
-  color: #fff; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-shadow: 0 1px 3px rgba(0, 40, 70, 0.7);
-}
-.journal-nav button {
-  width: 44px; height: 36px; border: 0; border-radius: 999px;
+/* Page-turn buttons at the bottom corners next to the spine, across from the page numbers. */
+.jturn {
+  position: absolute; bottom: 20px; width: 40px; height: 32px; border: 0; border-radius: 999px;
   background: #6b3a1a; color: #f6e6a2;
-  font: 700 22px system-ui, sans-serif; cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  font: 700 20px system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
 }
-.journal-nav button:hover:not(:disabled) { background: #8a4b22; }
-.journal-nav button:disabled { opacity: 0.35; cursor: default; }
+.jturn.prev { right: calc(50% + 22px); }
+.jturn.next { left: calc(50% + 22px); }
+.jturn:hover { background: #8a4b22; }
+.jturn:disabled { visibility: hidden; }
 .blackout { position: fixed; inset: 0; display: grid; place-items: center; background: #000; opacity: 0; pointer-events: none; }
 .blackout p { margin: 0; font-size: 1.3rem; opacity: 0.85; }
 

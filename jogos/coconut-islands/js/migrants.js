@@ -6,11 +6,11 @@ const MIGRANT = {
   evening: [16.5, 17.8], // h, window of the daily flock
   hourly: 0.12,          // chance per daylight hour before that window
   size: [9, 23],         // birds in the evening flock (smaller ones at other hours)
-  altitude: [60, 120],   // m above the sea
+  altitude: [40, 70],    // m above the sea
   speed: 12,             // m/s
-  gap: 3.5,              // m between neighbours in the V
+  gap: 5,                // m between neighbours in the V
   span: 1400,            // m of path, centred near the eye
-  wing: 1.7,             // m, wingspan
+  wing: 3.2,             // m, wingspan (larger than life, to read against the sky)
 };
 
 // Unit-span silhouette, front toward +z.
@@ -32,7 +32,7 @@ function buildMigrantGeo() {
 }
 
 // Wings beat with the tips moving most; stretches of gliding in between.
-const migrantMat = new THREE.MeshBasicMaterial({ color: '#2a2930', side: THREE.DoubleSide });
+const migrantMat = new THREE.MeshBasicMaterial({ color: '#121116', side: THREE.DoubleSide, fog: false }); // no fog: stays a dark silhouette
 migrantMat.onBeforeCompile = sh => {
   sh.uniforms.time = oceanUniforms.time;
   sh.vertexShader = 'uniform float time;\nattribute float aPhase;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
