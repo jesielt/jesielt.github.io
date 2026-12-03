@@ -88,6 +88,7 @@ keyActions.KeyC = toggleTent;
 
 // Packs a tent left behind, so it is never stranded on a distant island.
 function updateTent() {
+  tentModelMats.inside.emissiveIntensity = 1 - 0.92 * daylight.night; // shade fill fades with the daylight
   const c = camp.tent;
   if (!c || rest.phase) return;
   const p = player.onFoot ? player.pos : jetski.group.position;

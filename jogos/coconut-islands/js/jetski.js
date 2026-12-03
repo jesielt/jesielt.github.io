@@ -15,45 +15,6 @@ const jetski = {
 };
 jetski.group.rotation.order = 'YXZ';
 
-function buildJetskiModel() {
-  const c = CONFIG.colors;
-  const mat = hex => new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
-  const hullMat = mat(c.hull), trimMat = mat(c.trim), seatMat = mat(c.seat);
-  const g = jetski.group;
-
-  // Top-view outline (y here = forward), extruded upward.
-  const outline = new THREE.Shape();
-  [[0, 1.65], [0.42, 1.05], [0.6, 0.2], [0.58, -1.2], [0.48, -1.6], [-0.48, -1.6], [-0.58, -1.2], [-0.6, 0.2], [-0.42, 1.05]]
-    .forEach(([x, y], i) => (i ? outline.lineTo(x, y) : outline.moveTo(x, y)));
-  const hullGeo = new THREE.ExtrudeGeometry(outline, { depth: 0.5, bevelEnabled: false });
-  hullGeo.rotateX(-Math.PI / 2);
-  hullGeo.translate(0, -0.18, 0);
-  g.add(new THREE.Mesh(hullGeo, hullMat));
-
-  const deckGeo = new THREE.ExtrudeGeometry(outline, { depth: 0.08, bevelEnabled: false });
-  deckGeo.rotateX(-Math.PI / 2);
-  deckGeo.scale(0.82, 1, 0.82);
-  deckGeo.translate(0, 0.32, 0);
-  g.add(new THREE.Mesh(deckGeo, trimMat));
-
-  const box = (w, h, d, m, x, y, z) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    mesh.position.set(x, y, z);
-    g.add(mesh);
-    return mesh;
-  };
-  box(0.5, 0.2, 1.3, seatMat, 0, 0.5, 0.55);              // seat
-  box(0.62, 0.22, 0.55, trimMat, 0, 0.48, -0.55);         // console
-  const column = box(0.08, 0.3, 0.08, seatMat, 0, 0.68, -0.32);
-  column.rotation.x = -0.45;
-  box(0.7, 0.035, 0.035, seatMat, 0, 0.84, -0.22);        // handlebar
-  box(0.11, 0.05, 0.05, mat('#111111'), -0.33, 0.84, -0.22);
-  box(0.11, 0.05, 0.05, mat('#111111'), 0.33, 0.84, -0.22);
-  const shield = box(0.5, 0.03, 0.3, mat('#1b3d4f'), 0, 0.66, -0.78); // windshield
-  shield.rotation.x = 0.5;
-}
-buildJetskiModel();
-
 jetski.head.position.set(0, CONFIG.eyeHeight, CONFIG.eyeBack);
 jetski.group.add(jetski.head);
 jetski.head.add(camera);

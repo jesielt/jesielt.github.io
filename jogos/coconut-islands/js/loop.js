@@ -5,6 +5,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05); // caps the step after tab switches
   updateClock(dt);
   updateJetski(dt);
+  updateJetskiSpeedo();
   updatePlayer(dt);
   updateNaming(dt);
   jetski.group.updateMatrixWorld(true);

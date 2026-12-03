@@ -16,7 +16,7 @@ const tentModelMats = {
   wall: new THREE.MeshLambertMaterial({ color: '#f07a1a', flatShading: true }),
   fly: new THREE.MeshLambertMaterial({ color: '#f07a1a', flatShading: true }),
   tub: new THREE.MeshLambertMaterial({ color: '#45484d', flatShading: true }),
-  // Orange fabric in shade; the emissive part keeps it from going black.
+  // Orange fabric in shade; the emissive part keeps it from going black by day (scaled in updateTent).
   inside: new THREE.MeshLambertMaterial({ color: '#d8692a', emissive: '#5e2412', side: THREE.BackSide, flatShading: true }),
   floor: new THREE.MeshLambertMaterial({ color: '#4d5056' }), // same fabric as the grey bathtub skirt
   bag: new THREE.MeshLambertMaterial({ color: '#8a5230', flatShading: true }),

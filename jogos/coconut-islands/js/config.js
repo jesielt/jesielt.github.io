@@ -170,9 +170,13 @@ const CONFIG = {
     bedRock: '#8c7b70',
     skyTop: '#2a78cf',
     horizon: '#cfeaf6',   // also the fog colour
-    hull: '#f4f1ea',
-    trim: '#12a5a0',
-    seat: '#2b2f36',
+    hull: '#f3ead6',      // jet ski, retro palette
+    stripe: '#ef7b5c',
+    deck: '#8ccfbd',
+    seat: '#8a5a44',
+    chrome: '#d3d6d2',
+    grip: '#3b2a24',
+    glass: '#a8dde0',
   },
   fogNear: 400,
   fogFar: 3500,

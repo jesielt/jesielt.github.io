@@ -30,7 +30,8 @@ const PARTS = [
   'clouds', // cumulus drifting east to west
   'daylight', // sky, fog, sea and light colours by hour; moon light
   'input',  // keyboard, pointer lock, mouse look
-  'jetski', // model, physics, rider camera
+  'jetski', // physics, rider camera
+  'jetskimodel', // retro hull, seat, handlebar, windshield, speed screen, lamp
   'player', // walking, landing and boarding
   'swim',   // swimming, diving and breath
   'coconuts', // loose nuts: oval rolling physics and thud
