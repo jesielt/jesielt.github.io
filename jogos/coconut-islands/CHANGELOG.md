@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1-alpha
+
+- The sand notice now shows when the nose gets about 3 m from a cliff, bush bank or rocks: "Prefira desembarcar na faixa de areia." / "Better to land on a stretch of sand.", at the top for 4 s, once per island.
+- Island names go through a check; a name that fails it becomes the default name.
+- Esc during the island circle ends it at once, even when the same key releases the mouse.
+
 ## v1.1.0-alpha
 
 - Jet ski redrawn in a retro style: narrower V hull with a raised, pointed bow and a low transom; cream hull with a wide coral stripe, mint deck, brown saddle seat with raised rails beside the footwells.
