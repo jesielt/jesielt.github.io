@@ -25,6 +25,7 @@ function frame() {
   updateBreeze(dt);
   updateShoreSound(dt);
   updateSeaSound(dt);
+  updateFootsteps();
   updateUnderwater(dt, eye);
   updateFish(dt, eye);
   updateCrabs(dt, eye);

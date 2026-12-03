@@ -229,7 +229,9 @@ function buildIslandTrees(isl) {
     const sc = 0.85 + 0.3 * rng();
     _te.set((rng() - 0.5) * 0.08, yaw, (rng() - 0.5) * 0.08);
     _tq.setFromEuler(_te);
-    _tm.compose(_tp.set(x, h - 0.15, z), _tq, _ts.set(sc, sc * (0.92 + 0.16 * rng()), sc));
+    // Base on the drawn faces (up to a few metres off the smooth relief on slopes), sunk deeper where steep.
+    const base = surfaceTri(isl, x, z) >= 0 ? surfaceAt.y : h;
+    _tm.compose(_tp.set(x, base - 0.15 - 0.4 * Math.hypot(gx, gz), z), _tq, _ts.set(sc, sc * (0.92 + 0.16 * rng()), sc));
     items.push({ geo, m: _tm.clone(), x, z });
     if (geo.userData.trunkR) {
       const key = `${Math.floor(x / 4)},${Math.floor(z / 4)}`;

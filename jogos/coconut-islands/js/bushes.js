@@ -59,7 +59,8 @@ function buildIslandBushes(isl) {
       if (h < 0.15) continue;
       const size = rngRange(rng, BUSH.sizeMin, BUSH.sizeMax);
       _bq.setFromAxisAngle(_bUp, rng() * TAU);
-      _bm.compose(_bp.set(x, h - 0.1, z), _bq, _bs.set(size, size * rngRange(rng, 0.7, 1.1), size));
+      _bm.compose(_bp.set(x, (surfaceTri(isl, x, z) >= 0 ? surfaceAt.y : h) - 0.1, z), // drawn faces, as trees.js
+        _bq, _bs.set(size, size * rngRange(rng, 0.7, 1.1), size));
       items.push({ geo: bushProtos[Math.floor(rng() * BUSH.variants)], m: _bm.clone(), x, z });
     }
   }

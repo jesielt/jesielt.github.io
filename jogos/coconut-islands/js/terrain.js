@@ -7,6 +7,7 @@ const ISLAND_COLORS = {};
 for (const k of ['sand', 'sandWet', 'grass', 'grass2', 'grassHigh', 'grassSteep', 'grassDry', 'rock', 'rockDark', 'dirt', 'dirtWet']) {
   ISLAND_COLORS[k] = new THREE.Color(CONFIG.colors[k]);
 }
+terrainMat.onBeforeCompile = sh => addSandSpeckles(sh, [ISLAND_COLORS.sand, ISLAND_COLORS.sandWet]); // seabed.js
 
 const NEAR_RINGS = [-3, 0, null, 2.5, 7, 14, 24]; // m from the shore; null = sand edge, later ones added to it
 const RING_STEP = 14;   // m between inner rings
@@ -113,6 +114,7 @@ function buildTerrain(isl) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
   isl.terrainPos = pos; // triangle soup for surfaceHeight
+  isl.terrainCol = col; // matching vertex colours, for footstep surfaces
   isl.terrainGrassy = grassy;
   isl.terrainA = A;     // ring vertex count near the shore, for the swash sheet
   isl.terrainGrid = null;

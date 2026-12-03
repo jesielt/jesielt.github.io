@@ -84,6 +84,14 @@ function pushOffTrunks(x, z, out) {
   return out;
 }
 
+// Steps/s: 1/stepTime at walking speed, 1/runStepTime at running speed, linear through and
+// beyond them, capped at maxStepRate.
+function stepRate(speed) {
+  const W = CONFIG.walk, walk = 1 / W.stepTime, run = 1 / W.runStepTime;
+  const r = speed <= W.speed ? walk * speed / W.speed : walk + (run - walk) * (speed - W.speed) / (W.run - W.speed);
+  return Math.min(r, W.maxStepRate);
+}
+
 function updatePlayer(dt) {
   if (!player.onFoot) return;
   if (player.swimming) { updateSwim(dt); return; }
@@ -135,8 +143,8 @@ function updatePlayer(dt) {
 
   const speed = Math.hypot(player.vel.x, player.vel.z);
   const grounded = player.vy === 0;
-  if (grounded) player.step += speed * dt * 1.6;
-  const bob = grounded ? 0.035 * Math.min(1, speed / W.speed) * Math.sin(player.step * Math.PI) : 0;
+  if (grounded) player.step += stepRate(speed) * dt; // one unit per step
+  const bob = grounded ? 0.035 * Math.min(1, speed / W.speed) * (Math.abs(Math.sin(player.step * Math.PI)) - 0.5) : 0; // lowest at each footfall
   player.head.position.set(p.x, p.y + W.eyeHeight + bob, p.z);
   player.head.rotation.set(0, look.yaw, 0);
   camera.rotation.set(look.pitch, 0, 0);

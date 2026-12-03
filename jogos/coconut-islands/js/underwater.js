@@ -48,6 +48,7 @@ function updateUnderwater(dt, eye) {
   const swimming = player.onFoot && player.swimming;
   const rebuilt = updateSeabed(swimming, eye);
   updateSeaPlants(swimming, rebuilt, eye);
+  updateSeaRocks(swimming, rebuilt, eye);
   updateBubbles(dt, eye, under);
 
   const S = CONFIG.swim;

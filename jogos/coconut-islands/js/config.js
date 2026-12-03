@@ -24,6 +24,9 @@ const CONFIG = {
   walk: {
     eyeHeight: 1.65,      // m above the feet
     speed: 3.2,           // m/s
+    stepTime: 0.5,        // s per step at walking speed (head bob and footsteps)
+    runStepTime: 0.3,     // s per step at running speed (Shift)
+    maxStepRate: 5,       // steps/s cap, only reached at debug speed (G)
     run: 7.5,             // m/s, Shift
     jump: 8.6,            // m/s upward (~1.7 m, ~0.75 s in the air)
     debugRun: 10,         // run speed factor while G (debug) is on

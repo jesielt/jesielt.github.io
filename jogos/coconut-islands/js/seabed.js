@@ -9,12 +9,49 @@ function seabedHeight(x, z) {
   return Math.max(surfaceHeight(x, z), openFloor(x, z));
 }
 
+// Sand grain: sparse round specks of varied size, mostly tan, some white, at a random spot in
+// 4 cm cells (~40% filled); faded out with distance (further out they would only shimmer).
+// The sin() hash drew streaks at large coordinates. Applied before lighting, so specks take the shade.
+// With sandColors (THREE.Color list), only fragments near one of those vertex colours get specks.
+function addSandSpeckles(sh, sandColors) {
+  const v = c => `normalize( vec3( ${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)} ) )`; // hue only: faces vary ±7% in brightness
+  const mask = sandColors
+    ? `1.0 - smoothstep( 0.02, 0.05, min( ${sandColors.map(c => `distance( normalize( diffuseColor.rgb + 1e-4 ), ${v(c)} )`).reduce((a, b) => `min( ${a}, ${b} )`)}, 1.0 ) )`
+    : '1.0';
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', `#include <common>
+      varying vec3 vBedPos;`)
+    .replace('#include <project_vertex>', `#include <project_vertex>
+      vBedPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`);
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', `#include <common>
+      varying vec3 vBedPos;
+      float bedHash( vec2 p ) {
+        vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+        p3 += dot( p3, p3.yzx + 33.33 );
+        return fract( ( p3.x + p3.y ) * p3.z );
+      }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float near = 1.0 - smoothstep( 2.0, 9.0, distance( cameraPosition, vBedPos ) );
+        vec2 q = vBedPos.xz * 25.0; // 4 cm cells
+        vec2 c = mod( floor( q ), 4096.0 ), f = fract( q ); // mod keeps float precision far out
+        vec2 at = vec2( bedHash( c ), bedHash( c + 71.0 ) ) * 0.6 + 0.2;
+        float rad = 0.045 + 0.08 * bedHash( c + 19.0 );
+        float aa = fwidth( q.x );
+        float speck = ( 1.0 - smoothstep( rad - aa, rad + aa, length( f - at ) ) ) * step( 0.6, bedHash( c + 5.0 ) );
+        vec3 tint = bedHash( c + 33.0 ) > 0.75 ? vec3( 1.0 ) : diffuseColor.rgb * vec3( 0.72, 0.62, 0.5 );
+        diffuseColor.rgb = mix( diffuseColor.rgb, tint, 0.7 * speck * near * ( ${mask} ) );
+      }`);
+}
+
 const BED = (() => {
   const S = CONFIG.seabed, n = Math.round(2 * S.radius / S.step) + 1;
   const geo = new THREE.PlaneGeometry(2 * S.radius, 2 * S.radius, n - 1, n - 1);
   geo.rotateX(-Math.PI / 2);
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
   const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  mesh.material.onBeforeCompile = addSandSpeckles;
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);

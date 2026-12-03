@@ -42,8 +42,10 @@ const PARTS = [
   'breeze', // wind on land
   'shore',  // wave sound on beaches
   'seasound', // open-sea ambience at low speed
+  'footsteps', // low thump per stride on foot
   'seabed', // sea floor patch around the swimmer
   'seaplants', // seagrass, algae, fans and coral
+  'searocks', // loose stones and boulders on the seabed
   'fish',   // schools and lone fish around the swimmer
   'fauna',  // per-island species from the seed
   'crabs',  // red beach crabs
