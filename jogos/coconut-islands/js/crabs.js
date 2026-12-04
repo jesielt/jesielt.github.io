@@ -13,7 +13,19 @@ const CRAB = {
   deep: 1.2,        // m of water at most
   r: 0.14,          // m, body radius against coconuts and feet
   size: [0.8, 1.3],
+  // Activity by hour, 0 resting to 1 busy (red land crabs: out by day, sheltering through the
+  // night and the hottest hours). Linear between stops; wraps at midnight.
+  activity: [[0, 0.05], [5, 0.05], [7, 1], [11.5, 1], [13, 0.3], [14.5, 0.3], [16, 1], [19, 1], [21, 0.05]],
+  puff: 6,          // sand grains per digging step
 };
+
+function crabActivity(hour) {
+  const A = CRAB.activity;
+  for (let i = 1; i < A.length; i++) {
+    if (hour <= A[i][0]) return A[i - 1][1] + (A[i][1] - A[i - 1][1]) * (hour - A[i - 1][0]) / (A[i][0] - A[i - 1][0]);
+  }
+  return A[A.length - 1][1];
+}
 
 // Chunky crab ~0.5 m across the legs, front toward +z. `part`: 0 body, 1 claws, 2–7 legs.
 function buildCrabGeo() {
@@ -127,7 +139,7 @@ const _crabIsl = [];
 let crabScan = 0;
 
 function spawnCrab(isl, home) {
-  const buried = Math.random() < 0.2;
+  const buried = Math.random() < 0.2 + 0.75 * (1 - crabActivity(gameTime.hour));
   return {
     isl, home, x: home.x, z: home.z, y: 0, yaw: Math.random() * TAU, yawTo: 0, dir: 1,
     mode: buried ? 'buried' : 'idle', t: Math.random() * 3, sink: buried ? 1 : 0, walk: 0, angry: 0,
@@ -170,7 +182,7 @@ function crabOnSand(c, x, z) {
 
 function nextCrabMove(c) {
   const r = Math.random();
-  if (r < 0.12 && crabOnSand(c, c.x, c.z)) { c.mode = 'bury'; return; }
+  if (r < 0.12 + 0.5 * (1 - crabActivity(gameTime.hour)) && crabOnSand(c, c.x, c.z)) { c.mode = 'bury'; return; }
   if (r < 0.65) {
     c.mode = 'walk';
     c.t = 1 + Math.random() * 3;
@@ -244,14 +256,20 @@ function stepCrab(c, dt, foot, px, pz) {
     case 'bury':
       c.sink = Math.min(1, c.sink + dt / 0.8);
       moving = true;
+      if (Math.random() < dt * 12) spawnSandPuff(c.x, c.y + 0.03, c.z, CRAB.puff);
       if (c.sink >= 1) { c.mode = 'buried'; c.t = 4 + Math.random() * 12; }
       break;
     case 'buried':
-      if (c.t <= 0 && d > scare * 1.5) c.mode = 'emerge';
+      if (c.t <= 0 && d > scare * 1.5) {
+        // Resting hours: mostly stays under, checking again later.
+        if (Math.random() < crabActivity(gameTime.hour)) c.mode = 'emerge';
+        else c.t = 5 + Math.random() * 15;
+      }
       break;
     case 'emerge':
       c.sink = Math.max(0, c.sink - dt / 0.8);
       moving = true;
+      if (Math.random() < dt * 8) spawnSandPuff(c.x, c.y + 0.03, c.z, CRAB.puff - 1);
       if (c.sink <= 0) { c.mode = 'idle'; c.t = 1 + Math.random() * 2; }
       break;
   }

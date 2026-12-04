@@ -5,7 +5,7 @@ const DEV_PANEL = {
   on: LOCAL_DEV, // index.html: local server, file, or ?dev
   offshore: 120, // m off the beach
   // Labels for the archipelago keys (archipelago.js), by theme.
-  labels: { '0,-1': 'Coconut', '1,100': 'Neblina', '2,100': 'Mangue', '3,100': 'Puffins', '4,100': 'Recife', '5,100': 'Dunas' },
+  labels: { '0,-1': 'Coconut', '1,100': 'Neblina', '2,100': 'Mangue', '3,100': 'Atobás', '4,100': 'Recife', '5,100': 'Dunas' },
 };
 
 // Mounts the jet ski at (x, z), heading along (fx, fz).

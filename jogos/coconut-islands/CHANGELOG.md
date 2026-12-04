@@ -1,7 +1,29 @@
 # Changelog
 
-## v1.2.1-alpha
+## v2.0.0-alpha — A fixed world
 
+**World**
+- The world is no longer generated from a seed: every island has a fixed shape, shore and relief, the same in every game. The seed box is gone from the title screen, and saves from earlier versions are discarded.
+- Coconut Island (Ilha do Coco), the home island, drawn from a plan: a ~2.8 × 1.8 km oval with a sandy front to the south, tall cliffs at the back, a bush bank, a mountain range, a freshwater lake and a placeholder village square with a fountain. New games start on its front beach beside the jet ski.
+- Five more large islands around it, four of them with their own character so far: a misty forest island with a tall central range and dense woods; a brown booby island ringed by cliffs, with a landing beach in a cove; a reef island with rugged hills, loose boulders and a fringing reef (a shallow sandy lagoon, a coral crest just under the surface with passes through it, and a steep drop outside); and a dune island far to the south-east, with sand inland and dune ridges.
+- 28 smaller islands scattered around the large ones and in open sea, 34 in all.
+- The map has an edge: past it the water darkens and fog closes in, a notice says to turn back, and further out the screen fades and the player wakes on the nearest beach.
+
+**Animals**
+- Brown boobies replace the puffins (and their sticker). They nest on the cliff-edge rocks in twig cups held by a dry forked branch; one bird of each pair sits on the nest, and 20% of nests have two pale bluish eggs. They plunge-dive from 12–18 m with a splash, surface, float a while and fly back. They are tame: the sitting bird stays on its eggs, turns to look and honks, and its partner makes only a short loop. The booby island has a colony every ~50 m of cliff.
+- Red crabs follow the day: busy in the morning and late afternoon, quieter in the midday heat, mostly buried at night. Sand flies up when they dig in or out.
+- The lake has no sea life; corals grow thick on the reef crest.
+
+**Look and feel**
+- Warmer, softer colours: cream sand, yellow-green grass, rosy rock, a lighter sky and lilac shade; the golden light of morning and evening lasts longer.
+- Light music played by the game itself (ukulele, marimba and bass), slower and quieter at night.
+- Pause menu on Esc: overall and music volume, music on or off, mute, shadow quality; the world stops while it is open.
+- Menus, notices and buttons in frosted glass with rounded letters; the start prompt is a small clicking mouse.
+- New title logo in Baloo 2; the title screen shows a live view from a random beach facing the sunset, without the old still picture.
+- No trees grow on cliff walls or on the shore rocks; tall cliffs get thicker rock masses with no gaps; sand only shows at beach height.
+
+**Other**
+- Sun shadows from trees, rocks and the player's surroundings; looking at the sun no longer dazzles.
 - Reward card when a new sticker is found.
 - Footsteps on foot, in step with the head bob and alternating left and right: a soft crunch on soil and grass, a light hiss on sand, a hard knock on rock, a splash in shallow water (recorded, CC0). Separate step rates for walking and running, with a cap for debug speed.
 - Loose stones and a few boulders on the seabed, more and larger on the reef.

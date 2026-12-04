@@ -207,6 +207,10 @@ function buildIslandTrees(isl) {
     const h = probeIsland(isl, x, z);
     const { s, b, e } = probe;
     if (h < 1 || h > T.treeline || s < e + 2.5) continue;
+    // Clear of cliff walls: a strip as wide as ~0.6 of the wall height, and nothing in or on a rock
+    // mass within the crown's reach (rocks.js builds them first).
+    if (cliffShare(isl, th) > 0.3 && s < 6 + 0.6 * cliffHeight(isl, th)) continue;
+    if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].some(([ox, oz]) => rockTop(isl, x + ox, z + oz) > h - 2)) continue;
     let grove = fbm2(x / 90, z / 90, isl.salt + 5);
     if (isl.treeBias) grove += isl.treeBias(isl, x, z);
     if (rng() > smooth01(-0.15, 0.45, grove)) continue;

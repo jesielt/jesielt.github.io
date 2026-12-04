@@ -32,18 +32,33 @@ const ISLAND_THEMES = {
     grass: 0.45,              // noise threshold above which grass shows through
     treeBias: -0.55,
   },
-  // Rugged ground (peaks in its data) with loose boulders; the reefs lie off its shore.
+  // Rugged ground (peaks in its data) with loose boulders. A fringing reef rings it: a shallow sandy
+  // lagoon, then a coral crest just under the surface, then a steep drop; passes break the crest.
   reef: {
     boulders: { count: 45, size: [2.5, 9] }, // m
+    crest: [-115, 25],        // m from the shore: crest centre (seaward is negative) and its wobble
+    crestWidth: 34,           // m
+    crestTop: -0.6,           // m, depth of the crest top (the jet ski stops above -0.2)
+    lagoon: -2.4,             // m, lagoon floor
+    foreTop: -4,              // m, top of the outer slope
+    foreSlope: 0.4,           // m down per m seaward
+    pass: 0.55,               // noise level above which the crest opens into a pass
+    rings: [-170, -150, -138, -128, -120, -112, -104, -96, -88, -78, -60, -42, -28, -18, -11, -8, -6, -4.5, -3, -2, -1.2, 0, 2.5],
   },
   forest: {
     treeBias: 0.55,           // added to the grove noise: groves nearly everywhere
     treeSpacing: 0.45,        // fraction of the usual land per tree attempt
     reliefNoise: 0.06,        // smooth ridge (islands.js default 0.18)
   },
-  puffins: {
-    plateau: [30, 120, 520],  // m: grassy top behind the cliffs, kept up to `[1]` inland, gone by `[2]`
-    colonies: [7, 10],        // puffins always live here
+  boobies: {
+    // Tableland behind the cliffs: tilted up away from the landing beach, rolling on a broad scale;
+    // the island's own hills and peaks sit on top of it.
+    plateau: 24,              // m, mean height
+    tilt: [0.8, 1.3],         // height factor on the beach side and on the far side
+    roll: 0.3,                // broad undulation, fraction of the height
+    ramp: [30, 250],          // m inland over which the ground climbs behind the beach
+    colonySpacing: 50,        // m of cliff per colony; boobies always live here
+    fishing: [4, 14],         // s between trips (boobies.js default 15–50): many in the air, seen from the sea
   },
 };
 
@@ -63,6 +78,29 @@ function applyIslandTheme(isl, name) {
   }
   if (name === 'reef') {
     isl.boulders = T.boulders;
+    isl.lagoonRings = T.rings; // finer near the crest, so the shallows read in the water colour
+    // Offset from the crest centre (m, positive toward the shore) and the pass factor at (x, z).
+    const reefAt = (x, z, s) => {
+      const th = Math.atan2(z - isl.cz, x - isl.cx);
+      const crest = T.crest[0] + T.crest[1] * noise2(Math.cos(th) * 3, Math.sin(th) * 3, isl.salt + 51);
+      const pass = smooth01(T.pass, T.pass + 0.12, noise2(Math.cos(th) * 6 + 9, Math.sin(th) * 6, isl.salt + 53));
+      return [s - crest, pass];
+    };
+    isl.shapeSea = (_, x, z, h, s) => {
+      const [k, pass] = reefAt(x, z, s), half = T.crestWidth / 2;
+      const lagoon = T.lagoon - 0.4 * noise2(x / 40, z / 40, isl.salt + 55);
+      const top = T.crestTop + (lagoon - T.crestTop) * pass;
+      if (k > half) return Math.max(h, lagoon);
+      if (k > 0) return top + (lagoon - top) * (k / half) ** 2;
+      if (k > -half) return top + (T.foreTop - top) * (k / half) ** 2;
+      return Math.max(-40, T.foreTop + (k + half) * T.foreSlope);
+    };
+    // Coral density for seaplants.js: thickest on the crest, scattered in the lagoon.
+    isl.reefAt = (_, x, z) => {
+      const s = probe.s, [k, pass] = reefAt(x, z, s);
+      if (s >= 0) return 0;
+      return Math.max(Math.exp(-(k * k) / (2 * 14 * 14)) * (1 - 0.6 * pass), k > 0 ? 0.35 : 0);
+    };
     return;
   }
   if (name === 'forest') {
@@ -71,17 +109,22 @@ function applyIslandTheme(isl, name) {
     isl.reliefNoise = T.reliefNoise;
     return;
   }
-  if (name !== 'puffins') return;
-  const [ph, p0, p1] = T.plateau;
+  if (name !== 'boobies') return;
+  let beachTh = 0, best = -1;
+  for (let i = 0; i < TAB; i++) if (isl.bTab[i] > best) { best = isl.bTab[i]; beachTh = i / TAB * TAU; }
   // probe.s (m inland) and probe.b (beach factor) are set before shapeLand runs. Behind the beach
-  // the plateau rises as a long ramp instead of a wall.
+  // the tableland rises as a long ramp instead of a wall.
   isl.shapeLand = (_, x, z, land) => {
-    const s = probe.s, rise = smooth01(0, 40, s) + (smooth01(30, 250, s) - smooth01(0, 40, s)) * probe.b;
-    return Math.max(land, ph * (1 - smooth01(p0, p1, s)) * rise + land * 0.3);
+    const s = probe.s, cliffRise = smooth01(0, 40, s);
+    const rise = cliffRise + (smooth01(T.ramp[0], T.ramp[1], s) - cliffRise) * probe.b;
+    const far = 0.5 - 0.5 * Math.cos(Math.atan2(z - isl.cz, x - isl.cx) - beachTh); // 0 beach side, 1 far side
+    const roll = 1 - T.roll / 2 + T.roll * (fbm2(x / 450, z / 450, isl.salt + 41) * 0.5 + 0.5);
+    return T.plateau * (T.tilt[0] + (T.tilt[1] - T.tilt[0]) * far) * roll * rise + Math.max(0, land - 2) * 0.8;
   };
   const rng = makeRng(hash3(isl.ix, isl.iz, 0x9f1f));
-  isl.fauna = { crabs: 0.6, puffins: true, shy: rng(), salt: Math.floor(rng() * 1e9) };
-  isl.puffinRange = T.colonies;
+  isl.fauna = { crabs: 0.6, boobies: true, shy: rng(), salt: Math.floor(rng() * 1e9) };
+  isl.boobySpacing = T.colonySpacing;
+  isl.boobyFish = T.fishing;
 }
 
 // Periodic Catmull-Rom through evenly spaced control values, sampled into a TAB-long table.

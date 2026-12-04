@@ -112,7 +112,7 @@ function layoutSeaPlants(cx, cz) {
     const x = (i + ((h0 >>> 16) & 0xff) / 256) * cell, z = (j + (h0 >>> 24) / 256) * cell;
     if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
     const y = seabedHeight(x, z), depth = -y;
-    if (depth < 1.2 || inLake(x, z)) continue;
+    if (depth < 0.5 || inLake(x, z)) continue; // reef crests come this shallow
     const r2 = hash3(i, j, WORLD_SEED ^ 0x5ea2) / 4294967296;
     const yaw = r2 * TAU;
     const meadow = fbm2(x / 45, z / 45, 0x5ea9);
@@ -121,17 +121,18 @@ function layoutSeaPlants(cx, cz) {
     if (isl) {
       probeIsland(isl, x, z);
       reef = Math.max(0, 1 - probe.b - probe.u) * smooth01(-70, -10, probe.s);
+      if (isl.reefAt) reef = Math.max(reef, isl.reefAt(isl, x, z));
     }
     reef = Math.max(reef, 0.35 * smooth01(0.3, 0.6, noise2(x / 25, z / 25, 0x5eae)) * (depth < 25 ? 1 : 0));
     if (roll < 0.4 * reef && depth < 28) {
       if (r2 < 0.65) {
-        const s = 0.4 + 1.1 * r2;
+        const s = Math.min(0.4 + 1.1 * r2, 0.3 + depth); // heads may break the surface on a crest
         placePlant(K.coral, x, y - 0.05, z, yaw, s, s * (0.6 + 0.6 * ((h0 >>> 8) & 0xff) / 256), CORAL_COLORS[h0 % CORAL_COLORS.length]);
       } else {
         const s = 0.6 + 0.9 * (r2 - 0.65) / 0.35;
         placePlant(K.fan, x, y - 0.05, z, yaw, s, s, FAN_COLORS[h0 % FAN_COLORS.length]);
       }
-    } else if (meadow > 0.05 && depth < 16 && roll < 0.5) {
+    } else if (meadow > 0.05 && depth > 1.2 && depth < 16 && roll < 0.5) {
       const s = 0.35 + 0.35 * r2;
       placePlant(K.grass, x, y - 0.03, z, yaw, s * 1.4, s * (1 - 0.4 * smooth01(8, 16, depth)));
     } else if (depth > 4 && roll < 0.05 + 0.1 * smooth01(5, 20, depth)) {

@@ -72,6 +72,7 @@ function probeIsland(isl, x, z) {
   let h;
   if (s < 0) {
     h = Math.max(-40, s * (C.shelfCliff * c + C.shelfBeach * b + CONFIG.shore.shelfBush * u));
+    if (isl.shapeSea) h = isl.shapeSea(isl, x, z, h, s);
   } else {
     // Inland ground: rolling noise plus hill and mountain peaks, kept above the beach.
     const core = 1 - d / r;

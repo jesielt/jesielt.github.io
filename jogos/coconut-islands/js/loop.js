@@ -33,7 +33,8 @@ function frame() {
   updateOpenSea(dt);
   updateFish(dt, eye);
   updateCrabs(dt, eye);
-  updatePuffins(dt, eye);
+  updateSandPuff(dt);
+  updateBoobies(dt, eye);
   updateMigrants(dt, eye);
   updateSharks(dt, eye);
   updateFaunaBook(dt, eye);

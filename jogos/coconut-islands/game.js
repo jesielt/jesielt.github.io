@@ -2,7 +2,7 @@
 // Axes: y up, sea surface at y = 0. Units: metres, seconds, radians.
 
 // Bumped on every push; mirror it in index.html (ASSET_STAMP and the style.css query string). See CHANGELOG.md.
-const VERSION = '1.2.0-alpha';
+const VERSION = '2.0.0-alpha';
 console.log(`Coconut Islands v${VERSION}`);
 
 // Plain scripts sharing globals, loaded in order: at load time a part may only use
@@ -56,8 +56,9 @@ const PARTS = [
   'searocks', // loose stones and boulders on the seabed
   'fish',   // schools and lone fish around the swimmer
   'fauna',  // per-island species from the seed
+  'sandpuff', // sand grains thrown up by digging crabs
   'crabs',  // red beach crabs
-  'puffins', // cliff colonies, fishing trips and calls
+  'boobies', // brown booby colonies on cliff tops: nests, plunge-diving trips, calls
   'migrants', // V flocks crossing the sky
   'sharks', // calm and angry sharks; fins at the surface, bites
   'leash',  // cord from the ankle to the jet ski

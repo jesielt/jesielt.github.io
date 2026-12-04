@@ -466,7 +466,8 @@ body.backdrop .mute { z-index: 60; }
    with a thin dark stroke casting a shadow on the plate (h1), two-tone fill on top for the shine (::after). */
 .title h1 {
   position: relative; isolation: isolate;
-  margin: 0 0 auto; padding-top: 10vh; font-family: Caveat, cursive; font-size: clamp(3rem, 9vw, 6rem); line-height: 1;
+  margin: 0 0 auto; padding-top: 10vh; font-family: "Baloo 2", sans-serif; font-weight: 800;
+  font-size: clamp(3rem, 9vw, 6rem); line-height: 1;
   color: #fff;
   -webkit-text-stroke: 0.1em #0b6f99; paint-order: stroke fill;
   text-shadow: 0 0.05em 0.08em rgba(0, 40, 80, 0.55);
@@ -492,7 +493,7 @@ body.backdrop .mute { z-index: 60; }
 /* Gradient stops are relative to the content box (line-height 1), not the padded box. */
 .title h1::after {
   z-index: 1; color: transparent; -webkit-text-stroke: 0;
-  background-image: linear-gradient(#fff 64%, #d6f4ff 65%);
+  background-image: linear-gradient(#fff 60%, #d6f4ff 61%);
   background-origin: content-box; background-repeat: no-repeat;
   -webkit-background-clip: text; background-clip: text;
 }
@@ -703,7 +704,12 @@ body.touch .title { display: none; }
 .pause-actions button:not(.primary):hover { opacity: 1; background: rgba(255, 255, 255, 0.2); }
 
 /* Start prompt: a mouse clicking its left button. */
-.start span { padding: 0.45em 0.9em; line-height: 0; animation: none; }
+/* Bare mouse, no plate behind it; a soft shadow keeps it readable over sky and sand. */
+.start span {
+  padding: 0; line-height: 0; animation: none;
+  background: none; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.start .click-mouse { filter: drop-shadow(0 2px 4px rgba(20, 30, 70, 0.45)); }
 .click-mouse { width: 46px; height: 58px; overflow: visible; }
 .click-mouse .body { fill: rgba(255, 255, 255, 0.92); stroke: var(--ui-ink); stroke-width: 2.5; }
 .click-mouse .seam { fill: none; stroke: var(--ui-ink); stroke-width: 2; }

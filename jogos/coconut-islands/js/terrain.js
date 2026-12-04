@@ -73,7 +73,8 @@ function buildTerrain(isl) {
     else if (h < 0.12) base = C.sandWet;
     else if (b + u < 0.5 && s < 2.2) base = C.rockDark;
     else if (up < 0.6) base = up < 0.45 ? C.rockDark : C.rock;
-    else if (b >= 0.5 && s < e + 1.2) base = C.sand;
+    // Sand only at beach height; where a beach run meets a cliff and the ground climbs with it, rock.
+    else if (b >= 0.5 && s < e + 1.2) base = h < isl.beachTop + 1.5 ? C.sand : C.rock;
     else if (h > peak * 0.72 && up < 0.85) base = C.rock;
     else if (isl.sandy && isl.sandy(isl, px[i], pz[i])) base = C.sand;
     else if (s < e + 9) base = C.grassDry;
@@ -157,7 +158,7 @@ const LAGOON_Y = 0.004; // m above the open sea plane; enough with the log depth
 function buildLagoon(isl) {
   // Fine angular steps: the surf edge follows each rock mass.
   const A = Math.max(64, Math.min(2048, Math.round(TAU * isl.R / 5)));
-  const K = LAGOON_RINGS.length;
+  const rings = isl.lagoonRings || LAGOON_RINGS, K = rings.length;
   const pos = new Float32Array(A * K * 3), depth = new Float32Array(A * K);
   const surf = new Float32Array(A * K), surfMix = new Float32Array(A * K);
 
@@ -177,11 +178,11 @@ function buildLagoon(isl) {
   for (let a = 0; a < A; a++) {
     const th = a / A * TAU, c = Math.cos(th), sn = Math.sin(th), r = tabAt(isl.rTab, th);
     for (let k = 0; k < K; k++) {
-      const d = r - LAGOON_RINGS[k], i = a * K + k;
+      const d = r - rings[k], i = a * K + k;
       const x = isl.cx + c * d, z = isl.cz + sn * d;
       pos[i * 3] = x; pos[i * 3 + 1] = LAGOON_Y; pos[i * 3 + 2] = z;
       depth[i] = k === 0 ? 40 : Math.min(40, Math.max(0, -islandHeight(isl, x, z)));
-      surf[i] = Number.isNaN(filled[a]) ? 1000 : -LAGOON_RINGS[k] - filled[a];
+      surf[i] = Number.isNaN(filled[a]) ? 1000 : -rings[k] - filled[a];
       surfMix[i] = blurred[a];
     }
   }
